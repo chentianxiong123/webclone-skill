@@ -2,6 +2,8 @@
 
 2026-12-05 根据源码、CLI 帮助、构建和指定测试盘点。根 SKILL.md 是执行入口；历史实践见 [toolkit-review.md](toolkit-review.md)。
 
+重构讨论以[85项平铺清单](capability-inventory.md)、[基线逐文件索引](capability-files.md)和[上游核对/语言选择](upstream-review-2026-12-05.md)为起点。下列建设顺序为先前调查建议，不代表用户已选定的重构架构。
+
 ## 目标与闭环
 
 服务两类任务：从可信参考创建前端；在已有前端修正视觉与交互。闭环为：参考/范围 → 同状态取样与识图 → 语义节点映射 → 布局规则假设 → 实现 → 配对测量与实际看图 → 功能回归 → 证据交接。
@@ -31,7 +33,7 @@
 | 原生缩放        | audit/native-zoom：独立Xvfb/profile、快捷键、菜单帧、DPR/视口/物理画布、复位                                                | 13档25%—200%已验；限Linux/X11，不导入账号               |
 | 像素诊断        | scripts/python/pixel-diff：图片/目录、颜色网格、热图、拒绝错配与漏图                                                        | 4项Python测试过；非结构/业务验收                        |
 | 视觉与直觉      | visual-review、visual_board：并排、叠图、编号、共同区域1:1裁图、审阅记录                                                    | 4项Python测试过；必须实际识图，不自动给视觉PASS         |
-| 渐进式替换      | progressive-rewrite：DOM/CSS映射、定位/指纹、静态替换、Go/HTMX/静态化实验                                                   | 历史实例；含路径/类名/视口硬编码，非通用流程            |
+| 静态区块实验    | progressive-rewrite：DOM/CSS映射、定位/指纹、静态替换                                                                    | 历史实例；含路径/类名/视口硬编码，非通用流程            |
 | 分发与同步      | agents、wrappers/sync-*：平台入口和规则同步尝试                                                                             | 历史维护项；源路径不成立，未形成可靠安装/同步流程       |
 
 ## 已确认的不自洽处

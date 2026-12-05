@@ -11,7 +11,7 @@ Reproduce the layout rules and user-visible behavior of the requested reference.
 
 - **Existing frontend / responsive mismatch / hover panels:** read [measurement workflow](references/measurement-workflow.md), then run the paired audit below. Snapshot/code generation is optional.
 - **New clone from a reachable page:** use [snapshot](references/snapshot.md) and [extraction](references/extract.md), establish a faithful reference, then use the same measurement workflow. Generation options are in [codegen](references/codegen.md) and [Vue](references/build-vue.md).
-- **Review or extend this toolkit:** start with the [complete capability map and roadmap](references/capability-map.md), then [pipeline contracts, migration root cause and closure evidence](references/pipeline-closure.md). Historical project findings are in [toolkit-review.md](references/toolkit-review.md). Do not assume the older one-off scripts constitute a validated pipeline.
+- **Review or restructure this toolkit:** start with the [flat capability inventory](references/capability-inventory.md), its [file index](references/capability-files.md), and the [upstream review and runtime proposal](references/upstream-review-2026-12-05.md). The [earlier capability map](references/capability-map.md) and [pipeline investigation](references/pipeline-closure.md) record implementation boundaries, not an approved future architecture. Do not assume the older one-off scripts constitute a validated pipeline.
 - **Visual judgement at every stage:** read [eyes and intuition](references/visual-review.md). Inspect the actual screenshots before implementation and after fixes; geometry alone cannot certify visual fidelity.
 
 ## Evidence contract
