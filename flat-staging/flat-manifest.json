@@ -1,0 +1,3781 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-05",
+  "baselineTag": "pre-restructure-2026-12-05",
+  "purpose": "Non-destructive flat staging of local, upstream and selected engineering methods.",
+  "sourceRoots": {
+    "local": ".",
+    "upstreamArchive": "/home/a1/桌面/webclone-skill/上游核对-2026-12-05",
+    "legacyWorkspace": "/home/a1/桌面/mybilibili"
+  },
+  "runtimeDirection": {
+    "primary": "typescript",
+    "optional": "python-file-tools",
+    "excluded": [
+      "go",
+      "htmx"
+    ]
+  },
+  "exclusions": [
+    {
+      "pattern": "scripts/progressive-rewrite/**",
+      "reason": "用户明确舍弃 HTMX/Go 渐进式重写路线；原文件保留但不进入新平铺资料层。"
+    },
+    {
+      "pattern": "scripts/progressive-rewrite/gohx/**",
+      "reason": "Go 实验入口排除。"
+    },
+    {
+      "pattern": "/home/a1/桌面/mybilibili/** 的识图、截图审阅、像素差、精度对齐文档和产物",
+      "reason": "用户明确排除旧工作目录的视觉/精度资料。"
+    },
+    {
+      "pattern": "Go/HTMX 相关言论和实验",
+      "reason": "不纳入未来 Skill 能力候选。"
+    }
+  ],
+  "excludedCapabilities": [
+    {
+      "id": "C67",
+      "title": "渲染 DOM/单块抓取与结构指纹",
+      "source": "progressive-rewrite/scripts/grab-dom.js、trigger-extract.js",
+      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
+    },
+    {
+      "id": "C68",
+      "title": "区块定位与 DOM 深度骨架",
+      "source": "progressive-rewrite/scripts/locate.js、sketch-divs.js",
+      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
+    },
+    {
+      "id": "C69",
+      "title": "可见矩形聚类和区域线框图",
+      "source": "progressive-rewrite/scripts/region-map.js",
+      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
+    },
+    {
+      "id": "C70",
+      "title": "类名映射配置生成与 DOM 改名",
+      "source": "progressive-rewrite/scripts/nav-map-gen.py、dom-map.js",
+      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
+    },
+    {
+      "id": "C71",
+      "title": "原 CSS 抽取与类名映射",
+      "source": "progressive-rewrite/scripts/css-extract.py、css-map.js",
+      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
+    },
+    {
+      "id": "C72",
+      "title": "HTML 区块字符串替换",
+      "source": "progressive-rewrite/scripts/apply.js",
+      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
+    },
+    {
+      "id": "C73",
+      "title": "CSS zoom 多档试验",
+      "source": "progressive-rewrite/scripts/multi-zoom-test.js",
+      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
+    },
+    {
+      "id": "C74",
+      "title": "导航、下拉和 mega 菜单示例",
+      "source": "progressive-rewrite/blocks/nav",
+      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
+    },
+    {
+      "id": "C75",
+      "title": "语言选择、检索与互换示例",
+      "source": "blocks/langbar、explore/demo",
+      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
+    },
+    {
+      "id": "C76",
+      "title": "Tab、功能按钮、模型选择示例",
+      "source": "blocks/tabs、actionbar、model-selector",
+      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
+    },
+    {
+      "id": "C77",
+      "title": "编辑输入、文件选择和占位显隐示例",
+      "source": "blocks/input-area",
+      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
+    },
+    {
+      "id": "C78",
+      "title": "划译浮层与右侧工具栏示例",
+      "source": "blocks/result-area、right-panel、right-tabs、float-fab",
+      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
+    },
+    {
+      "id": "C79",
+      "title": "广告卡、原始 DOM 和区域产物",
+      "source": "blocks/side-ads、components、explore",
+      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
+    }
+  ],
+  "counts": {
+    "localAtoms": 72,
+    "upstreamAtoms": 22,
+    "mybilibiliAtoms": 14,
+    "artifacts": 208,
+    "engineSourceFiles": 137
+  },
+  "atoms": [
+    {
+      "id": "local.c01",
+      "source": "local",
+      "sourceId": "C01",
+      "title": "识别新克隆或已有前端修正任务",
+      "carrier": "SKILL.md",
+      "inputOutput": "用户请求 → 工作路径、完成范围",
+      "status": "文档；没有通用自动调度器",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c02",
+      "source": "local",
+      "sourceId": "C02",
+      "title": "确定真实参考与页面状态",
+      "carrier": "SKILL.md、measurement-workflow.md",
+      "inputOutput": "URL、登录/数据/浮层状态 → 可比参考",
+      "status": "文档；错误页不能作基准",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c03",
+      "source": "local",
+      "sourceId": "C03",
+      "title": "页面与组件视觉侦察",
+      "carrier": "INSPECTION_GUIDE.md",
+      "inputOutput": "浏览器观察 → 布局、字体、组件、技术线索",
+      "status": "文档；不代替看图",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c04",
+      "source": "local",
+      "sourceId": "C04",
+      "title": "路由、文件归属和内容范围规划",
+      "carrier": "SKILL.md、lessons.md、build-vue.md",
+      "inputOutput": "页面清单 → 本地路由与源码归属",
+      "status": "文档；全站覆盖需任务明确列出",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c05",
+      "source": "local",
+      "sourceId": "C05",
+      "title": "组件最小规格和布局假设",
+      "carrier": "measurement-workflow.md、build-vue.md",
+      "inputOutput": "截图、测量、状态 → 组件约束与独立验证点",
+      "status": "文档；不是复制每一个绝对坐标",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c06",
+      "source": "local",
+      "sourceId": "C06",
+      "title": "响应式规则推导",
+      "carrier": "measurement-workflow.md",
+      "inputOutput": "多宽高样本 → 容器、断点、比例、包裹规则",
+      "status": "文档；单视口不能推得完整响应式",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c07",
+      "source": "local",
+      "sourceId": "C07",
+      "title": "接入已有应用的组件、数据、素材",
+      "carrier": "build-vue.md",
+      "inputOutput": "目标工程与参考证据 → 工程内实现",
+      "status": "文档；不生成业务后端",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c08",
+      "source": "local",
+      "sourceId": "C08",
+      "title": "失败教训与经验复用",
+      "carrier": "lessons.md、toolkit-review.md",
+      "inputOutput": "历史现象 → 可参考的规则与边界",
+      "status": "文档；站点经验不自动升级成通则",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c09",
+      "source": "local",
+      "sourceId": "C09",
+      "title": "历史调用链诊断",
+      "carrier": "pipeline-closure.md、capability-map.md",
+      "inputOutput": "Git、源码、复现证据 → 断点与验收范围",
+      "status": "文档；调查不等于修复",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c10",
+      "source": "local",
+      "sourceId": "C10",
+      "title": "HTTP 获取页面与资源",
+      "carrier": "core/fetcher、HttpFetcherAdapter",
+      "inputOutput": "URL、请求选项 → HTML、资源、获取日志",
+      "status": "有实现；会话/动态渲染依赖适配器",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c11",
+      "source": "local",
+      "sourceId": "C11",
+      "title": "Playwright 页面适配",
+      "carrier": "adapter-playwright",
+      "inputOutput": "Page/Context 或启动参数 → 渲染 HTML、认证上下文与获取能力",
+      "status": "有实现；完整站点适配未本轮验收",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c12",
+      "source": "local",
+      "sourceId": "C12",
+      "title": "Puppeteer 页面适配",
+      "carrier": "adapter-puppeteer",
+      "inputOutput": "Page/浏览器选项 → 渲染与获取能力",
+      "status": "有实现；本轮未完整验收",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c13",
+      "source": "local",
+      "sourceId": "C13",
+      "title": "SPA 与 hydration 就绪检测",
+      "carrier": "adapter-common/spa-detector",
+      "inputOutput": "页面与等待选项 → 就绪检测结果",
+      "status": "有实现；启发式不是所有页面就绪保证",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c14",
+      "source": "local",
+      "sourceId": "C14",
+      "title": "页面资源发现与 URL 解析",
+      "carrier": "core/parser、discovery/recursive-scanner",
+      "inputOutput": "HTML/CSS/可选 JS/JSON → 资源引用图",
+      "status": "有实现；递归深度和开关可控",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c15",
+      "source": "local",
+      "sourceId": "C15",
+      "title": "资源类型过滤和预算",
+      "carrier": "resource-filter、memory-budget、worker/pool",
+      "inputOutput": "预设、扩展名、大小、并发、内存预算 → 下载/解析策略",
+      "status": "有实现；不证明素材保真",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c16",
+      "source": "local",
+      "sourceId": "C16",
+      "title": "超时、重试与混合下载",
+      "carrier": "core/fetcher、assembler、schema",
+      "inputOutput": "URL、预算、hybrid 域名 → 获取结果和问题记录",
+      "status": "有实现；浏览器与 HTTP 认证须正确传递",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c17",
+      "source": "local",
+      "sourceId": "C17",
+      "title": "单文件快照输出",
+      "carrier": "core/output/single-file",
+      "inputOutput": "HTML 与资源 → 内联 HTML",
+      "status": "有实现；动态业务不随打包自动恢复",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c18",
+      "source": "local",
+      "sourceId": "C18",
+      "title": "目录快照与资源路径改写",
+      "carrier": "core/output/bundle",
+      "inputOutput": "页面和资源 → bundle、引用改写",
+      "status": "有实现；渲染保真需逐例验",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c19",
+      "source": "local",
+      "sourceId": "C19",
+      "title": "框架识别与快照后处理",
+      "carrier": "core/framework",
+      "inputOutput": "页面特征 → 框架类型、探针与路径策略",
+      "status": "有实现；含 Vue/React/Nuxt/Next/Angular/Astro/SvelteKit/VitePress 等策略",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c20",
+      "source": "local",
+      "sourceId": "C20",
+      "title": "本地快照服务与可选请求代理",
+      "carrier": "core/server、CLI --serve/--run",
+      "inputOutput": "快照目录与选项 → Node 服务文件或服务进程",
+      "status": "有实现；代理成功不代表本地业务已实现",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c21",
+      "source": "local",
+      "sourceId": "C21",
+      "title": "资源校验、清理与可选重下载",
+      "carrier": "asset-validator、CLI validate/clean",
+      "inputOutput": "快照目录 → 完整性报告、清理结果",
+      "status": "有实现；修改操作应按任务调用",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c22",
+      "source": "local",
+      "sourceId": "C22",
+      "title": "配置合并与参数规范化",
+      "carrier": "core/config、cli/config",
+      "inputOutput": "配置文件、环境、CLI → 生效选项与校验",
+      "status": "有实现；不等于整个流程的 schema",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c23",
+      "source": "local",
+      "sourceId": "C23",
+      "title": "问题、日志与机器输出",
+      "carrier": "output/issues、output/emit",
+      "inputOutput": "运行结果 → issue/log 文件、JSON/文本摘要",
+      "status": "有实现；需核对失败退出语义",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c24",
+      "source": "local",
+      "sourceId": "C24",
+      "title": "页面结构纲要、文本定位与计数",
+      "carrier": "inspect、query/html-query",
+      "inputOutput": "HTML/URL、关键词或选择器 → 纲要/命中/数量",
+      "status": "局部已验；静态查询不代表全状态 DOM",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c25",
+      "source": "local",
+      "sourceId": "C25",
+      "title": "Markdown 页面视图",
+      "carrier": "inspect、query/html-query",
+      "inputOutput": "页面结构 → Markdown",
+      "status": "局部已验；不含完整交互",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c26",
+      "source": "local",
+      "sourceId": "C26",
+      "title": "CSS 查询、属性、行与表格提取",
+      "carrier": "query、query-engine",
+      "inputOutput": "选择器/行规则 → 文本、属性、表格与统计",
+      "status": "局部已验；解析/query 既有 145 项范围",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c27",
+      "source": "local",
+      "sourceId": "C27",
+      "title": "表达式筛选与输出格式",
+      "carrier": "query/expr、query/index",
+      "inputOutput": "行、where、字段 → 筛选与 JSON/TSV/文本",
+      "status": "局部已验；不是任意脚本执行",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c28",
+      "source": "local",
+      "sourceId": "C28",
+      "title": "独立 DOM 结构提取",
+      "carrier": "js/extract-structure-v2.js",
+      "inputOutput": "URL、深度 → 根 DOM 树与矩形",
+      "status": "有实现；不再是旧聚合器需要的富对象",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c29",
+      "source": "local",
+      "sourceId": "C29",
+      "title": "CSSOM 规则提取",
+      "carrier": "js/extract-cssom.js",
+      "inputOutput": "URL → stylesheets/rules/properties",
+      "status": "有实现；跨域规则和消费者字段需核对",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c30",
+      "source": "local",
+      "sourceId": "C30",
+      "title": "懒加载触发",
+      "carrier": "js/extract-lazy-load.js",
+      "inputOutput": "URL、滚动步数 → 本次会话的加载结果",
+      "status": "有实现；其他脚本另开浏览器不继承结果",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c31",
+      "source": "local",
+      "sourceId": "C31",
+      "title": "链接清单与 SPA 分类",
+      "carrier": "js/extract-links.js、linked-pages-recorder.py",
+      "inputOutput": "页面/保存 HTML/JSON → 链接清单",
+      "status": "Node/离线路径有实现；Python 浏览器路径阻断",
+      "recommendation": "repair-or-retire"
+    },
+    {
+      "id": "local.c32",
+      "source": "local",
+      "sourceId": "C32",
+      "title": "Shadow DOM 观察",
+      "carrier": "js/extract-shadow.js",
+      "inputOutput": "URL → 可访问 shadow root 清单",
+      "status": "有实现；封闭 shadow root 不在保证内",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c33",
+      "source": "local",
+      "sourceId": "C33",
+      "title": "页面截图",
+      "carrier": "js/extract-page-screenshot.js",
+      "inputOutput": "URL → PNG",
+      "status": "有实现；独立启动、默认视口须检查",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c34",
+      "source": "local",
+      "sourceId": "C34",
+      "title": "组件截图裁剪坐标",
+      "carrier": "js/extract-component-screenshot.js",
+      "inputOutput": "URL → 候选裁剪坐标 JSON",
+      "status": "有实现；脚本名不代表已输出组件图片",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c35",
+      "source": "local",
+      "sourceId": "C35",
+      "title": "可交互元素候选清单",
+      "carrier": "js/extract-states-inventory.js",
+      "inputOutput": "URL → 按钮/链接/输入等数组",
+      "status": "有实现；候选存在不代表行为已执行",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c36",
+      "source": "local",
+      "sourceId": "C36",
+      "title": "按钮语义与视觉候选融合",
+      "carrier": "js/extract-visual-v2.js",
+      "inputOutput": "DOM 与外观特征 → 候选按钮数组",
+      "status": "有实现；不是完整视觉设计清单",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c37",
+      "source": "local",
+      "sourceId": "C37",
+      "title": "旧状态采集入口",
+      "carrier": "js/extract-states-capture.js",
+      "inputOutput": "调用 → 退出码 2 与替代入口提示",
+      "status": "已退役；不产生有效 hover 证据",
+      "recommendation": "review-before-keep"
+    },
+    {
+      "id": "local.c38",
+      "source": "local",
+      "sourceId": "C38",
+      "title": "DOM 包含关系映射",
+      "carrier": "js/map-dom.js",
+      "inputOutput": "URL → DOM/矩形包含关系",
+      "status": "有实现；不是旧视觉边界映射接口",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c39",
+      "source": "local",
+      "sourceId": "C39",
+      "title": "提取结果基础校验",
+      "carrier": "js/validate-extraction.js",
+      "inputOutput": "JSON → 错误/警告/统计",
+      "status": "阻断：空对象可假通过，不能作为门禁",
+      "recommendation": "repair-or-retire"
+    },
+    {
+      "id": "local.c40",
+      "source": "local",
+      "sourceId": "C40",
+      "title": "Python 聚合、多视口与会话提取",
+      "carrier": "extractor.py",
+      "inputOutput": "URL、提取选项 → 聚合 JSON、截图/CDP",
+      "status": "阻断：把 Node CLI 注入浏览器，后续字段也断裂",
+      "recommendation": "repair-or-retire"
+    },
+    {
+      "id": "local.c41",
+      "source": "local",
+      "sourceId": "C41",
+      "title": "CDP 亚像素布局、文本行与绘制顺序",
+      "carrier": "cdp_snapshot.py",
+      "inputOutput": "现有 Page → 解码布局、样式、文本框",
+      "status": "有实现；交接消费者字号槽解码有已知错误",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c42",
+      "source": "local",
+      "sourceId": "C42",
+      "title": "网络资源落盘与清单",
+      "carrier": "resource_harvester.py",
+      "inputOutput": "现有 Page 的响应 → 图片/字体/样式等与 manifest",
+      "status": "有实现；当前完整链未验",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c43",
+      "source": "local",
+      "sourceId": "C43",
+      "title": "多模态截图边界识别",
+      "carrier": "identify-boundaries.py",
+      "inputOutput": "截图、API/provider 或 mock → 标签/边框/类型",
+      "status": "实验；真实 API 未验，mock 非识图验收",
+      "recommendation": "review-before-keep"
+    },
+    {
+      "id": "local.c44",
+      "source": "local",
+      "sourceId": "C44",
+      "title": "视觉边界到 DOM 与裁图流水线",
+      "carrier": "component-boundary-pipeline.py",
+      "inputOutput": "URL/边界 → 映射和裁剪",
+      "status": "阻断：旧 map-dom 接口及 pixel_diff 导入问题",
+      "recommendation": "repair-or-retire"
+    },
+    {
+      "id": "local.c45",
+      "source": "local",
+      "sourceId": "C45",
+      "title": "多模态交接包与设计 token 汇总",
+      "carrier": "component_package.py",
+      "inputOutput": "旧 extraction → manifest、文本框、tokens、CSS、截图引用",
+      "status": "阻断：字段错配、字号解码、缺文件问题",
+      "recommendation": "repair-or-retire"
+    },
+    {
+      "id": "local.c46",
+      "source": "local",
+      "sourceId": "C46",
+      "title": "Vue 占位骨架与测试模板",
+      "carrier": "placeholder-skeleton-generator.py",
+      "inputOutput": "components JSON → 空盒子骨架与测试文件",
+      "status": "历史实验；可能零组件，恒真测试不证明功能",
+      "recommendation": "review-before-keep"
+    },
+    {
+      "id": "local.c47",
+      "source": "local",
+      "sourceId": "C47",
+      "title": "DOM/CSS/JS 静态解析",
+      "carrier": "core/transform 的 analyzer/correlator",
+      "inputOutput": "HTML/CSS/JS → ComponentSpec、组件关系",
+      "status": "有实现；不是浏览器审计报告消费者",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c48",
+      "source": "local",
+      "sourceId": "C48",
+      "title": "状态、事件、方法与迁移提示分析",
+      "carrier": "js-analyzer、component-analyzer",
+      "inputOutput": "静态代码和 DOM → 逻辑草稿、低置信度提示",
+      "status": "有实现；不保证恢复原业务逻辑",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c49",
+      "source": "local",
+      "sourceId": "C49",
+      "title": "框架组件代码生成",
+      "carrier": "codegen 各 generator",
+      "inputOutput": "ComponentSpec → Vue/React/Angular/Svelte/jQuery 草稿",
+      "status": "局部已验；既有 102 项单测不等于新应用验收",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c50",
+      "source": "local",
+      "sourceId": "C50",
+      "title": "公共 API/工具/常量提取",
+      "carrier": "SharedLogicExtractor",
+      "inputOutput": "多组件规格 → shared 草稿",
+      "status": "有实现；接口真实可用性另验",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c51",
+      "source": "local",
+      "sourceId": "C51",
+      "title": "应用入口和构建配置草稿生成",
+      "carrier": "ConfigGenerator、writeApplicationDrafts",
+      "inputOutput": "组件与框架选项 → App/main/config/包文件",
+      "status": "阻断：受控 Vue 草稿缺 build 脚本/依赖，组件接入不完整",
+      "recommendation": "repair-or-retire"
+    },
+    {
+      "id": "local.c52",
+      "source": "local",
+      "sourceId": "C52",
+      "title": "本地快照转换",
+      "carrier": "convertLocalSnapshot、CLI --convert-local",
+      "inputOutput": "本地 bundle → 组件、样式、草稿",
+      "status": "有实现；转换返回不代表工程可构建",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c53",
+      "source": "local",
+      "sourceId": "C53",
+      "title": "翻译站静态源码生成",
+      "carrier": "js/generate-source.mjs",
+      "inputOutput": "固定 01/02/03 数据文件 → HTML/CSS/JS",
+      "status": "历史实验；区域与规则带站点假设",
+      "recommendation": "review-before-keep"
+    },
+    {
+      "id": "local.c54",
+      "source": "local",
+      "sourceId": "C54",
+      "title": "同状态配对采样",
+      "carrier": "audit/capture.mjs",
+      "inputOutput": "reference/clone spec → 样本、截图、report",
+      "status": "局部已验；仅配置覆盖范围",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c55",
+      "source": "local",
+      "sourceId": "C55",
+      "title": "真实 hover/focus/click/press 动作",
+      "carrier": "audit/capture.mjs states.steps",
+      "inputOutput": "状态配方 → 执行动作与状态样本",
+      "status": "局部已验；未配置行为不自动遍历",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c56",
+      "source": "local",
+      "sourceId": "C56",
+      "title": "滚动、等待和显隐断言",
+      "carrier": "audit/capture.mjs",
+      "inputOutput": "scroll/wait、visible → 状态检查",
+      "status": "局部已验；脚本滚动不覆盖所有真实滚轮行为",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c57",
+      "source": "local",
+      "sourceId": "C57",
+      "title": "现有 CDP 标签页观察",
+      "carrier": "audit/capture.mjs",
+      "inputOutput": "CDP 地址、标签匹配 → 已有页面采样",
+      "status": "局部已验；需显式控制是否操作该页面",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c58",
+      "source": "local",
+      "sourceId": "C58",
+      "title": "几何、样式、href 和环境比较",
+      "carrier": "audit/compare.mjs",
+      "inputOutput": "两侧样本、tolerance → 原始误差与检查结果",
+      "status": "局部已验；不自动评价视觉或业务",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c59",
+      "source": "local",
+      "sourceId": "C59",
+      "title": "共同祖先与相对误差诊断",
+      "carrier": "audit/compare.mjs relativeTo",
+      "inputOutput": "节点/祖先矩形 → 原始与相对误差分列",
+      "status": "局部已验；不能用相对误差掩盖整体漂移",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c60",
+      "source": "local",
+      "sourceId": "C60",
+      "title": "CSS 规则来源候选",
+      "carrier": "audit/css-sources.mjs",
+      "inputOutput": "Page、语义节点 → 匹配/内联/继承/伪元素规则",
+      "status": "局部已验；无 sourcemap 和完整层叠赢家解释",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c61",
+      "source": "local",
+      "sourceId": "C61",
+      "title": "原生浏览器缩放驱动",
+      "carrier": "audit/native-zoom.mjs",
+      "inputOutput": "spec、缩放档位 → X11 Chrome、菜单/视口/DPR 证据",
+      "status": "局部已验：25%—200% 13 档；依赖 Linux/X11",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c62",
+      "source": "local",
+      "sourceId": "C62",
+      "title": "图片与目录像素差异、热图",
+      "carrier": "python/pixel-diff.py",
+      "inputOutput": "成对图片/目录 → 百分比、色块诊断、热图、失败退出",
+      "status": "局部已验；错尺寸/漏图不静默缩放通过",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c63",
+      "source": "local",
+      "sourceId": "C63",
+      "title": "旧像素比较实现",
+      "carrier": "scripts/pixel-diff.py",
+      "inputOutput": "两图片 → 旧指标与热图",
+      "status": "历史入口；与推荐实现不同，仍有旧调用方",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c64",
+      "source": "local",
+      "sourceId": "C64",
+      "title": "并排、叠图、编号、共同区域 1:1 裁图",
+      "carrier": "audit/visual_board.py",
+      "inputOutput": "audit report 与截图 → HTML 审阅板、图片、记录模板",
+      "status": "局部已验；初始保持未审阅",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c65",
+      "source": "local",
+      "sourceId": "C65",
+      "title": "整体、局部与直觉视觉审阅",
+      "carrier": "visual-review.md",
+      "inputOutput": "实际图片 → 观察、假设、修正与视觉结论",
+      "status": "文档；模型必须真的看图",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c66",
+      "source": "local",
+      "sourceId": "C66",
+      "title": "通用交互探测",
+      "carrier": "python/test-interactions.py",
+      "inputOutput": "URL → 点击/输入等探测结果",
+      "status": "有实现；启发式，不能证明承诺行为或业务正确",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c80",
+      "source": "local",
+      "sourceId": "C80",
+      "title": "Next.js 基础模板",
+      "carrier": "templates/nextjs-clone",
+      "inputOutput": "模板文件 → 页面/布局/样式/utils/package 起点",
+      "status": "有文件；未按最新上游同步或独立验收",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c81",
+      "source": "local",
+      "sourceId": "C81",
+      "title": "CLI 包装",
+      "carrier": "wrappers/snapshot/inspect/query/codegen/serve/validate",
+      "inputOutput": "参数 → pnpm CLI 调用",
+      "status": "部分阻断；路径、参数和真实子命令不一致",
+      "recommendation": "repair-or-retire"
+    },
+    {
+      "id": "local.c82",
+      "source": "local",
+      "sourceId": "C82",
+      "title": "平台规则与 Skill 同步",
+      "carrier": "wrappers/sync-*、agents/openai.yaml",
+      "inputOutput": "历史单一源 → 平台入口",
+      "status": "阻断；源路径缺失、元数据旧格式；上游已改路线",
+      "recommendation": "repair-or-retire"
+    },
+    {
+      "id": "local.c83",
+      "source": "local",
+      "sourceId": "C83",
+      "title": "Python 环境初始化",
+      "carrier": "setup.sh、requirements.txt",
+      "inputOutput": "pip/Playwright → Python 环境",
+      "status": "有实现；不是当前全仓统一安装器，未本次执行",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c84",
+      "source": "local",
+      "sourceId": "C84",
+      "title": "工具自测、类型检查与打包",
+      "carrier": "package scripts、Vitest/Node/Python 测试、tsconfig/turbo",
+      "inputOutput": "源码与 fixture → 工具本身的检查",
+      "status": "已有局部记录；不是全功能通过，含缺失入口",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c85",
+      "source": "local",
+      "sourceId": "C85",
+      "title": "基线版本与历史变迁追溯",
+      "carrier": "Git tag、CHANGELOG、README",
+      "inputOutput": "提交历史 → 可回看基线和来源",
+      "status": "基线已创建；旧 README 流程不能自动当新设计",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "upstream.u01",
+      "source": "upstream",
+      "sourceId": "U01",
+      "title": "单包发行与统一 CLI",
+      "sourceRef": "kkkqkx123/web-clone@74c01e2",
+      "inputOutput": "monorepo packages/apps → 单一 npm 包与 web-clone 命令",
+      "status": "partial",
+      "recommendation": "保留现有源码能力，另评估单包发布边界"
+    },
+    {
+      "id": "upstream.u02",
+      "source": "upstream",
+      "sourceId": "U02",
+      "title": "全局、项目、CLI 配置优先级",
+      "sourceRef": "kkkqkx123/web-clone@74c01e2",
+      "inputOutput": "用户配置 + web-clone.config.json + CLI → 规范化选项",
+      "status": "partial",
+      "recommendation": "补齐优先级和运行时 schema"
+    },
+    {
+      "id": "upstream.u03",
+      "source": "upstream",
+      "sourceId": "U03",
+      "title": "代理环境与显式代理适配",
+      "sourceRef": "kkkqkx123/web-clone@74c01e2",
+      "inputOutput": "HTTP_PROXY/HTTPS_PROXY 或 adapter.proxy → 浏览器/HTTP 请求",
+      "status": "partial",
+      "recommendation": "保留显式代理与脱敏诊断"
+    },
+    {
+      "id": "upstream.u04",
+      "source": "upstream",
+      "sourceId": "U04",
+      "title": "严格状态码与 HTML 体积统计",
+      "sourceRef": "kkkqkx123/web-clone@74c01e2",
+      "inputOutput": "快照响应 → 2xx 门禁、htmlBytes 与资源统计",
+      "status": "missing",
+      "recommendation": "加入结果 schema 和失败退出语义"
+    },
+    {
+      "id": "upstream.u05",
+      "source": "upstream",
+      "sourceId": "U05",
+      "title": "浏览器环境检测与安装门禁",
+      "sourceRef": "kkkqkx123/web-clone@74c01e2",
+      "inputOutput": "Playwright/Puppeteer 环境 → 可执行性报告",
+      "status": "missing",
+      "recommendation": "补成独立可运行的 preflight"
+    },
+    {
+      "id": "upstream.u06",
+      "source": "upstream",
+      "sourceId": "U06",
+      "title": "浏览器级 hydration 就绪流程",
+      "sourceRef": "kkkqkx123/web-clone@74c01e2",
+      "inputOutput": "Page + 就绪规则 → hydrated 页面快照",
+      "status": "partial",
+      "recommendation": "与已有 SPA detector 合并为单一契约"
+    },
+    {
+      "id": "upstream.u07",
+      "source": "upstream",
+      "sourceId": "U07",
+      "title": "绝对资源路径与 URL 规范化",
+      "sourceRef": "kkkqkx123/web-clone@74c01e2",
+      "inputOutput": "HTML/CSS/JS 引用 → 可服务的本地路径",
+      "status": "partial",
+      "recommendation": "把解析、改写和验证统一到输出阶段"
+    },
+    {
+      "id": "upstream.u08",
+      "source": "upstream",
+      "sourceId": "U08",
+      "title": "可部署快照服务生成",
+      "sourceRef": "kkkqkx123/web-clone@74c01e2",
+      "inputOutput": "快照目录 + 端口/代理选项 → server.js、package.json、启动脚本",
+      "status": "partial",
+      "recommendation": "保留静态服务与可选代理，记录风险"
+    },
+    {
+      "id": "upstream.u09",
+      "source": "upstream",
+      "sourceId": "U09",
+      "title": "多 URL 隔离输出",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "inputOutput": "多个目标 URL → 独立路由、研究、组件、素材和下载器空间",
+      "status": "missing",
+      "recommendation": "纳入任务 manifest，禁止输出互相覆盖"
+    },
+    {
+      "id": "upstream.u10",
+      "source": "upstream",
+      "sourceId": "U10",
+      "title": "多源、查询串与 fragment 路由命名空间",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "inputOutput": "origin/path/query/fragment → 冲突安全的输出命名",
+      "status": "missing",
+      "recommendation": "与本地 canonical route 计划合并"
+    },
+    {
+      "id": "upstream.u11",
+      "source": "upstream",
+      "sourceId": "U11",
+      "title": "保留既有页面并隔离新增路由",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "inputOutput": "已有工程 + 新目标 → 增量页面与资源",
+      "status": "missing",
+      "recommendation": "作为现有应用接入的默认约束"
+    },
+    {
+      "id": "upstream.u12",
+      "source": "upstream",
+      "sourceId": "U12",
+      "title": "单一 canonical Skill 与薄平台桥接",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "inputOutput": "一份工作流 → Codex/Claude/Cursor 等入口",
+      "status": "partial",
+      "recommendation": "保留一个维护源，退出复制同步链"
+    },
+    {
+      "id": "upstream.u13",
+      "source": "upstream",
+      "sourceId": "U13",
+      "title": "研究包：page brief、asset map、inspection evidence",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "inputOutput": "目标页面 → 可追溯研究资料",
+      "status": "partial",
+      "recommendation": "只保留必要证据，不强制大量文书"
+    },
+    {
+      "id": "upstream.u14",
+      "source": "upstream",
+      "sourceId": "U14",
+      "title": "先完整实现再配对修复",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "inputOutput": "观察样本 + 页面目标 → 首轮实现 → 配对修正",
+      "status": "missing",
+      "recommendation": "作为流程选择，不固定 agent 数"
+    },
+    {
+      "id": "upstream.u15",
+      "source": "upstream",
+      "sourceId": "U15",
+      "title": "状态化共享组件契约",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "inputOutput": "多状态观察 → 组件 props、状态和行为范围",
+      "status": "partial",
+      "recommendation": "将状态证据写入组件 brief"
+    },
+    {
+      "id": "upstream.u16",
+      "source": "upstream",
+      "sourceId": "U16",
+      "title": "真实 wheel、touch、keyboard、pointer 输入",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "inputOutput": "真实输入 → 可验证交互状态",
+      "status": "partial",
+      "recommendation": "补充当前动作配方的缺口"
+    },
+    {
+      "id": "upstream.u17",
+      "source": "upstream",
+      "sourceId": "U17",
+      "title": "字体、currentSrc、SVG defs、视频素材健康",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "inputOutput": "资源引用与响应 → 可用素材清单和异常",
+      "status": "missing",
+      "recommendation": "加入资源健康检查，不只看 HTTP 200"
+    },
+    {
+      "id": "upstream.u18",
+      "source": "upstream",
+      "sourceId": "U18",
+      "title": "动画、sticky、scroll reveal 与 pin 状态取证",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "inputOutput": "滚动/时间/状态 → 动画行为样本",
+      "status": "missing",
+      "recommendation": "按页面需要启用，不能强加动画库"
+    },
+    {
+      "id": "upstream.u19",
+      "source": "upstream",
+      "sourceId": "U19",
+      "title": "完整共享基础与真实源文件优先",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "inputOutput": "字体、路由、素材、共享组件 → 一致的应用基础",
+      "status": "partial",
+      "recommendation": "提升为跨页面前置检查"
+    },
+    {
+      "id": "upstream.u20",
+      "source": "upstream",
+      "sourceId": "U20",
+      "title": "路由实际验证与多页面覆盖",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "inputOutput": "页面清单 → 可访问路由与覆盖报告",
+      "status": "missing",
+      "recommendation": "与页面/状态 manifest 合并"
+    },
+    {
+      "id": "upstream.u21",
+      "source": "upstream",
+      "sourceId": "U21",
+      "title": "模板工程 check 门禁与容器健康检查",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "inputOutput": "lint + typecheck + build + container → 工程门禁",
+      "status": "partial",
+      "recommendation": "只吸收通用门禁，不绑定 Next.js"
+    },
+    {
+      "id": "upstream.u22",
+      "source": "upstream",
+      "sourceId": "U22",
+      "title": "本地快照转换为可编辑工程",
+      "sourceRef": "kkkqkx123/web-clone@74c01e2",
+      "inputOutput": "现有 bundle → 组件、样式、框架草稿",
+      "status": "partial",
+      "recommendation": "保留转换入口，明确草稿不可直接验收"
+    },
+    {
+      "id": "mybilibili.m01",
+      "source": "mybilibili",
+      "sourceId": "M01",
+      "title": "canonical route 与旧路由 alias 守卫",
+      "carrier": "桌面/mybilibili/文档/mybilibili-本机路由与B站路由对比.md",
+      "inputOutput": "真实路由清单 + 旧地址 → canonical map、残留检测",
+      "status": "selected-method",
+      "recommendation": "keep",
+      "note": "工程方法；不读取视觉资料"
+    },
+    {
+      "id": "mybilibili.m02",
+      "source": "mybilibili",
+      "sourceId": "M02",
+      "title": "按真实页面路由管理覆盖范围",
+      "carrier": "桌面/mybilibili/文档/mybilibili-B站全站页面路由清单.md",
+      "inputOutput": "板块路由表 → 页面/状态覆盖清单",
+      "status": "selected-method",
+      "recommendation": "keep",
+      "note": "页面级验收入口"
+    },
+    {
+      "id": "mybilibili.m03",
+      "source": "mybilibili",
+      "sourceId": "M03",
+      "title": "Playwright API 拦截的稳定状态测试",
+      "carrier": "桌面/mybilibili/文档/mybilibili-项目交接文档.md",
+      "inputOutput": "page.route /api/* → 成功、空态、错误、重试样本",
+      "status": "selected-method",
+      "recommendation": "keep",
+      "note": "前端对齐优先 mock，不要求启动完整后端"
+    },
+    {
+      "id": "mybilibili.m04",
+      "source": "mybilibili",
+      "sourceId": "M04",
+      "title": "登录面板状态矩阵与无意请求检查",
+      "carrier": "桌面/mybilibili/登录面板-2026-12-05/README.md",
+      "inputOutput": "模式/区号/关闭/提交 → 状态断言和请求计数",
+      "status": "selected-method",
+      "recommendation": "keep",
+      "note": "只吸收交互测试方法"
+    },
+    {
+      "id": "mybilibili.m05",
+      "source": "mybilibili",
+      "sourceId": "M05",
+      "title": "独立登录态浏览器副本",
+      "carrier": "桌面/mybilibili/文档/mybilibili-项目交接文档.md",
+      "inputOutput": "独立 CDP/登录态副本 → 跨域页面观察",
+      "status": "selected-method",
+      "recommendation": "keep",
+      "note": "凭据和 storage state 不进源码"
+    },
+    {
+      "id": "mybilibili.m06",
+      "source": "mybilibili",
+      "sourceId": "M06",
+      "title": "真实 URL、接口模式和数据 schema 记录",
+      "carrier": "桌面/mybilibili/文档/mybilibili-B站全站页面路由清单.md",
+      "inputOutput": "参考页面 → 稳定 URL、接口、schema 记录",
+      "status": "selected-method",
+      "recommendation": "keep",
+      "note": "记录证据，不把抓取成功当实现完成"
+    },
+    {
+      "id": "mybilibili.m07",
+      "source": "mybilibili",
+      "sourceId": "M07",
+      "title": "mock-first 与全栈联调分层",
+      "carrier": "桌面/mybilibili/文档/mybilibili-项目交接文档.md",
+      "inputOutput": "任务类型 → mock 浏览器验收或真实全栈联调",
+      "status": "selected-method",
+      "recommendation": "keep",
+      "note": "减少无关基础设施干扰"
+    },
+    {
+      "id": "mybilibili.m08",
+      "source": "mybilibili",
+      "sourceId": "M08",
+      "title": "实现、测试、未测、不可验证四态分离",
+      "carrier": "桌面/mybilibili/文档/mybilibili-未测清单与支付对接规划.md",
+      "inputOutput": "工作结果 → 证据等级、风险和下一步",
+      "status": "selected-method",
+      "recommendation": "keep",
+      "note": "禁止把配置存在写成运行通过"
+    },
+    {
+      "id": "mybilibili.m09",
+      "source": "mybilibili",
+      "sourceId": "M09",
+      "title": "Vitest、类型检查、构建和架构门禁组合",
+      "carrier": "桌面/mybilibili/文档/mybilibili-项目交接文档.md",
+      "inputOutput": "代码变更 → 测试/类型/构建/门禁证据",
+      "status": "selected-method",
+      "recommendation": "keep",
+      "note": "门禁按项目实际技术栈选择"
+    },
+    {
+      "id": "mybilibili.m10",
+      "source": "mybilibili",
+      "sourceId": "M10",
+      "title": "Compose 健康端点、构建日志和部署渲染核对",
+      "carrier": "桌面/mybilibili/文档/mybilibili-能力缺口盘点与补齐计划.md",
+      "inputOutput": "Compose/Kustomize/health → 可复现运行证据",
+      "status": "selected-method",
+      "recommendation": "keep",
+      "note": "部署验证与页面验证分开"
+    },
+    {
+      "id": "mybilibili.m11",
+      "source": "mybilibili",
+      "sourceId": "M11",
+      "title": "真实数据与不可伪造边界",
+      "carrier": "桌面/mybilibili/文档/mybilibili-未测清单与支付对接规划.md",
+      "inputOutput": "缺失后端能力 → 空态/不可用状态和记录",
+      "status": "selected-method",
+      "recommendation": "keep",
+      "note": "不编造数量、权益、二维码或交易结果"
+    },
+    {
+      "id": "mybilibili.m12",
+      "source": "mybilibili",
+      "sourceId": "M12",
+      "title": "交接文档、基线 tag 与历史锚点",
+      "carrier": "桌面/mybilibili/文档/mybilibili-项目交接文档.md",
+      "inputOutput": "提交/tag/环境 → 可接手的状态快照",
+      "status": "selected-method",
+      "recommendation": "keep",
+      "note": "保留版本和验证边界"
+    },
+    {
+      "id": "mybilibili.m13",
+      "source": "mybilibili",
+      "sourceId": "M13",
+      "title": "真实环境未测项风险表",
+      "carrier": "桌面/mybilibili/文档/mybilibili-未测清单与支付对接规划.md",
+      "inputOutput": "验证计划 → P0/P1/P2 风险与复现命令",
+      "status": "selected-method",
+      "recommendation": "keep",
+      "note": "测试等级与风险分开管理"
+    },
+    {
+      "id": "mybilibili.m14",
+      "source": "mybilibili",
+      "sourceId": "M14",
+      "title": "跨域/外部板块接入先做路由和数据边界",
+      "carrier": "桌面/mybilibili/文档/mybilibili-B站全站页面路由清单.md",
+      "inputOutput": "外部板块 → route、接口和本地实现边界",
+      "status": "selected-method",
+      "recommendation": "keep",
+      "note": "不因官方链接存在就假设已实现"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "file.local.001",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "CHANGELOG.md",
+      "stagedPath": "files/local__CHANGELOG.md",
+      "bytes": 4699,
+      "sha256": "1cca7e0e8c772f97183f42ec127662f39ff0ff5696dc157757b9dec54707a73b"
+    },
+    {
+      "id": "file.local.002",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "README.md",
+      "stagedPath": "files/local__README.md",
+      "bytes": 8795,
+      "sha256": "35c1e69d37e5b45fbf7373975c3bf9773a561546d06c8ea3354f9b860bdcd58f"
+    },
+    {
+      "id": "file.local.003",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "README_zh.md",
+      "stagedPath": "files/local__README_zh.md",
+      "bytes": 8130,
+      "sha256": "7c7cd491be78b8f4efba9fc5489cda7ac831d0f1d84135f124f8a8ca355109b7"
+    },
+    {
+      "id": "file.local.004",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "SKILL.md",
+      "stagedPath": "files/local__SKILL.md",
+      "bytes": 7678,
+      "sha256": "658c526d24c725875587c9a79058aebbcb6cd1260619a8aeecebe1340f8053b4"
+    },
+    {
+      "id": "file.local.005",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "explore/README.md",
+      "stagedPath": "files/local__explore__README.md",
+      "bytes": 494,
+      "sha256": "3f10acfd4a3e656ea59b8ec1ba019bcee9655deb3735e3c9fb8535234a967f44"
+    },
+    {
+      "id": "file.local.006",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/INSPECTION_GUIDE.md",
+      "stagedPath": "files/local__references__INSPECTION_GUIDE.md",
+      "bytes": 3724,
+      "sha256": "202a9e02411056ed1894f1c9c647443913e8e5a68b600adc28fbda7cc481b5d5"
+    },
+    {
+      "id": "file.local.007",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/build-vue.md",
+      "stagedPath": "files/local__references__build-vue.md",
+      "bytes": 2006,
+      "sha256": "b99cb2728478db0f2ed98ac7750febcc3a76f835db6cf64e4a3d03a5045fb202"
+    },
+    {
+      "id": "file.local.008",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/capability-files.md",
+      "stagedPath": "files/local__references__capability-files.md",
+      "bytes": 57621,
+      "sha256": "9514be555d95bc184785892a1a39b6ea1afc8e070725dacbdebb0c70b62502ae"
+    },
+    {
+      "id": "file.local.009",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/capability-inventory.md",
+      "stagedPath": "files/local__references__capability-inventory.md",
+      "bytes": 16545,
+      "sha256": "80b009116deb2e1e50979e8afc73afa86dc2fcd18813be7a6907bb9705751de4"
+    },
+    {
+      "id": "file.local.010",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/capability-map.md",
+      "stagedPath": "files/local__references__capability-map.md",
+      "bytes": 11816,
+      "sha256": "827c80037a060e3697c1a3c19c57cc9a409523bf9ed033944a53f740881b255e"
+    },
+    {
+      "id": "file.local.011",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/codegen.md",
+      "stagedPath": "files/local__references__codegen.md",
+      "bytes": 3201,
+      "sha256": "890b2d57cfac385a2b103159874d4ba3e616d3dd1a16642597c1ccaa509b2e41"
+    },
+    {
+      "id": "file.local.012",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/extract.md",
+      "stagedPath": "files/local__references__extract.md",
+      "bytes": 3069,
+      "sha256": "93e31925cec9eb213ecf6c0692979abb886021da5647402b00d421dac943e49c"
+    },
+    {
+      "id": "file.local.013",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/extraction-reference.md",
+      "stagedPath": "files/local__references__extraction-reference.md",
+      "bytes": 11461,
+      "sha256": "0484dfc74958b0b261f0b64d2996b3de3d36e66535ad219e653fcf15ab4c8f4e"
+    },
+    {
+      "id": "file.local.014",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/inspect.md",
+      "stagedPath": "files/local__references__inspect.md",
+      "bytes": 640,
+      "sha256": "444f094d042425149ef6771d78084475cf86178091651b71b5341131cde40e55"
+    },
+    {
+      "id": "file.local.015",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/lessons.md",
+      "stagedPath": "files/local__references__lessons.md",
+      "bytes": 25969,
+      "sha256": "f5c0c5aa7b3e442a1a86349761b39177bc3c7b8638630274afe7382df67d296b"
+    },
+    {
+      "id": "file.local.016",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/measurement-workflow.md",
+      "stagedPath": "files/local__references__measurement-workflow.md",
+      "bytes": 13179,
+      "sha256": "88dfaef9df1a8d3ed4a9b71743b74aa2bdbd53a3e470f8812b2a58fbfccf8c30"
+    },
+    {
+      "id": "file.local.017",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/pipeline-closure.md",
+      "stagedPath": "files/local__references__pipeline-closure.md",
+      "bytes": 12624,
+      "sha256": "cdc344a8c3d52137050b913539befe47299c955d1c648462d36710c91d3e4c6e"
+    },
+    {
+      "id": "file.local.018",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/python-cli.md",
+      "stagedPath": "files/local__references__python-cli.md",
+      "bytes": 4324,
+      "sha256": "d2f06375e25db72d4225a4d2c650985e1f405e00c9d423d30168a8dd7fb527ed"
+    },
+    {
+      "id": "file.local.019",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/query.md",
+      "stagedPath": "files/local__references__query.md",
+      "bytes": 754,
+      "sha256": "4ac3da6ebfbc7aa76a99fadb55392682ffdd49dbad17c9e76d1399debddd1b1c"
+    },
+    {
+      "id": "file.local.020",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/snapshot.md",
+      "stagedPath": "files/local__references__snapshot.md",
+      "bytes": 3269,
+      "sha256": "53feeb31891a3e10af358783b92b5de940edd6603e78066eaa062961d873ade0"
+    },
+    {
+      "id": "file.local.021",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/toolkit-review.md",
+      "stagedPath": "files/local__references__toolkit-review.md",
+      "bytes": 11354,
+      "sha256": "025ac08422000a94b2992044967dd4b415074642fb0dba0c2e9a5aebdf0283e9"
+    },
+    {
+      "id": "file.local.022",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/upstream-review-2026-12-05.md",
+      "stagedPath": "files/local__references__upstream-review-2026-12-05.md",
+      "bytes": 8665,
+      "sha256": "00f945d2d5ee89256c203912c25f04bd280a1c74ae64aca7fe8a6b296bc86525"
+    },
+    {
+      "id": "file.local.023",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/verify.md",
+      "stagedPath": "files/local__references__verify.md",
+      "bytes": 4148,
+      "sha256": "1314c995f71de8baf060c948ff5c4fd0ff7525a17ca1e6f3a81aa72cb629009d"
+    },
+    {
+      "id": "file.local.024",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/visual-review.md",
+      "stagedPath": "files/local__references__visual-review.md",
+      "bytes": 7298,
+      "sha256": "d14bb314a667545d1b3c3c301b75bf7416c74b7d84f4ef766e12b437bfbc1fd3"
+    },
+    {
+      "id": "file.local.025",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/audit/advanced.test.mjs",
+      "stagedPath": "files/local__scripts__audit__advanced.test.mjs",
+      "bytes": 6423,
+      "sha256": "d474488ef961632ed85369f200cd36726ac8753cf59f0a40764cbe37c16c0148"
+    },
+    {
+      "id": "file.local.026",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/audit/audit.test.mjs",
+      "stagedPath": "files/local__scripts__audit__audit.test.mjs",
+      "bytes": 8359,
+      "sha256": "b2bfaf634c8d68ee5374305928b283ed43286441252ff245c311b76cf7c55034"
+    },
+    {
+      "id": "file.local.027",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/audit/capture.mjs",
+      "stagedPath": "files/local__scripts__audit__capture.mjs",
+      "bytes": 17079,
+      "sha256": "705b5204885813f488575cb68af6a9e3ec3668214e9108839feb672f3f076ded"
+    },
+    {
+      "id": "file.local.028",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/audit/compare.mjs",
+      "stagedPath": "files/local__scripts__audit__compare.mjs",
+      "bytes": 5986,
+      "sha256": "21215cb05dc278188e71c1602987958dd02911811ab0e51247fa5ae42ebc03b8"
+    },
+    {
+      "id": "file.local.029",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/audit/css-sources.mjs",
+      "stagedPath": "files/local__scripts__audit__css-sources.mjs",
+      "bytes": 4482,
+      "sha256": "341c53e21b5bfe33da75ff83d612ec08a1e735261337a64c97afc42be0207afe"
+    },
+    {
+      "id": "file.local.030",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/audit/native-zoom.mjs",
+      "stagedPath": "files/local__scripts__audit__native-zoom.mjs",
+      "bytes": 11747,
+      "sha256": "54a203dd1be73ae6a26a39686d67eb742fc444d3466408057aa1a818b654c78d"
+    },
+    {
+      "id": "file.local.031",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/audit/test_pixel_diff.py",
+      "stagedPath": "files/local__scripts__audit__test_pixel_diff.py",
+      "bytes": 2536,
+      "sha256": "c19b8c582647c89b93ad402e591863d682cb97c06d62407e08f2e35ff9775a6c"
+    },
+    {
+      "id": "file.local.032",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/audit/test_visual_board.py",
+      "stagedPath": "files/local__scripts__audit__test_visual_board.py",
+      "bytes": 3541,
+      "sha256": "3218c86e327084c2473a1577f88c981c023545e078803c90dadce382876c6d42"
+    },
+    {
+      "id": "file.local.033",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/audit/visual_board.py",
+      "stagedPath": "files/local__scripts__audit__visual_board.py",
+      "bytes": 7219,
+      "sha256": "d7d31f5d313f28c3a4041fecc679fdc7605c913bc0561ecb7c956941a4be1c81"
+    },
+    {
+      "id": "file.local.034",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/cdp_snapshot.py",
+      "stagedPath": "files/local__scripts__cdp_snapshot.py",
+      "bytes": 8098,
+      "sha256": "d9d002eb11cbe9a6511cf221eb072b43228549d8a0be844106030ede9016d6e9"
+    },
+    {
+      "id": "file.local.035",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/component-boundary-pipeline.py",
+      "stagedPath": "files/local__scripts__component-boundary-pipeline.py",
+      "bytes": 10987,
+      "sha256": "654b293dfb969b1843a38369f40c0e9adef6a5d5aec9b1dc3f7ab949a4cf7be9"
+    },
+    {
+      "id": "file.local.036",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/component_package.py",
+      "stagedPath": "files/local__scripts__component_package.py",
+      "bytes": 11732,
+      "sha256": "10e7f567739efcc3d02fae0787661a518a4145c011a310b44c052fccee95e5b0"
+    },
+    {
+      "id": "file.local.037",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/extractor.py",
+      "stagedPath": "files/local__scripts__extractor.py",
+      "bytes": 22325,
+      "sha256": "52aec959df3b97e6f008346633cc9265a3b4d53742a4fe4bd5cbeb016822a445"
+    },
+    {
+      "id": "file.local.038",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/flatten-staging.mjs",
+      "stagedPath": "files/local__scripts__flatten-staging.mjs",
+      "bytes": 21373,
+      "sha256": "2075d4519fa01200fd5efdb13f5265bb6cf2f74d28a4dc568a49a95bc7274484"
+    },
+    {
+      "id": "file.local.039",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/identify-boundaries.py",
+      "stagedPath": "files/local__scripts__identify-boundaries.py",
+      "bytes": 7037,
+      "sha256": "c7d96dc36b7f41e323bfc950ffb595362e2b529a7795b05c61872a0f38d066fb"
+    },
+    {
+      "id": "file.local.040",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/js/extract-component-screenshot.js",
+      "stagedPath": "files/local__scripts__js__extract-component-screenshot.js",
+      "bytes": 1758,
+      "sha256": "047f35feef0822dd4de42496b9348f65b33723f59694ea9c8ad397e479a6fbe0"
+    },
+    {
+      "id": "file.local.041",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/js/extract-cssom.js",
+      "stagedPath": "files/local__scripts__js__extract-cssom.js",
+      "bytes": 2913,
+      "sha256": "aa852fb792591ddda18e1b782a745c1ad0f8c236f789bf081c9f200fdfd7d724"
+    },
+    {
+      "id": "file.local.042",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/js/extract-lazy-load.js",
+      "stagedPath": "files/local__scripts__js__extract-lazy-load.js",
+      "bytes": 2022,
+      "sha256": "23a06ab84ffc86f5a0a997bcabbf337c3476fc083fc080785296d7317809a635"
+    },
+    {
+      "id": "file.local.043",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/js/extract-links.js",
+      "stagedPath": "files/local__scripts__js__extract-links.js",
+      "bytes": 2286,
+      "sha256": "893f2d4ebdb457f36b97d1d8f44752ecec63c7193954b14cee65d890480fac07"
+    },
+    {
+      "id": "file.local.044",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/js/extract-page-screenshot.js",
+      "stagedPath": "files/local__scripts__js__extract-page-screenshot.js",
+      "bytes": 1338,
+      "sha256": "31cdf4c74b986963e3400b960dcefb5ac0a4f49b3cd7921fad5eb8371ed8ce58"
+    },
+    {
+      "id": "file.local.045",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/js/extract-shadow.js",
+      "stagedPath": "files/local__scripts__js__extract-shadow.js",
+      "bytes": 1903,
+      "sha256": "3c56aaec785524bffc71bc47d540e93c09bbbfda4e5b7d88b3ef5b87ec58bf38"
+    },
+    {
+      "id": "file.local.046",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/js/extract-states-capture.js",
+      "stagedPath": "files/local__scripts__js__extract-states-capture.js",
+      "bytes": 364,
+      "sha256": "dfeb8c9f0154f700e696c86e29c1887c2630de90fffe0f645d41e4cb22e466b6"
+    },
+    {
+      "id": "file.local.047",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/js/extract-states-inventory.js",
+      "stagedPath": "files/local__scripts__js__extract-states-inventory.js",
+      "bytes": 2242,
+      "sha256": "9e645759120fa711708d7c7583030c266cca78a3f20dd19b7c6ab0b5418f12a9"
+    },
+    {
+      "id": "file.local.048",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/js/extract-structure-v2.js",
+      "stagedPath": "files/local__scripts__js__extract-structure-v2.js",
+      "bytes": 2343,
+      "sha256": "553154802c15fd20140a7e3074d2560805f92a3bec5b704ce34cab5e936df896"
+    },
+    {
+      "id": "file.local.049",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/js/extract-visual-v2.js",
+      "stagedPath": "files/local__scripts__js__extract-visual-v2.js",
+      "bytes": 2544,
+      "sha256": "8c37519aabea35ee672ee07c5af810395150a4d1424ce7f546274226a56d1697"
+    },
+    {
+      "id": "file.local.050",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/js/generate-source.mjs",
+      "stagedPath": "files/local__scripts__js__generate-source.mjs",
+      "bytes": 14036,
+      "sha256": "4dd6389e529f14bd6d899ea787fa113402dbed809549ffbf28c3af6a8e84083d"
+    },
+    {
+      "id": "file.local.051",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/js/map-dom.js",
+      "stagedPath": "files/local__scripts__js__map-dom.js",
+      "bytes": 3021,
+      "sha256": "4e68ce0b10302e236e45d67a01c88303968a9ec4f0690fa6e088f0464d352b4c"
+    },
+    {
+      "id": "file.local.052",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/js/validate-extraction.js",
+      "stagedPath": "files/local__scripts__js__validate-extraction.js",
+      "bytes": 1967,
+      "sha256": "769cf6e10194ee73ed1ff83f7be633d539d1f42039fd3dfb886902dce72f60ca"
+    },
+    {
+      "id": "file.local.053",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/linked-pages-recorder.py",
+      "stagedPath": "files/local__scripts__linked-pages-recorder.py",
+      "bytes": 8022,
+      "sha256": "b5df18abffda42a48c052e176bdf03dccd92379393fe6df341301493ceba947d"
+    },
+    {
+      "id": "file.local.054",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/pixel-diff.py",
+      "stagedPath": "files/local__scripts__pixel-diff.py",
+      "bytes": 6111,
+      "sha256": "2c0ad9b8a0f2c46476fb679584d3486132851068809e810fe653aa8ee85c86cc"
+    },
+    {
+      "id": "file.local.055",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/placeholder-skeleton-generator.py",
+      "stagedPath": "files/local__scripts__placeholder-skeleton-generator.py",
+      "bytes": 10514,
+      "sha256": "b0d32d6c551561d930fca119b277e62e0c944dd7bb080b85dd612daa347307d4"
+    },
+    {
+      "id": "file.local.056",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/python/pixel-diff.py",
+      "stagedPath": "files/local__scripts__python__pixel-diff.py",
+      "bytes": 7343,
+      "sha256": "1f0b9e5a748532a63ea7f52804ffecbecfd5cad644d4368e31957f6c1d65cf7c"
+    },
+    {
+      "id": "file.local.057",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/python/test-interactions.py",
+      "stagedPath": "files/local__scripts__python__test-interactions.py",
+      "bytes": 3831,
+      "sha256": "91cdabf7b8f62f0173f4f64eb9e5739063dc61dbc52ae5f73fc71ea6ae0cead2"
+    },
+    {
+      "id": "file.local.058",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/resource_harvester.py",
+      "stagedPath": "files/local__scripts__resource_harvester.py",
+      "bytes": 5110,
+      "sha256": "942bb6f6b1a76c632e7a363772061c45a2d12b8a4e5647acbce02c30990b20d1"
+    },
+    {
+      "id": "file.local.059",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/test-p0-pipeline.py",
+      "stagedPath": "files/local__scripts__test-p0-pipeline.py",
+      "bytes": 3095,
+      "sha256": "84bfd40484dccd9ba8fd0b2bbd0ffc993cf6d52ad33c2620981eb2b1bdcc8736"
+    },
+    {
+      "id": "file.local.060",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/wrappers/codegen.mjs",
+      "stagedPath": "files/local__scripts__wrappers__codegen.mjs",
+      "bytes": 914,
+      "sha256": "77536e2b75172790bd697e13930ed6126563600863cc65d9aa446406b9c6339c"
+    },
+    {
+      "id": "file.local.061",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/wrappers/inspect.mjs",
+      "stagedPath": "files/local__scripts__wrappers__inspect.mjs",
+      "bytes": 718,
+      "sha256": "a42f90af8845654973eaa641159d77f65e30682d896d24201d2c3973778ee9a5"
+    },
+    {
+      "id": "file.local.062",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/wrappers/query.mjs",
+      "stagedPath": "files/local__scripts__wrappers__query.mjs",
+      "bytes": 718,
+      "sha256": "a31642c94340882b51ad3d28eabc85aab223d834bddf4643e30cf77fa5fab26d"
+    },
+    {
+      "id": "file.local.063",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/wrappers/serve.mjs",
+      "stagedPath": "files/local__scripts__wrappers__serve.mjs",
+      "bytes": 698,
+      "sha256": "92ae4400dcea5d8759220e642314d2c47923080da1bccd633032de35386c26ab"
+    },
+    {
+      "id": "file.local.064",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/wrappers/snapshot.mjs",
+      "stagedPath": "files/local__scripts__wrappers__snapshot.mjs",
+      "bytes": 684,
+      "sha256": "1fa044f5a260349762ba616a03b4b9c37d807d920eb220ad2b85b214b53ff20c"
+    },
+    {
+      "id": "file.local.065",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/wrappers/sync-agent-rules.sh",
+      "stagedPath": "files/local__scripts__wrappers__sync-agent-rules.sh",
+      "bytes": 2790,
+      "sha256": "c5dc7510d093eaa20b420d5379c038a01b1743f0e35fc40377bb1db536ee1c2f"
+    },
+    {
+      "id": "file.local.066",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/wrappers/sync-skills.mjs",
+      "stagedPath": "files/local__scripts__wrappers__sync-skills.mjs",
+      "bytes": 4337,
+      "sha256": "46928110c5060b7670354c481c467d48563838ab8b1fac0b39700450f44fec27"
+    },
+    {
+      "id": "file.local.067",
+      "origin": "local",
+      "type": "script",
+      "sourcePath": "scripts/wrappers/validate.mjs",
+      "stagedPath": "files/local__scripts__wrappers__validate.mjs",
+      "bytes": 686,
+      "sha256": "1b2459ce9e56125abb605ab2175220f5e507b47e14d506130e43e03c6aa43f1a"
+    },
+    {
+      "id": "file.upstream.068",
+      "origin": "upstream",
+      "type": "markdown",
+      "sourcePath": "web-clone/README_zh.md",
+      "stagedPath": "files/upstream__web-clone__README_zh.md",
+      "bytes": 16657,
+      "sha256": "3757da29519edf550c7fca7fd92cc9d4aa1b4309193cd306cb8c81c6b37f459c"
+    },
+    {
+      "id": "file.upstream.069",
+      "origin": "upstream",
+      "type": "markdown",
+      "sourcePath": "web-clone/CHANGELOG.md",
+      "stagedPath": "files/upstream__web-clone__CHANGELOG.md",
+      "bytes": 4796,
+      "sha256": "f0ef8949019c9ea0f66fd5890786d48b8e3b3ce77ad920c5506851e38201d1e9"
+    },
+    {
+      "id": "file.upstream.070",
+      "origin": "upstream",
+      "type": "markdown",
+      "sourcePath": "template/AGENTS.md",
+      "stagedPath": "files/upstream__template__AGENTS.md",
+      "bytes": 3164,
+      "sha256": "62b406e750bdae24b31e2048149bc215e0f4c0cda7183272f5678c4661d3996e"
+    },
+    {
+      "id": "file.upstream.071",
+      "origin": "upstream",
+      "type": "markdown",
+      "sourcePath": "template/CHANGELOG.md",
+      "stagedPath": "files/upstream__template__CHANGELOG.md",
+      "bytes": 8788,
+      "sha256": "908532d868ba4b665b63871080e027ff97ccb9dc29e505d92cbbafb834dc0ab8"
+    },
+    {
+      "id": "file.local.072",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "apps/cli/src/__tests__/cli-hydration.test.ts",
+      "stagedPath": "files/local__apps__cli__src____tests____cli-hydration.test.ts",
+      "bytes": 7427,
+      "sha256": "88a902fa3e97e86f1677ef96ed9aa51af4ec336973f533ddcf3691afc12d8f9b"
+    },
+    {
+      "id": "file.local.073",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "apps/cli/src/__tests__/integration/cli-e2e.test.ts",
+      "stagedPath": "files/local__apps__cli__src____tests____integration__cli-e2e.test.ts",
+      "bytes": 3849,
+      "sha256": "17d8c3dd76bb6f5dc224e2d3e4880d6bc0f77275a391a68e73748c53cbdeee47"
+    },
+    {
+      "id": "file.local.074",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "apps/cli/src/__tests__/integration/test-server.ts",
+      "stagedPath": "files/local__apps__cli__src____tests____integration__test-server.ts",
+      "bytes": 2896,
+      "sha256": "83b68ed913bcc7dbc8a256701c00c854f58ec842eaf403191ea3c673dcd47f93"
+    },
+    {
+      "id": "file.local.075",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "apps/cli/src/browser.ts",
+      "stagedPath": "files/local__apps__cli__src__browser.ts",
+      "bytes": 4224,
+      "sha256": "773f93e968b64d70ff7d9e6bbdcedd60ce21409680466d80836a2246853aca10"
+    },
+    {
+      "id": "file.local.076",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "apps/cli/src/cli.ts",
+      "stagedPath": "files/local__apps__cli__src__cli.ts",
+      "bytes": 22769,
+      "sha256": "3e4bbedf4dae7a2864c4a84aad201d921067e79bd5bd6dea1682678420acf481"
+    },
+    {
+      "id": "file.local.077",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "apps/cli/src/commands/inspect.ts",
+      "stagedPath": "files/local__apps__cli__src__commands__inspect.ts",
+      "bytes": 5600,
+      "sha256": "f39c28432d724f23a78371b72e3d3b279a08399abbfc56f48ea4702bde2087cc"
+    },
+    {
+      "id": "file.local.078",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "apps/cli/src/commands/query.ts",
+      "stagedPath": "files/local__apps__cli__src__commands__query.ts",
+      "bytes": 8020,
+      "sha256": "f6e88421af7dce16630ff38cd01bf9147031a42767af28b5f093b1e0b6359999"
+    },
+    {
+      "id": "file.local.079",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "apps/cli/src/config/cli-adapter.ts",
+      "stagedPath": "files/local__apps__cli__src__config__cli-adapter.ts",
+      "bytes": 9778,
+      "sha256": "1968f5eb398b853edaed8d590962c5823be428fa24b13619a90ad13070747ba4"
+    },
+    {
+      "id": "file.local.080",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "apps/cli/src/config/cli-helper.ts",
+      "stagedPath": "files/local__apps__cli__src__config__cli-helper.ts",
+      "bytes": 72,
+      "sha256": "e716c018c608bcd1c43cc96d964ff5c705539cab76f90b03eea3cce6dddf06d7"
+    },
+    {
+      "id": "file.local.081",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "apps/cli/src/config/index.ts",
+      "stagedPath": "files/local__apps__cli__src__config__index.ts",
+      "bytes": 493,
+      "sha256": "7bff6b21d43c00c3ef750e7f746ed6a7c6e691e80cc2b084ea34548890488420"
+    },
+    {
+      "id": "file.local.082",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "apps/cli/tsup.config.ts",
+      "stagedPath": "files/local__apps__cli__tsup.config.ts",
+      "bytes": 662,
+      "sha256": "0a2045dec7a086db90a946cc291c1729fc983a8617190a519c419812835335e9"
+    },
+    {
+      "id": "file.local.083",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "apps/cli/vitest.config.ts",
+      "stagedPath": "files/local__apps__cli__vitest.config.ts",
+      "bytes": 393,
+      "sha256": "f3d71a978b8f6e61843ef004cb832b949569b7e844d8ba9478da324fa2e99e6d"
+    },
+    {
+      "id": "file.local.084",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/adapter-common/src/__tests__/exports.test.ts",
+      "stagedPath": "files/local__packages__adapter-common__src____tests____exports.test.ts",
+      "bytes": 5022,
+      "sha256": "484c40193420babf098d3e872c176fa5e6efd1b195b5b45463d2637d8b57d63a"
+    },
+    {
+      "id": "file.local.085",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/adapter-common/src/__tests__/spa-detector.test.ts",
+      "stagedPath": "files/local__packages__adapter-common__src____tests____spa-detector.test.ts",
+      "bytes": 28101,
+      "sha256": "69ec9c54d47c2af2deb7f1fcf6ab3f3ed6316725530fd73627257de4c0a6c2c1"
+    },
+    {
+      "id": "file.local.086",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/adapter-common/src/automation-options.ts",
+      "stagedPath": "files/local__packages__adapter-common__src__automation-options.ts",
+      "bytes": 2821,
+      "sha256": "9d176069c3afbf3891b6100c2a6d06b8ea8a41cdb84694388b84ca37b7ad9cdb"
+    },
+    {
+      "id": "file.local.087",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/adapter-common/src/index.ts",
+      "stagedPath": "files/local__packages__adapter-common__src__index.ts",
+      "bytes": 314,
+      "sha256": "4bd63f59d34938199c7096bd9877fa0bc3b9d0585e22061a2c8778f82c59182a"
+    },
+    {
+      "id": "file.local.088",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/adapter-common/src/spa-detector.ts",
+      "stagedPath": "files/local__packages__adapter-common__src__spa-detector.ts",
+      "bytes": 21597,
+      "sha256": "6db9e5e4f68d64ba51c4b56dc9cf337c60cb228e62a7f98d8ee0efebb70502aa"
+    },
+    {
+      "id": "file.local.089",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/adapter-common/vitest.config.ts",
+      "stagedPath": "files/local__packages__adapter-common__vitest.config.ts",
+      "bytes": 283,
+      "sha256": "6bff66ab2ba45fc3638369f4061c133f1a45476f58b6c8701b82dad64accb808"
+    },
+    {
+      "id": "file.local.090",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/adapter-playwright/src/__tests__/adapter-hydration.test.ts",
+      "stagedPath": "files/local__packages__adapter-playwright__src____tests____adapter-hydration.test.ts",
+      "bytes": 5628,
+      "sha256": "d5929cf733c7845e889a6f650d9ba92bdd59043ce2d41bb513340e9f3a40ace4"
+    },
+    {
+      "id": "file.local.091",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/adapter-playwright/src/__tests__/fixtures/mock-factories.ts",
+      "stagedPath": "files/local__packages__adapter-playwright__src____tests____fixtures__mock-factories.ts",
+      "bytes": 4734,
+      "sha256": "2792994dc26f238d382aeda8db0211cda0849348c6bdc896848519bdcac5c998"
+    },
+    {
+      "id": "file.local.092",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/adapter-playwright/src/__tests__/integration/helpers/browser-setup.ts",
+      "stagedPath": "files/local__packages__adapter-playwright__src____tests____integration__helpers__browser-setup.ts",
+      "bytes": 6017,
+      "sha256": "5f30e1a5e80972867c552be0aeb22b90b41b0d85901e93fc0e3aa6c2782a1e51"
+    },
+    {
+      "id": "file.local.093",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/adapter-playwright/src/__tests__/integration/helpers/test-server.ts",
+      "stagedPath": "files/local__packages__adapter-playwright__src____tests____integration__helpers__test-server.ts",
+      "bytes": 3953,
+      "sha256": "dd0f04dc2ac3560de03c830a8819411884779dc6b07cc38e9e59e5f657602475"
+    },
+    {
+      "id": "file.local.094",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/adapter-playwright/src/__tests__/integration/snapshot-with-playwright.test.ts",
+      "stagedPath": "files/local__packages__adapter-playwright__src____tests____integration__snapshot-with-playwright.test.ts",
+      "bytes": 15446,
+      "sha256": "669bb8cbace5a9731c2bf8fb5126fb3038e092f822624b6cae4a98aa8349cce2"
+    },
+    {
+      "id": "file.local.095",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/adapter-playwright/src/__tests__/integration/snapshot-with-real-content.test.ts",
+      "stagedPath": "files/local__packages__adapter-playwright__src____tests____integration__snapshot-with-real-content.test.ts",
+      "bytes": 6619,
+      "sha256": "d475db06bca20bbc413bf7bed7007c265d56603f2995432230dde97ada152228"
+    },
+    {
+      "id": "file.local.096",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/adapter-playwright/src/__tests__/playwright-fetcher-adapter.test.ts",
+      "stagedPath": "files/local__packages__adapter-playwright__src____tests____playwright-fetcher-adapter.test.ts",
+      "bytes": 19954,
+      "sha256": "aa94b0eadd9e946acf4aeecf6c90fb36b00c8fc8432c350afeb1d5f6b948bf45"
+    },
+    {
+      "id": "file.local.097",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/adapter-playwright/src/adapter.ts",
+      "stagedPath": "files/local__packages__adapter-playwright__src__adapter.ts",
+      "bytes": 14269,
+      "sha256": "283331d3ac0301877362b76e4d47084bf0cab8fd72f81b35d592d8e3a881e67f"
+    },
+    {
+      "id": "file.local.098",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/adapter-playwright/src/index.ts",
+      "stagedPath": "files/local__packages__adapter-playwright__src__index.ts",
+      "bytes": 258,
+      "sha256": "39640988a0b079db667d9a9431bc5a1ff01b6ff66a6b0797eef240d378363016"
+    },
+    {
+      "id": "file.local.099",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/adapter-playwright/src/options.ts",
+      "stagedPath": "files/local__packages__adapter-playwright__src__options.ts",
+      "bytes": 5464,
+      "sha256": "4e14234cc7f5bebf62f7ffac27357ddfd54c719f04db66c5cd5e81ce08b8ec56"
+    },
+    {
+      "id": "file.local.100",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/adapter-playwright/vitest.config.ts",
+      "stagedPath": "files/local__packages__adapter-playwright__vitest.config.ts",
+      "bytes": 894,
+      "sha256": "ad7da2cddcaa6e3c9e167064319c68325c3709c424ad44837470d851c473a424"
+    },
+    {
+      "id": "file.local.101",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/adapter-puppeteer/src/__tests__/puppeteer-fetcher-adapter.test.ts",
+      "stagedPath": "files/local__packages__adapter-puppeteer__src____tests____puppeteer-fetcher-adapter.test.ts",
+      "bytes": 25691,
+      "sha256": "1bf0f09eeebd58a9b4e9c120afc29459536079fb2c3d8d43802b9c76f0114d12"
+    },
+    {
+      "id": "file.local.102",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/adapter-puppeteer/src/adapter.ts",
+      "stagedPath": "files/local__packages__adapter-puppeteer__src__adapter.ts",
+      "bytes": 21729,
+      "sha256": "f4ff892773e7450310f09606ddba6e70302946ac55bb03230c4c3432d6ac5d85"
+    },
+    {
+      "id": "file.local.103",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/adapter-puppeteer/src/index.ts",
+      "stagedPath": "files/local__packages__adapter-puppeteer__src__index.ts",
+      "bytes": 252,
+      "sha256": "ebeee2cac36d6146608a37cf51c973648d6c73765fbd66f8bf8a0c157c1098b3"
+    },
+    {
+      "id": "file.local.104",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/adapter-puppeteer/src/options.ts",
+      "stagedPath": "files/local__packages__adapter-puppeteer__src__options.ts",
+      "bytes": 5927,
+      "sha256": "8aa429cbf6fc22be05f13e1fa725009793a678ac959258d9dd500828f43a173a"
+    },
+    {
+      "id": "file.local.105",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/adapter-puppeteer/vitest.config.ts",
+      "stagedPath": "files/local__packages__adapter-puppeteer__vitest.config.ts",
+      "bytes": 283,
+      "sha256": "8702b0e2a6a63656ab8e3ae8c3167971352035f4a19c4ab949917737bc9d7fed"
+    },
+    {
+      "id": "file.local.106",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/codegen/src/__tests__/angular-generator.test.ts",
+      "stagedPath": "files/local__packages__codegen__src____tests____angular-generator.test.ts",
+      "bytes": 6078,
+      "sha256": "1d9ac7a4a61fb3e47ded3de54de4b02d28aed49e1db9a129e377a8780939a450"
+    },
+    {
+      "id": "file.local.107",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/codegen/src/__tests__/framework-codegen-integration.test.ts",
+      "stagedPath": "files/local__packages__codegen__src____tests____framework-codegen-integration.test.ts",
+      "bytes": 8165,
+      "sha256": "d72fdcb0eb66998c4584288d3274af280199e31fc1085456e132cceaa9413e82"
+    },
+    {
+      "id": "file.local.108",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/codegen/src/__tests__/framework-codegen.test.ts",
+      "stagedPath": "files/local__packages__codegen__src____tests____framework-codegen.test.ts",
+      "bytes": 8030,
+      "sha256": "3a5f52209d23fdb38dc2448d2600caac188adc1b81b0b68f4c5f685b4f1c94cb"
+    },
+    {
+      "id": "file.local.109",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/codegen/src/__tests__/jquery-generator.test.ts",
+      "stagedPath": "files/local__packages__codegen__src____tests____jquery-generator.test.ts",
+      "bytes": 7236,
+      "sha256": "ad20782933089a09590c838324ec41624fea4026c4908b603b7eb946ad7beda8"
+    },
+    {
+      "id": "file.local.110",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/codegen/src/__tests__/react-generator.test.ts",
+      "stagedPath": "files/local__packages__codegen__src____tests____react-generator.test.ts",
+      "bytes": 7484,
+      "sha256": "65eba2921544a6d446cfe5a9e9d1e7ab562692ba5effc26a3b7ff947b8707d5a"
+    },
+    {
+      "id": "file.local.111",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/codegen/src/__tests__/svelte-generator.test.ts",
+      "stagedPath": "files/local__packages__codegen__src____tests____svelte-generator.test.ts",
+      "bytes": 6382,
+      "sha256": "3ce21650c1d9de2f68da28a31ffda19a9640a37ad4bfe272b4cd1de004cb5000"
+    },
+    {
+      "id": "file.local.112",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/codegen/src/__tests__/vue-options-generator.test.ts",
+      "stagedPath": "files/local__packages__codegen__src____tests____vue-options-generator.test.ts",
+      "bytes": 6968,
+      "sha256": "0b8721eec45fb0d42b9d67164f8cbbab1f0572af10577a293a9c376b2d3b3f95"
+    },
+    {
+      "id": "file.local.113",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/codegen/src/angular-generator.ts",
+      "stagedPath": "files/local__packages__codegen__src__angular-generator.ts",
+      "bytes": 5273,
+      "sha256": "13845ef0343c5de8b72504bdff13f4ae3ab5734e0d6f02ebee25b59f2df73910"
+    },
+    {
+      "id": "file.local.114",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/codegen/src/base-generator.ts",
+      "stagedPath": "files/local__packages__codegen__src__base-generator.ts",
+      "bytes": 9148,
+      "sha256": "c7f4c7799976fcc5aac70615d5d922dafa2254703bd4db2981f67cd19e5016ac"
+    },
+    {
+      "id": "file.local.115",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/codegen/src/config-generator.ts",
+      "stagedPath": "files/local__packages__codegen__src__config-generator.ts",
+      "bytes": 5506,
+      "sha256": "a5f32905cee3dac049ca2830d934ab202c2f72eb7eb4e330f870de73588b60e4"
+    },
+    {
+      "id": "file.local.116",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/codegen/src/framework-rules.ts",
+      "stagedPath": "files/local__packages__codegen__src__framework-rules.ts",
+      "bytes": 12841,
+      "sha256": "2eb4a0c1de696c1c2c55d6e947dbbd5fc74a05a5ff708a92142f1ba603a7e6fc"
+    },
+    {
+      "id": "file.local.117",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/codegen/src/index.ts",
+      "stagedPath": "files/local__packages__codegen__src__index.ts",
+      "bytes": 4582,
+      "sha256": "e66d58c1c1b65273edf66cda5fc7a9cd7923fe4b502db42c80ab375073cc4de5"
+    },
+    {
+      "id": "file.local.118",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/codegen/src/jquery-generator.ts",
+      "stagedPath": "files/local__packages__codegen__src__jquery-generator.ts",
+      "bytes": 4954,
+      "sha256": "1fec10d69d31ba6d36ee0865fe788471440ff2ad9505f3022704466e40769031"
+    },
+    {
+      "id": "file.local.119",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/codegen/src/react-generator.ts",
+      "stagedPath": "files/local__packages__codegen__src__react-generator.ts",
+      "bytes": 7825,
+      "sha256": "d3353566d8b8a50cca6d6e008bf3d3f225bd2b293ccf8d3d562f8363d55af741"
+    },
+    {
+      "id": "file.local.120",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/codegen/src/shared-logic-extractor.ts",
+      "stagedPath": "files/local__packages__codegen__src__shared-logic-extractor.ts",
+      "bytes": 11627,
+      "sha256": "1a527da945f80282790e13eed751b7f05c1b6f8d9cc3b26fde6d899088573058"
+    },
+    {
+      "id": "file.local.121",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/codegen/src/svelte-generator.ts",
+      "stagedPath": "files/local__packages__codegen__src__svelte-generator.ts",
+      "bytes": 4255,
+      "sha256": "4693fd908a8f7f246ccf1f033ab745e495369ef9ca77746e42e02a48d65eec5e"
+    },
+    {
+      "id": "file.local.122",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/codegen/src/vue-generator.ts",
+      "stagedPath": "files/local__packages__codegen__src__vue-generator.ts",
+      "bytes": 14366,
+      "sha256": "bb8a1693c23887cd6e66a2bb8643c5c7c9161d467645323711f9a36eceb154fe"
+    },
+    {
+      "id": "file.local.123",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/codegen/vitest.config.ts",
+      "stagedPath": "files/local__packages__codegen__vitest.config.ts",
+      "bytes": 393,
+      "sha256": "a383d457e0871f1f0bc17c0557f5d7ea3cac33e3fbbf9da69d366ab36d894872"
+    },
+    {
+      "id": "file.local.124",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/__tests__/integration/helpers/file-helpers.ts",
+      "stagedPath": "files/local__packages__core__src____tests____integration__helpers__file-helpers.ts",
+      "bytes": 7580,
+      "sha256": "fdc4bf0f46079bed2b41f730e638be4318c81319925b1e33a68a86d610374ce7"
+    },
+    {
+      "id": "file.local.125",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/__tests__/integration/helpers/snapshot-helpers.ts",
+      "stagedPath": "files/local__packages__core__src____tests____integration__helpers__snapshot-helpers.ts",
+      "bytes": 9378,
+      "sha256": "974a617d9fdeff46c65f1a6e357e8ecebac707a8b587d4e83da4085806601264"
+    },
+    {
+      "id": "file.local.126",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/__tests__/integration/helpers/test-server.ts",
+      "stagedPath": "files/local__packages__core__src____tests____integration__helpers__test-server.ts",
+      "bytes": 3740,
+      "sha256": "3d8eef6b6edc97d87b440a83b374bc668075425c944c0cfaa87389e84bf3e919"
+    },
+    {
+      "id": "file.local.127",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/__tests__/integration/library-integration.test.ts",
+      "stagedPath": "files/local__packages__core__src____tests____integration__library-integration.test.ts",
+      "bytes": 2878,
+      "sha256": "f09b44bdc0758e66391a0e7affe571e88f1ac679639e1b9c1d4de1ba555573fe"
+    },
+    {
+      "id": "file.local.128",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/__tests__/library-exports.test.ts",
+      "stagedPath": "files/local__packages__core__src____tests____library-exports.test.ts",
+      "bytes": 1791,
+      "sha256": "0ac76dca626053ef4827d2fbacba5a95d0f529bc86c38a379deed99ef266e801"
+    },
+    {
+      "id": "file.local.129",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/__tests__/library-purity.test.ts",
+      "stagedPath": "files/local__packages__core__src____tests____library-purity.test.ts",
+      "bytes": 1452,
+      "sha256": "f46aa0aa74c3b32949c932e6e5bed03fec40709ac2b3d9be400bc58d2e1b3982"
+    },
+    {
+      "id": "file.local.130",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/__tests__/library-standalone.test.ts",
+      "stagedPath": "files/local__packages__core__src____tests____library-standalone.test.ts",
+      "bytes": 2860,
+      "sha256": "06bf321cc49cbb01a5255c1a21e6e105830bd33e5acc71d49d314c5fc6fcf27c"
+    },
+    {
+      "id": "file.local.131",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/__tests__/package-exports.test.ts",
+      "stagedPath": "files/local__packages__core__src____tests____package-exports.test.ts",
+      "bytes": 1973,
+      "sha256": "51cd1ecbc51868daeecd39d7fecd48e590fe13eff23b4ef3c01df1a795e286d2"
+    },
+    {
+      "id": "file.local.132",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/__tests__/parser.test.ts",
+      "stagedPath": "files/local__packages__core__src____tests____parser.test.ts",
+      "bytes": 23204,
+      "sha256": "0473c10dbe2c0d1a8ec7e4859497cfc108ca657b70c36a36203cfd1daaf6b876"
+    },
+    {
+      "id": "file.local.133",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/__tests__/query/emit.test.ts",
+      "stagedPath": "files/local__packages__core__src____tests____query__emit.test.ts",
+      "bytes": 3344,
+      "sha256": "55a317540fa2f25c2433b236a3d09dd6a533b2ed0dc4dfe4a6cf90ebec833387"
+    },
+    {
+      "id": "file.local.134",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/__tests__/query/expr.test.ts",
+      "stagedPath": "files/local__packages__core__src____tests____query__expr.test.ts",
+      "bytes": 4507,
+      "sha256": "90f13bbc20f8092ccd710328041f2da4b4e5b872e4f5208e338aeb97c1a70084"
+    },
+    {
+      "id": "file.local.135",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/__tests__/query/html-query.test.ts",
+      "stagedPath": "files/local__packages__core__src____tests____query__html-query.test.ts",
+      "bytes": 8119,
+      "sha256": "7f9bb5d2acf903934878f41d618d70adc5fab437306567fb930834c3c7c28de5"
+    },
+    {
+      "id": "file.local.136",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/__tests__/query/query-engine.test.ts",
+      "stagedPath": "files/local__packages__core__src____tests____query__query-engine.test.ts",
+      "bytes": 4504,
+      "sha256": "dc1e593df32c6e2ca614928aa8045b221da4427c474d238c13f5fc00c70d6656"
+    },
+    {
+      "id": "file.local.137",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/__tests__/resource-filter.integration.test.ts",
+      "stagedPath": "files/local__packages__core__src____tests____resource-filter.integration.test.ts",
+      "bytes": 3038,
+      "sha256": "50b694cd9042f6891c9d7006a91be7c6d7065dc20d350d7812e0e8368f925547"
+    },
+    {
+      "id": "file.local.138",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/__tests__/resource-filter.test.ts",
+      "stagedPath": "files/local__packages__core__src____tests____resource-filter.test.ts",
+      "bytes": 8330,
+      "sha256": "026671ae0e0b144a214f48aa6068184656cc8ade2beb62152ca5b4fa3095a4c4"
+    },
+    {
+      "id": "file.local.139",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/adapters/__tests__/adapter-interface-compliance.test.ts",
+      "stagedPath": "files/local__packages__core__src__adapters____tests____adapter-interface-compliance.test.ts",
+      "bytes": 3748,
+      "sha256": "b3a21463e3a14ba812a8d770799bee17cdb4c1490042a772b168639b14801584"
+    },
+    {
+      "id": "file.local.140",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/adapters/__tests__/fixtures/test-data.ts",
+      "stagedPath": "files/local__packages__core__src__adapters____tests____fixtures__test-data.ts",
+      "bytes": 8179,
+      "sha256": "88cfcb1cd3d9323eb591e8cc50b01f9fe57a74e9f72958e0a459585a47409300"
+    },
+    {
+      "id": "file.local.141",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/adapters/__tests__/http-fetcher-adapter.test.ts",
+      "stagedPath": "files/local__packages__core__src__adapters____tests____http-fetcher-adapter.test.ts",
+      "bytes": 9767,
+      "sha256": "8e6ce305ae27f5f9c9cb562b2ae0bf5ccf020095dff1d7c0f234c0814ebb6ca5"
+    },
+    {
+      "id": "file.local.142",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/adapters/fetcher-adapter.ts",
+      "stagedPath": "files/local__packages__core__src__adapters__fetcher-adapter.ts",
+      "bytes": 7192,
+      "sha256": "32690bb6b976d2e207596385f7b276edf3e05ceee880fc0d8a4895c698c7395b"
+    },
+    {
+      "id": "file.local.143",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/adapters/http-fetcher-adapter.ts",
+      "stagedPath": "files/local__packages__core__src__adapters__http-fetcher-adapter.ts",
+      "bytes": 3030,
+      "sha256": "11e386e171b591dcb88dcce719be3a01d979777fea0418108da5888a9991dfb7"
+    },
+    {
+      "id": "file.local.144",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/adapters/index.ts",
+      "stagedPath": "files/local__packages__core__src__adapters__index.ts",
+      "bytes": 604,
+      "sha256": "3cfaef6d0809342191f380d6d0a0ace2a41b01553a58b979e13033f7318882ab"
+    },
+    {
+      "id": "file.local.145",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/assembler.ts",
+      "stagedPath": "files/local__packages__core__src__assembler.ts",
+      "bytes": 39680,
+      "sha256": "f67e22aa709c4bc938df945926500358835978f3ee261fbc91b3b5615d56b1f7"
+    },
+    {
+      "id": "file.local.146",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/codegen.d.ts",
+      "stagedPath": "files/local__packages__core__src__codegen.d.ts",
+      "bytes": 1436,
+      "sha256": "4e3f29500de3e4f8b62a570e3449b6e7cf389ebc3cb0948c645a2a6889dba9f8"
+    },
+    {
+      "id": "file.local.147",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/config/__tests__/load-config.test.ts",
+      "stagedPath": "files/local__packages__core__src__config____tests____load-config.test.ts",
+      "bytes": 8848,
+      "sha256": "1968c5d3b0610f9a18345ae2cb34dcb8dfe77a0b2edc1266331c6cd6bdaed47a"
+    },
+    {
+      "id": "file.local.148",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/config/defaults.ts",
+      "stagedPath": "files/local__packages__core__src__config__defaults.ts",
+      "bytes": 909,
+      "sha256": "83c4f59a38267432a0266aa4c044c4d7dc66dc2f73cd342ce405d88118fb5733"
+    },
+    {
+      "id": "file.local.149",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/config/load-config.ts",
+      "stagedPath": "files/local__packages__core__src__config__load-config.ts",
+      "bytes": 9117,
+      "sha256": "34f8c1ae2e85535ec8cd671896fc0d101dd78fc74e07f0dfccb74711d88d5c04"
+    },
+    {
+      "id": "file.local.150",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/config/normalize.ts",
+      "stagedPath": "files/local__packages__core__src__config__normalize.ts",
+      "bytes": 3912,
+      "sha256": "2fa9d71c151bdcd86b52d2a95f87274bc368de3d93abf4a2ae63fd31ee72742e"
+    },
+    {
+      "id": "file.local.151",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/config/schema.ts",
+      "stagedPath": "files/local__packages__core__src__config__schema.ts",
+      "bytes": 2538,
+      "sha256": "99b5f5d727241fbb2fec34e3f6c3ca2197c3dcfea99183ef6326c59a52a87447"
+    },
+    {
+      "id": "file.local.152",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/converter.ts",
+      "stagedPath": "files/local__packages__core__src__converter.ts",
+      "bytes": 6103,
+      "sha256": "536c0979a65697448d642a6363b8ea57da5d3a84adfeaf1e417dd25285f44498"
+    },
+    {
+      "id": "file.local.153",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/discovery/__tests__/recursive-scanner.test.ts",
+      "stagedPath": "files/local__packages__core__src__discovery____tests____recursive-scanner.test.ts",
+      "bytes": 8834,
+      "sha256": "51dbd2e30c684b99151f51676f7486bf6a9e8bc18169e83772bb8a6a8603bbc0"
+    },
+    {
+      "id": "file.local.154",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/discovery/recursive-scanner.ts",
+      "stagedPath": "files/local__packages__core__src__discovery__recursive-scanner.ts",
+      "bytes": 8631,
+      "sha256": "bb75808eb63f336b48379ec3f3b5bed5fb67251d57868977c37c82fd69a30b55"
+    },
+    {
+      "id": "file.local.155",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/fetcher.ts",
+      "stagedPath": "files/local__packages__core__src__fetcher.ts",
+      "bytes": 20854,
+      "sha256": "92b1f6b5d82944eb144c1da0380b805876d428390f06d63301d6445b4c62493a"
+    },
+    {
+      "id": "file.local.156",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/framework/__tests__/detector.test.ts",
+      "stagedPath": "files/local__packages__core__src__framework____tests____detector.test.ts",
+      "bytes": 10083,
+      "sha256": "5df0e42a7604f829c22a461507c6444fa1f59968bf68ff677ac5afe5a1d34142"
+    },
+    {
+      "id": "file.local.157",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/framework/__tests__/rewrite-paths.test.ts",
+      "stagedPath": "files/local__packages__core__src__framework____tests____rewrite-paths.test.ts",
+      "bytes": 3190,
+      "sha256": "6c1c02821dafc9ac742bdc7941b879d3c8479ce1b13ae41e7c1ccb1cbbcb530c"
+    },
+    {
+      "id": "file.local.158",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/framework/__tests__/strategies.test.ts",
+      "stagedPath": "files/local__packages__core__src__framework____tests____strategies.test.ts",
+      "bytes": 14356,
+      "sha256": "0b086cbe7c1bbabbc103cf533844c5ed5d077fa4cf3c460f29c86758707ce935"
+    },
+    {
+      "id": "file.local.159",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/framework/detector.ts",
+      "stagedPath": "files/local__packages__core__src__framework__detector.ts",
+      "bytes": 7151,
+      "sha256": "d75e2ed342d2d27e6f5510bb0c8e450ff428ff395064633fd3f614d69c89b6ba"
+    },
+    {
+      "id": "file.local.160",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/framework/index.ts",
+      "stagedPath": "files/local__packages__core__src__framework__index.ts",
+      "bytes": 586,
+      "sha256": "1de120d52f19c0ce8de3a05623a73872508aba8a3c9e501b7158297490b741b7"
+    },
+    {
+      "id": "file.local.161",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/framework/injector.ts",
+      "stagedPath": "files/local__packages__core__src__framework__injector.ts",
+      "bytes": 2545,
+      "sha256": "63dd3a9c3a6ec69d7fc0d0739f07ffe1d18f5e003393afc9d14e60ecb8750ac6"
+    },
+    {
+      "id": "file.local.162",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/framework/strategies/angular.ts",
+      "stagedPath": "files/local__packages__core__src__framework__strategies__angular.ts",
+      "bytes": 2169,
+      "sha256": "ea45c8a77d87ff32f13253b86a8c9d596fe3f4bad0fdc186b5fd03141544d44f"
+    },
+    {
+      "id": "file.local.163",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/framework/strategies/astro.ts",
+      "stagedPath": "files/local__packages__core__src__framework__strategies__astro.ts",
+      "bytes": 862,
+      "sha256": "5e104a07a881759467521f08c1bff74ba5c256decbd5e7a60e2d154648680a78"
+    },
+    {
+      "id": "file.local.164",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/framework/strategies/index.ts",
+      "stagedPath": "files/local__packages__core__src__framework__strategies__index.ts",
+      "bytes": 2398,
+      "sha256": "4fc9e6e95b909a88bdbc2bd7dd092c8bae430b5edf8affa0285752cf4be25006"
+    },
+    {
+      "id": "file.local.165",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/framework/strategies/nextjs.ts",
+      "stagedPath": "files/local__packages__core__src__framework__strategies__nextjs.ts",
+      "bytes": 1751,
+      "sha256": "3ba2d64389735a4984bda15f1eababc0d954e285393b796be2c48ce6ba814f06"
+    },
+    {
+      "id": "file.local.166",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/framework/strategies/nuxt2.ts",
+      "stagedPath": "files/local__packages__core__src__framework__strategies__nuxt2.ts",
+      "bytes": 1601,
+      "sha256": "de317802082d5f4a065ed08eaba6732093cd5938a272c2ba188a9d2225c7184e"
+    },
+    {
+      "id": "file.local.167",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/framework/strategies/nuxt3.ts",
+      "stagedPath": "files/local__packages__core__src__framework__strategies__nuxt3.ts",
+      "bytes": 2347,
+      "sha256": "4a061b64a060457d4a9e3c462fe9d2b8d730ee1e783bf2961a04991730e82ec3"
+    },
+    {
+      "id": "file.local.168",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/framework/strategies/react18.ts",
+      "stagedPath": "files/local__packages__core__src__framework__strategies__react18.ts",
+      "bytes": 1563,
+      "sha256": "8bf69d52fc6a3c46edd9a5b858e43fac881a52bc429b939b44b30886fce61f3b"
+    },
+    {
+      "id": "file.local.169",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/framework/strategies/static.ts",
+      "stagedPath": "files/local__packages__core__src__framework__strategies__static.ts",
+      "bytes": 443,
+      "sha256": "b441d78aaabaf2034ad709e9b7e7d45ff017503161af16415f8862d22b2738bb"
+    },
+    {
+      "id": "file.local.170",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/framework/strategies/sveltekit.ts",
+      "stagedPath": "files/local__packages__core__src__framework__strategies__sveltekit.ts",
+      "bytes": 1785,
+      "sha256": "2250a974ee4f0ac27fba554be2d30f59562f4af68b75541d9809f23f5bbffe3f"
+    },
+    {
+      "id": "file.local.171",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/framework/strategies/vitepress.ts",
+      "stagedPath": "files/local__packages__core__src__framework__strategies__vitepress.ts",
+      "bytes": 1441,
+      "sha256": "70f2065a2e2345e90db26056928330b040ba555956323d6030ca62978b88a9fe"
+    },
+    {
+      "id": "file.local.172",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/framework/strategies/vue2.ts",
+      "stagedPath": "files/local__packages__core__src__framework__strategies__vue2.ts",
+      "bytes": 1469,
+      "sha256": "e27b4189f1a34509627efb4308c60d16126a79c4cafa90b68270a985206e1264"
+    },
+    {
+      "id": "file.local.173",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/framework/strategies/vue3.ts",
+      "stagedPath": "files/local__packages__core__src__framework__strategies__vue3.ts",
+      "bytes": 1289,
+      "sha256": "31d4203c0b285e01658b09752d5709c0cf416aadfe6d0f9053fa6a39f7640cee"
+    },
+    {
+      "id": "file.local.174",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/framework/types.ts",
+      "stagedPath": "files/local__packages__core__src__framework__types.ts",
+      "bytes": 3133,
+      "sha256": "8e32428848cf40f07926e34549e170e90483d3db76c87b09f455b86289ecbfcb"
+    },
+    {
+      "id": "file.local.175",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/index.ts",
+      "stagedPath": "files/local__packages__core__src__index.ts",
+      "bytes": 4116,
+      "sha256": "7bce7b4895f579cb7847f452768dc2cb5f23a66f66f8ea600bc179255dcad558"
+    },
+    {
+      "id": "file.local.176",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/memory-budget.ts",
+      "stagedPath": "files/local__packages__core__src__memory-budget.ts",
+      "bytes": 2399,
+      "sha256": "2a0a266fa67b35c1a924c52e673734744a4693b84bf638ef22ad813bbb6337e6"
+    },
+    {
+      "id": "file.local.177",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/output/__tests__/output.test.ts",
+      "stagedPath": "files/local__packages__core__src__output____tests____output.test.ts",
+      "bytes": 45367,
+      "sha256": "19f059be693e3b58afccce4c5da238cda74635ca8dace57656ebb1bd681cbddb"
+    },
+    {
+      "id": "file.local.178",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/output/bundle.ts",
+      "stagedPath": "files/local__packages__core__src__output__bundle.ts",
+      "bytes": 18566,
+      "sha256": "cfb25b2db5526d57d456526271253fe22448c51119ddc04cad60631592a6f414"
+    },
+    {
+      "id": "file.local.179",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/output/convert.ts",
+      "stagedPath": "files/local__packages__core__src__output__convert.ts",
+      "bytes": 28463,
+      "sha256": "585de3185a2057ab5f1a0e4e67480df2c2ff17e63163bb3b30041b8d76e3f3b7"
+    },
+    {
+      "id": "file.local.180",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/output/emit.ts",
+      "stagedPath": "files/local__packages__core__src__output__emit.ts",
+      "bytes": 3558,
+      "sha256": "420c77261cb28d1310f639d512fe2f5ab41429a418e9777b1e13f5f9a159bd4d"
+    },
+    {
+      "id": "file.local.181",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/output/issues.ts",
+      "stagedPath": "files/local__packages__core__src__output__issues.ts",
+      "bytes": 6722,
+      "sha256": "cf6a3792e7614c576f0996476357fc41d3ad25ce1d7ce0f2b26d7a6e6fe2f376"
+    },
+    {
+      "id": "file.local.182",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/output/single-file.ts",
+      "stagedPath": "files/local__packages__core__src__output__single-file.ts",
+      "bytes": 6319,
+      "sha256": "cdc6e1d9f91a2926c966e4206e4a72963a6c27860a6e614b6c301294c32a201b"
+    },
+    {
+      "id": "file.local.183",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/parser/css-parser.ts",
+      "stagedPath": "files/local__packages__core__src__parser__css-parser.ts",
+      "bytes": 2990,
+      "sha256": "eb6045aa07b94142c3344e7bbc57d090da680a5851d5bf86148d16d494e41271"
+    },
+    {
+      "id": "file.local.184",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/parser/html-parser.ts",
+      "stagedPath": "files/local__packages__core__src__parser__html-parser.ts",
+      "bytes": 5558,
+      "sha256": "ee8d9c6fe0e3737942631cdad20ecfdefaefd790c530035ee0079bf1db72e42d"
+    },
+    {
+      "id": "file.local.185",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/parser/url-resolver.ts",
+      "stagedPath": "files/local__packages__core__src__parser__url-resolver.ts",
+      "bytes": 1156,
+      "sha256": "4ffc4041dd9cb337ece194c190c2a7d85dd8eae2e93bd45511c40790c69961c6"
+    },
+    {
+      "id": "file.local.186",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/query/expr.ts",
+      "stagedPath": "files/local__packages__core__src__query__expr.ts",
+      "bytes": 7301,
+      "sha256": "b62b0f392bf030a31987127d7389138728e5126c8094a14d5e6e0c2e318f50d6"
+    },
+    {
+      "id": "file.local.187",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/query/html-query.ts",
+      "stagedPath": "files/local__packages__core__src__query__html-query.ts",
+      "bytes": 10882,
+      "sha256": "cb3a1e1400863146c80dae0f57880af399e18e6daefbd401fb8ac0a45b496aea"
+    },
+    {
+      "id": "file.local.188",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/query/index.ts",
+      "stagedPath": "files/local__packages__core__src__query__index.ts",
+      "bytes": 539,
+      "sha256": "602056bcbe2dde90b78095de8e925f40fbaab37dac58be3fd4eeadf84f9c2d06"
+    },
+    {
+      "id": "file.local.189",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/query/query-engine.ts",
+      "stagedPath": "files/local__packages__core__src__query__query-engine.ts",
+      "bytes": 7926,
+      "sha256": "f777530c2b49d45664d5963c3bebaa83f695ea9021e4ded09b89f3966038a0b7"
+    },
+    {
+      "id": "file.local.190",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/resource-filter.ts",
+      "stagedPath": "files/local__packages__core__src__resource-filter.ts",
+      "bytes": 10080,
+      "sha256": "d2def7a8982478c14065300b4646aa71ca2ae7b8c25f48a1224ab598f40f87a3"
+    },
+    {
+      "id": "file.local.191",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/server/generate.ts",
+      "stagedPath": "files/local__packages__core__src__server__generate.ts",
+      "bytes": 10066,
+      "sha256": "df6e9a755558bd61497328b0d309e07d04454d6923212415947429e7890f54b4"
+    },
+    {
+      "id": "file.local.192",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/server/index.ts",
+      "stagedPath": "files/local__packages__core__src__server__index.ts",
+      "bytes": 246,
+      "sha256": "18098161b2e15c6bf7d73f1c090f74fb91d7436cd202f777153c5d0f30f4a65e"
+    },
+    {
+      "id": "file.local.193",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/server/static-server.ts",
+      "stagedPath": "files/local__packages__core__src__server__static-server.ts",
+      "bytes": 8569,
+      "sha256": "86c3700cf3134ac9f711fea533f70188c48c01784b737ec077c2dec88562477a"
+    },
+    {
+      "id": "file.local.194",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/transform/__tests__/transform.test.ts",
+      "stagedPath": "files/local__packages__core__src__transform____tests____transform.test.ts",
+      "bytes": 33305,
+      "sha256": "b0db78c34b931239cf0ecbf73ff358eaf3f31d5de540292f845a2e84673e432b"
+    },
+    {
+      "id": "file.local.195",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/transform/component-analyzer.ts",
+      "stagedPath": "files/local__packages__core__src__transform__component-analyzer.ts",
+      "bytes": 30947,
+      "sha256": "5f54d3644ea98222708b3f0661aa16686c12cd0a5bccc226da2221f6db57274b"
+    },
+    {
+      "id": "file.local.196",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/transform/correlator.ts",
+      "stagedPath": "files/local__packages__core__src__transform__correlator.ts",
+      "bytes": 11186,
+      "sha256": "f95a444562321bd703417a338641fcd151dcb6e3b31eb599d23b36ff266cedd8"
+    },
+    {
+      "id": "file.local.197",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/transform/css-analyzer.ts",
+      "stagedPath": "files/local__packages__core__src__transform__css-analyzer.ts",
+      "bytes": 20558,
+      "sha256": "93ef34c74b47d25aa0d4d552acaa57378cedd5a5ddea104156c761dec3845057"
+    },
+    {
+      "id": "file.local.198",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/transform/generator.ts",
+      "stagedPath": "files/local__packages__core__src__transform__generator.ts",
+      "bytes": 5230,
+      "sha256": "4a1420cc688acaa54df318a9c3c9a3b4180b7db575582733dc03c89f99bcafd3"
+    },
+    {
+      "id": "file.local.199",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/transform/js-analyzer.ts",
+      "stagedPath": "files/local__packages__core__src__transform__js-analyzer.ts",
+      "bytes": 35347,
+      "sha256": "f8f0cceade0e1e02932e53f883a35f38c26d1f87ec2551cce5db00e5dcbfed67"
+    },
+    {
+      "id": "file.local.200",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/transform/types.ts",
+      "stagedPath": "files/local__packages__core__src__transform__types.ts",
+      "bytes": 2545,
+      "sha256": "57d05fe3d87d4ecf4decdbd947af43ba906d6a5f41e7a7f061ea455af44875b1"
+    },
+    {
+      "id": "file.local.201",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/types.ts",
+      "stagedPath": "files/local__packages__core__src__types.ts",
+      "bytes": 3487,
+      "sha256": "335d238a93bcc7cfa25267da276c1322024d997c573dce1ab699540d4a80878e"
+    },
+    {
+      "id": "file.local.202",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/validation/__tests__/asset-validator.test.ts",
+      "stagedPath": "files/local__packages__core__src__validation____tests____asset-validator.test.ts",
+      "bytes": 14391,
+      "sha256": "05967d7333da74fdb2847d97205bdf38dfb00935cc3098653507812ea9e9c4cb"
+    },
+    {
+      "id": "file.local.203",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/validation/asset-validator.ts",
+      "stagedPath": "files/local__packages__core__src__validation__asset-validator.ts",
+      "bytes": 12653,
+      "sha256": "a7c1192bfe64e8d7d5f5db732b9588896773712bfaf20baf3a1a678613117ab6"
+    },
+    {
+      "id": "file.local.204",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/validators.ts",
+      "stagedPath": "files/local__packages__core__src__validators.ts",
+      "bytes": 6952,
+      "sha256": "60c171d81c09f2da0ef6319f27ebabcddc01a4ef4618c2fe31e7b935d71e007e"
+    },
+    {
+      "id": "file.local.205",
+      "origin": "local",
+      "type": "test-source",
+      "sourcePath": "packages/core/src/worker/__tests__/pool.test.ts",
+      "stagedPath": "files/local__packages__core__src__worker____tests____pool.test.ts",
+      "bytes": 3036,
+      "sha256": "a3bc4220e328fd9a8f096cd818f79175e6ea17cb78e1b7f8b5496173adf558cb"
+    },
+    {
+      "id": "file.local.206",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/src/worker/pool.ts",
+      "stagedPath": "files/local__packages__core__src__worker__pool.ts",
+      "bytes": 3531,
+      "sha256": "07a712da4e6757835d79fc74a973ec2952a6b2d4ee9ea333224b916ee3866866"
+    },
+    {
+      "id": "file.local.207",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/core/vitest.config.ts",
+      "stagedPath": "files/local__packages__core__vitest.config.ts",
+      "bytes": 393,
+      "sha256": "46b44e56b33e2b91f5a82cf8b170b3a42616019a3146f5c442991092ff1181ec"
+    },
+    {
+      "id": "file.local.208",
+      "origin": "local",
+      "type": "engine-source",
+      "sourcePath": "packages/types/src/index.ts",
+      "stagedPath": "files/local__packages__types__src__index.ts",
+      "bytes": 3032,
+      "sha256": "e3e9850be547ae2d140aa22fbb71b92ec9e5ed8a4c898b947ff8cd5e79ddf4cd"
+    }
+  ],
+  "engineSourceFiles": [
+    {
+      "sourcePath": "apps/cli/src/__tests__/cli-hydration.test.ts",
+      "type": "engine-source",
+      "bytes": 7427
+    },
+    {
+      "sourcePath": "apps/cli/src/__tests__/integration/cli-e2e.test.ts",
+      "type": "engine-source",
+      "bytes": 3849
+    },
+    {
+      "sourcePath": "apps/cli/src/__tests__/integration/test-server.ts",
+      "type": "engine-source",
+      "bytes": 2896
+    },
+    {
+      "sourcePath": "apps/cli/src/browser.ts",
+      "type": "engine-source",
+      "bytes": 4224
+    },
+    {
+      "sourcePath": "apps/cli/src/cli.ts",
+      "type": "engine-source",
+      "bytes": 22769
+    },
+    {
+      "sourcePath": "apps/cli/src/commands/inspect.ts",
+      "type": "engine-source",
+      "bytes": 5600
+    },
+    {
+      "sourcePath": "apps/cli/src/commands/query.ts",
+      "type": "engine-source",
+      "bytes": 8020
+    },
+    {
+      "sourcePath": "apps/cli/src/config/cli-adapter.ts",
+      "type": "engine-source",
+      "bytes": 9778
+    },
+    {
+      "sourcePath": "apps/cli/src/config/cli-helper.ts",
+      "type": "engine-source",
+      "bytes": 72
+    },
+    {
+      "sourcePath": "apps/cli/src/config/index.ts",
+      "type": "engine-source",
+      "bytes": 493
+    },
+    {
+      "sourcePath": "apps/cli/tsup.config.ts",
+      "type": "engine-source",
+      "bytes": 662
+    },
+    {
+      "sourcePath": "apps/cli/vitest.config.ts",
+      "type": "engine-source",
+      "bytes": 393
+    },
+    {
+      "sourcePath": "packages/adapter-common/src/__tests__/exports.test.ts",
+      "type": "engine-source",
+      "bytes": 5022
+    },
+    {
+      "sourcePath": "packages/adapter-common/src/__tests__/spa-detector.test.ts",
+      "type": "engine-source",
+      "bytes": 28101
+    },
+    {
+      "sourcePath": "packages/adapter-common/src/automation-options.ts",
+      "type": "engine-source",
+      "bytes": 2821
+    },
+    {
+      "sourcePath": "packages/adapter-common/src/index.ts",
+      "type": "engine-source",
+      "bytes": 314
+    },
+    {
+      "sourcePath": "packages/adapter-common/src/spa-detector.ts",
+      "type": "engine-source",
+      "bytes": 21597
+    },
+    {
+      "sourcePath": "packages/adapter-common/vitest.config.ts",
+      "type": "engine-source",
+      "bytes": 283
+    },
+    {
+      "sourcePath": "packages/adapter-playwright/src/__tests__/adapter-hydration.test.ts",
+      "type": "engine-source",
+      "bytes": 5628
+    },
+    {
+      "sourcePath": "packages/adapter-playwright/src/__tests__/fixtures/mock-factories.ts",
+      "type": "engine-source",
+      "bytes": 4734
+    },
+    {
+      "sourcePath": "packages/adapter-playwright/src/__tests__/integration/helpers/browser-setup.ts",
+      "type": "engine-source",
+      "bytes": 6017
+    },
+    {
+      "sourcePath": "packages/adapter-playwright/src/__tests__/integration/helpers/test-server.ts",
+      "type": "engine-source",
+      "bytes": 3953
+    },
+    {
+      "sourcePath": "packages/adapter-playwright/src/__tests__/integration/snapshot-with-playwright.test.ts",
+      "type": "engine-source",
+      "bytes": 15446
+    },
+    {
+      "sourcePath": "packages/adapter-playwright/src/__tests__/integration/snapshot-with-real-content.test.ts",
+      "type": "engine-source",
+      "bytes": 6619
+    },
+    {
+      "sourcePath": "packages/adapter-playwright/src/__tests__/playwright-fetcher-adapter.test.ts",
+      "type": "engine-source",
+      "bytes": 19954
+    },
+    {
+      "sourcePath": "packages/adapter-playwright/src/adapter.ts",
+      "type": "engine-source",
+      "bytes": 14269
+    },
+    {
+      "sourcePath": "packages/adapter-playwright/src/index.ts",
+      "type": "engine-source",
+      "bytes": 258
+    },
+    {
+      "sourcePath": "packages/adapter-playwright/src/options.ts",
+      "type": "engine-source",
+      "bytes": 5464
+    },
+    {
+      "sourcePath": "packages/adapter-playwright/vitest.config.ts",
+      "type": "engine-source",
+      "bytes": 894
+    },
+    {
+      "sourcePath": "packages/adapter-puppeteer/src/__tests__/puppeteer-fetcher-adapter.test.ts",
+      "type": "engine-source",
+      "bytes": 25691
+    },
+    {
+      "sourcePath": "packages/adapter-puppeteer/src/adapter.ts",
+      "type": "engine-source",
+      "bytes": 21729
+    },
+    {
+      "sourcePath": "packages/adapter-puppeteer/src/index.ts",
+      "type": "engine-source",
+      "bytes": 252
+    },
+    {
+      "sourcePath": "packages/adapter-puppeteer/src/options.ts",
+      "type": "engine-source",
+      "bytes": 5927
+    },
+    {
+      "sourcePath": "packages/adapter-puppeteer/vitest.config.ts",
+      "type": "engine-source",
+      "bytes": 283
+    },
+    {
+      "sourcePath": "packages/codegen/src/__tests__/angular-generator.test.ts",
+      "type": "engine-source",
+      "bytes": 6078
+    },
+    {
+      "sourcePath": "packages/codegen/src/__tests__/framework-codegen-integration.test.ts",
+      "type": "engine-source",
+      "bytes": 8165
+    },
+    {
+      "sourcePath": "packages/codegen/src/__tests__/framework-codegen.test.ts",
+      "type": "engine-source",
+      "bytes": 8030
+    },
+    {
+      "sourcePath": "packages/codegen/src/__tests__/jquery-generator.test.ts",
+      "type": "engine-source",
+      "bytes": 7236
+    },
+    {
+      "sourcePath": "packages/codegen/src/__tests__/react-generator.test.ts",
+      "type": "engine-source",
+      "bytes": 7484
+    },
+    {
+      "sourcePath": "packages/codegen/src/__tests__/svelte-generator.test.ts",
+      "type": "engine-source",
+      "bytes": 6382
+    },
+    {
+      "sourcePath": "packages/codegen/src/__tests__/vue-options-generator.test.ts",
+      "type": "engine-source",
+      "bytes": 6968
+    },
+    {
+      "sourcePath": "packages/codegen/src/angular-generator.ts",
+      "type": "engine-source",
+      "bytes": 5273
+    },
+    {
+      "sourcePath": "packages/codegen/src/base-generator.ts",
+      "type": "engine-source",
+      "bytes": 9148
+    },
+    {
+      "sourcePath": "packages/codegen/src/config-generator.ts",
+      "type": "engine-source",
+      "bytes": 5506
+    },
+    {
+      "sourcePath": "packages/codegen/src/framework-rules.ts",
+      "type": "engine-source",
+      "bytes": 12841
+    },
+    {
+      "sourcePath": "packages/codegen/src/index.ts",
+      "type": "engine-source",
+      "bytes": 4582
+    },
+    {
+      "sourcePath": "packages/codegen/src/jquery-generator.ts",
+      "type": "engine-source",
+      "bytes": 4954
+    },
+    {
+      "sourcePath": "packages/codegen/src/react-generator.ts",
+      "type": "engine-source",
+      "bytes": 7825
+    },
+    {
+      "sourcePath": "packages/codegen/src/shared-logic-extractor.ts",
+      "type": "engine-source",
+      "bytes": 11627
+    },
+    {
+      "sourcePath": "packages/codegen/src/svelte-generator.ts",
+      "type": "engine-source",
+      "bytes": 4255
+    },
+    {
+      "sourcePath": "packages/codegen/src/vue-generator.ts",
+      "type": "engine-source",
+      "bytes": 14366
+    },
+    {
+      "sourcePath": "packages/codegen/vitest.config.ts",
+      "type": "engine-source",
+      "bytes": 393
+    },
+    {
+      "sourcePath": "packages/core/src/__tests__/integration/helpers/file-helpers.ts",
+      "type": "engine-source",
+      "bytes": 7580
+    },
+    {
+      "sourcePath": "packages/core/src/__tests__/integration/helpers/snapshot-helpers.ts",
+      "type": "engine-source",
+      "bytes": 9378
+    },
+    {
+      "sourcePath": "packages/core/src/__tests__/integration/helpers/test-server.ts",
+      "type": "engine-source",
+      "bytes": 3740
+    },
+    {
+      "sourcePath": "packages/core/src/__tests__/integration/library-integration.test.ts",
+      "type": "engine-source",
+      "bytes": 2878
+    },
+    {
+      "sourcePath": "packages/core/src/__tests__/library-exports.test.ts",
+      "type": "engine-source",
+      "bytes": 1791
+    },
+    {
+      "sourcePath": "packages/core/src/__tests__/library-purity.test.ts",
+      "type": "engine-source",
+      "bytes": 1452
+    },
+    {
+      "sourcePath": "packages/core/src/__tests__/library-standalone.test.ts",
+      "type": "engine-source",
+      "bytes": 2860
+    },
+    {
+      "sourcePath": "packages/core/src/__tests__/package-exports.test.ts",
+      "type": "engine-source",
+      "bytes": 1973
+    },
+    {
+      "sourcePath": "packages/core/src/__tests__/parser.test.ts",
+      "type": "engine-source",
+      "bytes": 23204
+    },
+    {
+      "sourcePath": "packages/core/src/__tests__/query/emit.test.ts",
+      "type": "engine-source",
+      "bytes": 3344
+    },
+    {
+      "sourcePath": "packages/core/src/__tests__/query/expr.test.ts",
+      "type": "engine-source",
+      "bytes": 4507
+    },
+    {
+      "sourcePath": "packages/core/src/__tests__/query/html-query.test.ts",
+      "type": "engine-source",
+      "bytes": 8119
+    },
+    {
+      "sourcePath": "packages/core/src/__tests__/query/query-engine.test.ts",
+      "type": "engine-source",
+      "bytes": 4504
+    },
+    {
+      "sourcePath": "packages/core/src/__tests__/resource-filter.integration.test.ts",
+      "type": "engine-source",
+      "bytes": 3038
+    },
+    {
+      "sourcePath": "packages/core/src/__tests__/resource-filter.test.ts",
+      "type": "engine-source",
+      "bytes": 8330
+    },
+    {
+      "sourcePath": "packages/core/src/adapters/__tests__/adapter-interface-compliance.test.ts",
+      "type": "engine-source",
+      "bytes": 3748
+    },
+    {
+      "sourcePath": "packages/core/src/adapters/__tests__/fixtures/test-data.ts",
+      "type": "engine-source",
+      "bytes": 8179
+    },
+    {
+      "sourcePath": "packages/core/src/adapters/__tests__/http-fetcher-adapter.test.ts",
+      "type": "engine-source",
+      "bytes": 9767
+    },
+    {
+      "sourcePath": "packages/core/src/adapters/fetcher-adapter.ts",
+      "type": "engine-source",
+      "bytes": 7192
+    },
+    {
+      "sourcePath": "packages/core/src/adapters/http-fetcher-adapter.ts",
+      "type": "engine-source",
+      "bytes": 3030
+    },
+    {
+      "sourcePath": "packages/core/src/adapters/index.ts",
+      "type": "engine-source",
+      "bytes": 604
+    },
+    {
+      "sourcePath": "packages/core/src/assembler.ts",
+      "type": "engine-source",
+      "bytes": 39680
+    },
+    {
+      "sourcePath": "packages/core/src/codegen.d.ts",
+      "type": "engine-source",
+      "bytes": 1436
+    },
+    {
+      "sourcePath": "packages/core/src/config/__tests__/load-config.test.ts",
+      "type": "engine-source",
+      "bytes": 8848
+    },
+    {
+      "sourcePath": "packages/core/src/config/defaults.ts",
+      "type": "engine-source",
+      "bytes": 909
+    },
+    {
+      "sourcePath": "packages/core/src/config/load-config.ts",
+      "type": "engine-source",
+      "bytes": 9117
+    },
+    {
+      "sourcePath": "packages/core/src/config/normalize.ts",
+      "type": "engine-source",
+      "bytes": 3912
+    },
+    {
+      "sourcePath": "packages/core/src/config/schema.ts",
+      "type": "engine-source",
+      "bytes": 2538
+    },
+    {
+      "sourcePath": "packages/core/src/converter.ts",
+      "type": "engine-source",
+      "bytes": 6103
+    },
+    {
+      "sourcePath": "packages/core/src/discovery/__tests__/recursive-scanner.test.ts",
+      "type": "engine-source",
+      "bytes": 8834
+    },
+    {
+      "sourcePath": "packages/core/src/discovery/recursive-scanner.ts",
+      "type": "engine-source",
+      "bytes": 8631
+    },
+    {
+      "sourcePath": "packages/core/src/fetcher.ts",
+      "type": "engine-source",
+      "bytes": 20854
+    },
+    {
+      "sourcePath": "packages/core/src/framework/__tests__/detector.test.ts",
+      "type": "engine-source",
+      "bytes": 10083
+    },
+    {
+      "sourcePath": "packages/core/src/framework/__tests__/rewrite-paths.test.ts",
+      "type": "engine-source",
+      "bytes": 3190
+    },
+    {
+      "sourcePath": "packages/core/src/framework/__tests__/strategies.test.ts",
+      "type": "engine-source",
+      "bytes": 14356
+    },
+    {
+      "sourcePath": "packages/core/src/framework/detector.ts",
+      "type": "engine-source",
+      "bytes": 7151
+    },
+    {
+      "sourcePath": "packages/core/src/framework/index.ts",
+      "type": "engine-source",
+      "bytes": 586
+    },
+    {
+      "sourcePath": "packages/core/src/framework/injector.ts",
+      "type": "engine-source",
+      "bytes": 2545
+    },
+    {
+      "sourcePath": "packages/core/src/framework/strategies/angular.ts",
+      "type": "engine-source",
+      "bytes": 2169
+    },
+    {
+      "sourcePath": "packages/core/src/framework/strategies/astro.ts",
+      "type": "engine-source",
+      "bytes": 862
+    },
+    {
+      "sourcePath": "packages/core/src/framework/strategies/index.ts",
+      "type": "engine-source",
+      "bytes": 2398
+    },
+    {
+      "sourcePath": "packages/core/src/framework/strategies/nextjs.ts",
+      "type": "engine-source",
+      "bytes": 1751
+    },
+    {
+      "sourcePath": "packages/core/src/framework/strategies/nuxt2.ts",
+      "type": "engine-source",
+      "bytes": 1601
+    },
+    {
+      "sourcePath": "packages/core/src/framework/strategies/nuxt3.ts",
+      "type": "engine-source",
+      "bytes": 2347
+    },
+    {
+      "sourcePath": "packages/core/src/framework/strategies/react18.ts",
+      "type": "engine-source",
+      "bytes": 1563
+    },
+    {
+      "sourcePath": "packages/core/src/framework/strategies/static.ts",
+      "type": "engine-source",
+      "bytes": 443
+    },
+    {
+      "sourcePath": "packages/core/src/framework/strategies/sveltekit.ts",
+      "type": "engine-source",
+      "bytes": 1785
+    },
+    {
+      "sourcePath": "packages/core/src/framework/strategies/vitepress.ts",
+      "type": "engine-source",
+      "bytes": 1441
+    },
+    {
+      "sourcePath": "packages/core/src/framework/strategies/vue2.ts",
+      "type": "engine-source",
+      "bytes": 1469
+    },
+    {
+      "sourcePath": "packages/core/src/framework/strategies/vue3.ts",
+      "type": "engine-source",
+      "bytes": 1289
+    },
+    {
+      "sourcePath": "packages/core/src/framework/types.ts",
+      "type": "engine-source",
+      "bytes": 3133
+    },
+    {
+      "sourcePath": "packages/core/src/index.ts",
+      "type": "engine-source",
+      "bytes": 4116
+    },
+    {
+      "sourcePath": "packages/core/src/memory-budget.ts",
+      "type": "engine-source",
+      "bytes": 2399
+    },
+    {
+      "sourcePath": "packages/core/src/output/__tests__/output.test.ts",
+      "type": "engine-source",
+      "bytes": 45367
+    },
+    {
+      "sourcePath": "packages/core/src/output/bundle.ts",
+      "type": "engine-source",
+      "bytes": 18566
+    },
+    {
+      "sourcePath": "packages/core/src/output/convert.ts",
+      "type": "engine-source",
+      "bytes": 28463
+    },
+    {
+      "sourcePath": "packages/core/src/output/emit.ts",
+      "type": "engine-source",
+      "bytes": 3558
+    },
+    {
+      "sourcePath": "packages/core/src/output/issues.ts",
+      "type": "engine-source",
+      "bytes": 6722
+    },
+    {
+      "sourcePath": "packages/core/src/output/single-file.ts",
+      "type": "engine-source",
+      "bytes": 6319
+    },
+    {
+      "sourcePath": "packages/core/src/parser/css-parser.ts",
+      "type": "engine-source",
+      "bytes": 2990
+    },
+    {
+      "sourcePath": "packages/core/src/parser/html-parser.ts",
+      "type": "engine-source",
+      "bytes": 5558
+    },
+    {
+      "sourcePath": "packages/core/src/parser/url-resolver.ts",
+      "type": "engine-source",
+      "bytes": 1156
+    },
+    {
+      "sourcePath": "packages/core/src/query/expr.ts",
+      "type": "engine-source",
+      "bytes": 7301
+    },
+    {
+      "sourcePath": "packages/core/src/query/html-query.ts",
+      "type": "engine-source",
+      "bytes": 10882
+    },
+    {
+      "sourcePath": "packages/core/src/query/index.ts",
+      "type": "engine-source",
+      "bytes": 539
+    },
+    {
+      "sourcePath": "packages/core/src/query/query-engine.ts",
+      "type": "engine-source",
+      "bytes": 7926
+    },
+    {
+      "sourcePath": "packages/core/src/resource-filter.ts",
+      "type": "engine-source",
+      "bytes": 10080
+    },
+    {
+      "sourcePath": "packages/core/src/server/generate.ts",
+      "type": "engine-source",
+      "bytes": 10066
+    },
+    {
+      "sourcePath": "packages/core/src/server/index.ts",
+      "type": "engine-source",
+      "bytes": 246
+    },
+    {
+      "sourcePath": "packages/core/src/server/static-server.ts",
+      "type": "engine-source",
+      "bytes": 8569
+    },
+    {
+      "sourcePath": "packages/core/src/transform/__tests__/transform.test.ts",
+      "type": "engine-source",
+      "bytes": 33305
+    },
+    {
+      "sourcePath": "packages/core/src/transform/component-analyzer.ts",
+      "type": "engine-source",
+      "bytes": 30947
+    },
+    {
+      "sourcePath": "packages/core/src/transform/correlator.ts",
+      "type": "engine-source",
+      "bytes": 11186
+    },
+    {
+      "sourcePath": "packages/core/src/transform/css-analyzer.ts",
+      "type": "engine-source",
+      "bytes": 20558
+    },
+    {
+      "sourcePath": "packages/core/src/transform/generator.ts",
+      "type": "engine-source",
+      "bytes": 5230
+    },
+    {
+      "sourcePath": "packages/core/src/transform/js-analyzer.ts",
+      "type": "engine-source",
+      "bytes": 35347
+    },
+    {
+      "sourcePath": "packages/core/src/transform/types.ts",
+      "type": "engine-source",
+      "bytes": 2545
+    },
+    {
+      "sourcePath": "packages/core/src/types.ts",
+      "type": "engine-source",
+      "bytes": 3487
+    },
+    {
+      "sourcePath": "packages/core/src/validation/__tests__/asset-validator.test.ts",
+      "type": "engine-source",
+      "bytes": 14391
+    },
+    {
+      "sourcePath": "packages/core/src/validation/asset-validator.ts",
+      "type": "engine-source",
+      "bytes": 12653
+    },
+    {
+      "sourcePath": "packages/core/src/validators.ts",
+      "type": "engine-source",
+      "bytes": 6952
+    },
+    {
+      "sourcePath": "packages/core/src/worker/__tests__/pool.test.ts",
+      "type": "engine-source",
+      "bytes": 3036
+    },
+    {
+      "sourcePath": "packages/core/src/worker/pool.ts",
+      "type": "engine-source",
+      "bytes": 3531
+    },
+    {
+      "sourcePath": "packages/core/vitest.config.ts",
+      "type": "engine-source",
+      "bytes": 393
+    },
+    {
+      "sourcePath": "packages/types/src/index.ts",
+      "type": "engine-source",
+      "bytes": 3032
+    }
+  ]
+}
