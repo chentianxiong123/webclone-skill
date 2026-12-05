@@ -1,5 +1,5 @@
 ---
-id: local.c80
+id: local.c67
 origin: local
 title: Next.js 基础模板
 status: 有文件；未按最新上游同步或独立验收

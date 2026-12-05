@@ -2,7 +2,7 @@
 
 2026-12-05 根据源码、CLI 帮助、构建和指定测试盘点。根 SKILL.md 是执行入口；历史实践见 [toolkit-review.md](toolkit-review.md)。
 
-重构讨论以[85项平铺清单](capability-inventory.md)、[基线逐文件索引](capability-files.md)和[上游核对/语言选择](upstream-review-2026-12-05.md)为起点。下列建设顺序为先前调查建议，不代表用户已选定的重构架构。
+重构讨论以[72项平铺清单](capability-inventory.md)、[基线逐文件索引](capability-files.md)和[上游核对/语言选择](upstream-review-2026-12-05.md)为起点。下列建设顺序为先前调查建议，不代表用户已选定的重构架构。
 
 ## 目标与闭环
 
@@ -33,7 +33,6 @@
 | 原生缩放        | audit/native-zoom：独立Xvfb/profile、快捷键、菜单帧、DPR/视口/物理画布、复位                                                | 13档25%—200%已验；限Linux/X11，不导入账号               |
 | 像素诊断        | scripts/python/pixel-diff：图片/目录、颜色网格、热图、拒绝错配与漏图                                                        | 4项Python测试过；非结构/业务验收                        |
 | 视觉与直觉      | visual-review、visual_board：并排、叠图、编号、共同区域1:1裁图、审阅记录                                                    | 4项Python测试过；必须实际识图，不自动给视觉PASS         |
-| 静态区块实验    | progressive-rewrite：DOM/CSS映射、定位/指纹、静态替换                                                                    | 历史实例；含路径/类名/视口硬编码，非通用流程            |
 | 分发与同步      | agents、wrappers/sync-*：平台入口和规则同步尝试                                                                             | 历史维护项；源路径不成立，未形成可靠安装/同步流程       |
 
 ## 已确认的不自洽处
@@ -41,12 +40,12 @@
 1. **Python/Node 执行错配。** extractor.py 将完整 .js 包成浏览器函数执行，文件却含 shebang、Node import、进程/文件操作。相同包装语法检查中12个 .js 均失败；去掉shebang后11个仍因import失败，另一个已退役状态脚本虽可解析也非采集实现。pipeline 的map-dom、linked-pages-recorder浏览器路径同类；HTML离线读链接是另一条路径。不能把输出空字段算成功。
 2. **包装与CLI不一致。** validate包装传--validate，实际是validate子命令；serve包装把目录放在URL位置；codegen示例--framework是提取提示，生成应为--codegen-framework。包装依赖父目录发现package.json且使用shell:true。本次inspect --help正常，不能概括成全部包装正常。
 3. **两个pixel-diff。** scripts/pixel-diff.py与scripts/python/pixel-diff.py指标、目录参数、退出语义不同；前者错尺寸分支缩放图片。当前推荐后者，旧pipeline仍引用前者未迁移。
-4. **历史规则冲突。** 固定1440×900、CSS zoom/deviceScaleFactor等同原生缩放、JSON字节数判真、逐字复制每条CSS，无法支持响应式推导。Vue指南已重写；渐进重写已标为历史实例，旧通过只对当时样本有效。
+4. **历史规则冲突。** 固定1440×900、CSS zoom/deviceScaleFactor等同原生缩放、JSON字节数判真、逐字复制每条CSS，无法支持响应式推导。Vue指南已重写；旧通过只对当时样本有效。
 5. **package scripts断入口。** browsers:check及两个adapter子项缺文件；test:e2e配置/测试、test:e2e:build、test:e2e:regression缺文件，test:e2e:all间接失败。不属于已通过的命令。
 6. **中间契约未统一。** 旧rect.w/h、DOM树/数组、placeholder注入，与audit样本/报告不互通。generate-source.mjs读取固定01-dom/02-css/03-interactive文件并含翻译站规则，非任意audit JSON的通用生成器。
 7. **分发未闭环。** sync-skills根只回退一层并寻找不存在的.claude源；sync-agent-rules回退至scripts/找AGENTS.md。agents/openai.yaml用历史name/description结构。未完成新目录安装→发现→运行验证。
 
-本次纠正文档承诺，保留旧源码及调用证据。代码问题仍未修复，不能因边界说明而算完成。
+这些记录说明已复现的问题和适用边界；相应工具代码仍需单独修复与验证。
 
 后续根因追踪见 [pipeline-closure.md](pipeline-closure.md)：已定位4e9aa9e迁移未同步Python调用方；同一浏览器历史/当前对照复现，并发现字段、CDP字号解码、空JSON假通过等后续断点。受控页面修正链12组复验通过；Vue生成链实跑停在草稿缺少build脚本，不能计为完整生成验收。
 
@@ -73,6 +72,6 @@
 - parser/query：5文件145项；codegen：7文件102项，均通过。
 - pnpm exec turbo run build --force：7包实际构建通过，0缓存命中。
 - SKILL与references本地Markdown链接未发现缺失；失效package命令另记。
-- 未运行全仓集成、真实视觉API、账号操作、旧Go服务或全站审计；未修改业务应用或启动业务服务。
+- 未运行全仓集成、真实视觉API、账号操作、全站审计；未修改业务应用或启动业务服务。
 
 日志在本机桌面webclone-skill/验收续补-2026-12-05/的capability-*.log及capability-js-wrapper.json。当前仓库检查不代表所有历史站点通过或失效。

@@ -17,14 +17,6 @@ const INVENTORY = join(ROOT, "references/capability-inventory.md");
 const GENERATED_AT = "2026-12-05";
 const BASELINE_TAG = "pre-restructure-2026-12-05";
 
-const excludedLocalIds = new Set(
-  Array.from({ length: 13 }, (_, i) => `C${String(i + 67).padStart(2, "0")}`),
-);
-const excludedPathFragments = [
-  "/scripts/progressive-rewrite/",
-  "/scripts/progressive-rewrite/gohx/",
-];
-
 const upstreamAtoms = [
   [
     "U01",
@@ -342,7 +334,7 @@ function slug(value) {
     .replace(/^-|-$/g, "");
 }
 
-function parseLocalAtoms(includeExcluded = false) {
+function parseLocalAtoms() {
   const text = readFileSync(INVENTORY, "utf8");
   const atoms = [];
   for (const line of text.split(/\r?\n/)) {
@@ -351,7 +343,6 @@ function parseLocalAtoms(includeExcluded = false) {
     );
     if (!match) continue;
     const [, id, title, carrier, io, state] = match;
-    if (excludedLocalIds.has(id) && !includeExcluded) continue;
     const recommendation = state.includes("阻断")
       ? "repair-or-retire"
       : state.includes("历史实验") ||
@@ -407,13 +398,7 @@ function main() {
   rmSync(STAGING, { recursive: true, force: true });
   mkdirSync(STAGING, { recursive: true });
 
-  const allLocalAtoms = parseLocalAtoms(true);
-  const localAtoms = allLocalAtoms.filter(
-    (atom) => !excludedLocalIds.has(atom.sourceId),
-  );
-  const excludedLocalAtoms = allLocalAtoms.filter((atom) =>
-    excludedLocalIds.has(atom.sourceId),
-  );
+  const localAtoms = parseLocalAtoms();
   const upstream = upstreamAtoms.map(
     ([id, title, sourceRef, io, status, recommendation]) => ({
       id: `upstream.${id.toLowerCase()}`,
@@ -449,8 +434,6 @@ function main() {
   const artifactFiles = repoFiles.filter((path) => {
     const rel = relative(ROOT, path);
     if (rel.startsWith("flat-staging/")) return false;
-    if (excludedPathFragments.some((part) => `/${rel}`.includes(part)))
-      return false;
     const ext = extname(path).toLowerCase();
     if (ext === ".md") return true;
     return (
@@ -523,27 +506,6 @@ function main() {
     bytes: statSync(path).size,
   }));
 
-  const exclusions = [
-    {
-      pattern: "scripts/progressive-rewrite/**",
-      reason:
-        "用户明确舍弃 HTMX/Go 渐进式重写路线；原文件保留但不进入新平铺资料层。",
-    },
-    {
-      pattern: "scripts/progressive-rewrite/gohx/**",
-      reason: "Go 实验入口排除。",
-    },
-    {
-      pattern:
-        "/home/a1/桌面/mybilibili/** 的识图、截图审阅、像素差、精度对齐文档和产物",
-      reason: "用户明确排除旧工作目录的视觉/精度资料。",
-    },
-    {
-      pattern: "Go/HTMX 相关言论和实验",
-      reason: "不纳入未来 Skill 能力候选。",
-    },
-  ];
-
   const manifest = {
     schemaVersion: 1,
     generatedAt: GENERATED_AT,
@@ -558,15 +520,10 @@ function main() {
     runtimeDirection: {
       primary: "typescript",
       optional: "python-file-tools",
-      excluded: ["go", "htmx"],
     },
-    exclusions,
-    excludedCapabilities: excludedLocalAtoms.map((atom) => ({
-      id: atom.sourceId,
-      title: atom.title,
-      source: atom.carrier,
-      reason: "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。",
-    })),
+    scopeNotes: [
+      "mybilibili atoms include selected engineering methods only; legacy visual-review and precision-alignment materials are outside this scope.",
+    ],
     counts: {
       localAtoms: localAtoms.length,
       upstreamAtoms: upstream.length,
@@ -661,16 +618,16 @@ function main() {
       "",
       "## 内容",
       "",
-      "- `flat-manifest.json`：统一机器清单，记录来源、输入、输出、状态、建议和排除项。",
+      "- `flat-manifest.json`：统一机器清单，记录来源、输入、输出、状态、建议和范围说明。",
       "- `atoms/`：每项能力一个原子条目；local 是本地基线，upstream 是两个上游补充，mybilibili 是筛选后的工程方法。",
       "- `files/`：本项目脚本、Markdown、引擎源码，以及固定上游参考文档的扁平副本，名称带来源和原始路径。",
       "- `scripts-index.md`：脚本/Markdown/源码文件索引；`engine-source-index.md`：apps/packages 源码索引。",
       "",
       "## 取舍",
       "",
-      "- 先平铺，后整理；不在这一阶段删除或重写原始源码。",
+      "- 先平铺，后整理；平铺副本不改写其来源文件，当前纳入内容以源仓目录为准。",
       "- TypeScript 是浏览器、CDP、CLI、编排和契约的主运行时；Python 只作为文件级工具候选。",
-      "- Go、HTMX 渐进式重写及旧工作目录中的识图/像素精度资料不进入候选层。",
+      "- mybilibili 只吸收选定的工程方法；旧工作目录中的视觉审阅与精度资料不进入候选层。",
       "- mybilibili 只吸收路由、状态、mock、门禁、交接和运行验证方法，不吸收视觉结论。",
       "",
       "下一阶段应基于 manifest 给原子能力定义稳定契约，再决定合并、改写、退出和新的入口。",

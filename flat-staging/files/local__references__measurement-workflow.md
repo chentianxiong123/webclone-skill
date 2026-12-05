@@ -85,7 +85,7 @@ node scripts/audit/capture.mjs --config /path/audit.json \
 
 ## 原生浏览器缩放：独立验证
 
-resize、deviceScaleFactor、body.style.zoom、transform、CDP 页面缩放都不能当作桌面浏览器原生缩放。旧 progressive-rewrite/scripts/multi-zoom-test.js 仅为 CSS zoom 实验。
+resize、deviceScaleFactor、body.style.zoom、transform、CDP 页面缩放都不能当作桌面浏览器原生缩放。
 
 可复现方式（Linux 是本次经验，其他系统使用等效原生操作）：
 

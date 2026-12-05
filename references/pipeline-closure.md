@@ -45,7 +45,7 @@ flowchart TD
 2. **历史 Python 聚合链**：extractor → 浏览器采集/CDP → extraction JSON → component_package；视觉边界 → map_dom → crops/骨架另有分支。默认路径已有执行阻断；绕过后还存在字段错误和占位产物。
 3. **审计修正链**：audit spec → 同状态浏览器动作 → 样本/截图 → compare 与视觉审阅 → 模型诊断和源码修改 → 复验。该链可以服务已有项目，也能验收新工程；它不自动生成业务实现。
 
-scripts/js/generate-source.mjs 与 progressive-rewrite 是另一些历史实验，含站点特定假设；它们不构成连接上面三条链的通用转换器。skill 是模型执行这些任务的入口，存在人工/模型推理环节是合理设计；问题在于把尚未连接的环节描述成已经自动打通。
+scripts/js/generate-source.mjs 是站点专用实验，不构成连接上面三条链的通用转换器。skill 是模型执行这些任务的入口，存在人工/模型推理环节是合理设计；问题在于把尚未连接的环节描述成已经自动打通。
 
 ## 不兼容发生在哪些边界
 

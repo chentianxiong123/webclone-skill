@@ -1,5 +1,5 @@
 ---
-id: local.c85
+id: local.c72
 origin: local
 title: 基线版本与历史变迁追溯
 status: 基线已创建；旧 README 流程不能自动当新设计

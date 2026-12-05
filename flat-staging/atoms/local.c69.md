@@ -1,5 +1,5 @@
 ---
-id: local.c82
+id: local.c69
 origin: local
 title: 平台规则与 Skill 同步
 status: 阻断；源路径缺失、元数据旧格式；上游已改路线

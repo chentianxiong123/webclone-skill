@@ -1,6 +1,6 @@
 # 重构前能力平铺清单
 
-盘点日期：2026-12-05。基线 tag：`pre-restructure-2026-12-05`；提交：`539e2f7`。这里只盘点现有能力，不把历史实现自动选为新架构。用户排除的技术路线不进入本清单与新设计候选；基线 tag 保留历史。
+盘点日期：2026-12-05。基线 tag：`pre-restructure-2026-12-05`；提交：`539e2f7`。这里只盘点当前纳入范围内的能力，不把历史实现自动选为新架构；基线 tag 保留历史。
 
 状态含义：**局部已验**是既有记录中明确范围的实际验证；**有实现**是源码存在，未完成相应完整验收；**阻断**是已定位或复现调用/产物问题；**历史实验**是站点专用或未通用化；**文档**是模型执行指导，不是自动化保证。测试文件的存在不代表本次运行过。
 
@@ -74,28 +74,15 @@
 | C64 | 并排、叠图、编号、共同区域 1:1 裁图 | audit/visual_board.py | audit report 与截图 → HTML 审阅板、图片、记录模板 | 局部已验；初始保持未审阅 |
 | C65 | 整体、局部与直觉视觉审阅 | visual-review.md | 实际图片 → 观察、假设、修正与视觉结论 | 文档；模型必须真的看图 |
 | C66 | 通用交互探测 | python/test-interactions.py | URL → 点击/输入等探测结果 | 有实现；启发式，不能证明承诺行为或业务正确 |
-| C67 | 渲染 DOM/单块抓取与结构指纹 | progressive-rewrite/scripts/grab-dom.js、trigger-extract.js | URL/类名 → HTML、fingerprint | 历史实验；路径、视口、触发词带站点假设 |
-| C68 | 区块定位与 DOM 深度骨架 | progressive-rewrite/scripts/locate.js、sketch-divs.js | 页面/锚点 → 边界、浅层树/草图 | 历史实验；观察工具不直接确定组件架构 |
-| C69 | 可见矩形聚类和区域线框图 | progressive-rewrite/scripts/region-map.js | 可见矩形 → 包含区域树、JSON/SVG | 历史实验；视觉包含关系不等于 DOM/业务边界 |
-| C70 | 类名映射配置生成与 DOM 改名 | progressive-rewrite/scripts/nav-map-gen.py、dom-map.js | 原 DOM/规则/map → 新类名片段 | 历史实验；保留原结构，不能称为架构重建 |
-| C71 | 原 CSS 抽取与类名映射 | progressive-rewrite/scripts/css-extract.py、css-map.js | CSS/map → 规则片段 | 历史实验；截断与媒体上下文/层叠丢失风险 |
-| C72 | HTML 区块字符串替换 | progressive-rewrite/scripts/apply.js | 原 HTML、片段/样式/脚本 → 备份与替换结果 | 历史实验；没有通用 DOM/运行时所有权保证 |
-| C73 | CSS zoom 多档试验 | progressive-rewrite/scripts/multi-zoom-test.js | 两 URL → CSS zoom 下矩形对比 | 历史实验；不能代替原生浏览器缩放 |
-| C74 | 导航、下拉和 mega 菜单示例 | progressive-rewrite/blocks/nav | 固定 HTML/CSS/JS → 导航交互实例 | 历史实验；行为说明有互相矛盾记录 |
-| C75 | 语言选择、检索与互换示例 | blocks/langbar、explore/demo | 固定语言数据 → 面板、检索、选择/交换 | 历史实验；不是通用组件库 |
-| C76 | Tab、功能按钮、模型选择示例 | blocks/tabs、actionbar、model-selector | 固定数据/点击 → 局部状态和 hash | 历史实验；部分路由/业务尚未接入 |
-| C77 | 编辑输入、文件选择和占位显隐示例 | blocks/input-area | 输入与文件选择 → 文本/文件名展示 | 历史实验；未实现上传业务 |
-| C78 | 划译浮层与右侧工具栏示例 | blocks/result-area、right-panel、right-tabs、float-fab | 选择/点击 → 固定面板状态 | 历史实验；不是完整翻译服务 |
-| C79 | 广告卡、原始 DOM 和区域产物 | blocks/side-ads、components、explore | 固定样本 → 静态参考与映射配置 | 历史资产；无独立通用运行能力 |
-| C80 | Next.js 基础模板 | templates/nextjs-clone | 模板文件 → 页面/布局/样式/utils/package 起点 | 有文件；未按最新上游同步或独立验收 |
-| C81 | CLI 包装 | wrappers/snapshot/inspect/query/codegen/serve/validate | 参数 → pnpm CLI 调用 | 部分阻断；路径、参数和真实子命令不一致 |
-| C82 | 平台规则与 Skill 同步 | wrappers/sync-*、agents/openai.yaml | 历史单一源 → 平台入口 | 阻断；源路径缺失、元数据旧格式；上游已改路线 |
-| C83 | Python 环境初始化 | setup.sh、requirements.txt | pip/Playwright → Python 环境 | 有实现；不是当前全仓统一安装器，未本次执行 |
-| C84 | 工具自测、类型检查与打包 | package scripts、Vitest/Node/Python 测试、tsconfig/turbo | 源码与 fixture → 工具本身的检查 | 已有局部记录；不是全功能通过，含缺失入口 |
-| C85 | 基线版本与历史变迁追溯 | Git tag、CHANGELOG、README | 提交历史 → 可回看基线和来源 | 基线已创建；旧 README 流程不能自动当新设计 |
+| C67 | Next.js 基础模板 | templates/nextjs-clone | 模板文件 → 页面/布局/样式/utils/package 起点 | 有文件；未按最新上游同步或独立验收 |
+| C68 | CLI 包装 | wrappers/snapshot/inspect/query/codegen/serve/validate | 参数 → pnpm CLI 调用 | 部分阻断；路径、参数和真实子命令不一致 |
+| C69 | 平台规则与 Skill 同步 | wrappers/sync-*、agents/openai.yaml | 历史单一源 → 平台入口 | 阻断；源路径缺失、元数据旧格式；上游已改路线 |
+| C70 | Python 环境初始化 | setup.sh、requirements.txt | pip/Playwright → Python 环境 | 有实现；不是当前全仓统一安装器，未本次执行 |
+| C71 | 工具自测、类型检查与打包 | package scripts、Vitest/Node/Python 测试、tsconfig/turbo | 源码与 fixture → 工具本身的检查 | 已有局部记录；不是全功能通过，含缺失入口 |
+| C72 | 基线版本与历史变迁追溯 | Git tag、CHANGELOG、README | 提交历史 → 可回看基线和来源 | 基线已创建；旧 README 流程不能自动当新设计 |
 
 ## 尚不存在或尚未闭环的能力
 
 以下是差距，不计入“现有可用能力”：全工具统一 schema；持有同一浏览器会话的总编排；自动完整路由/状态覆盖；自动布局规则推断；自动无误生成可运行工程；完整 CSS 层叠赢家与源码映射；通用动画/真实滚轮/触摸取证；素材字体健康诊断；全链安装自检；弱模型独立完成修复的验证。现有局部脚本可以辅助，不能因此声称已经具备这些完整能力。
 
-下一步应基于这份清单逐项决定保留、合并、改写或退出，再确定契约与入口；本清单不预设必须保留渐进式快照替换，也不预设每个历史脚本都值得迁移。
+下一步应基于这份清单逐项决定保留、合并、改写或退出，再确定契约与入口；本清单不预设每个历史脚本都值得迁移。

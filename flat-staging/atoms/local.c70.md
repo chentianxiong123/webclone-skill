@@ -1,5 +1,5 @@
 ---
-id: local.c83
+id: local.c70
 origin: local
 title: Python 环境初始化
 status: 有实现；不是当前全仓统一安装器，未本次执行

@@ -1,5 +1,5 @@
 ---
-id: local.c81
+id: local.c68
 origin: local
 title: CLI 包装
 status: 部分阻断；路径、参数和真实子命令不一致

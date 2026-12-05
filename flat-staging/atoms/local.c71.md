@@ -1,5 +1,5 @@
 ---
-id: local.c84
+id: local.c71
 origin: local
 title: 工具自测、类型检查与打包
 status: 已有局部记录；不是全功能通过，含缺失入口

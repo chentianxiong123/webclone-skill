@@ -10,115 +10,16 @@
   },
   "runtimeDirection": {
     "primary": "typescript",
-    "optional": "python-file-tools",
-    "excluded": [
-      "go",
-      "htmx"
-    ]
+    "optional": "python-file-tools"
   },
-  "exclusions": [
-    {
-      "pattern": "scripts/progressive-rewrite/**",
-      "reason": "用户明确舍弃 HTMX/Go 渐进式重写路线；原文件保留但不进入新平铺资料层。"
-    },
-    {
-      "pattern": "scripts/progressive-rewrite/gohx/**",
-      "reason": "Go 实验入口排除。"
-    },
-    {
-      "pattern": "/home/a1/桌面/mybilibili/** 的识图、截图审阅、像素差、精度对齐文档和产物",
-      "reason": "用户明确排除旧工作目录的视觉/精度资料。"
-    },
-    {
-      "pattern": "Go/HTMX 相关言论和实验",
-      "reason": "不纳入未来 Skill 能力候选。"
-    }
-  ],
-  "excludedCapabilities": [
-    {
-      "id": "C67",
-      "title": "渲染 DOM/单块抓取与结构指纹",
-      "source": "progressive-rewrite/scripts/grab-dom.js、trigger-extract.js",
-      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
-    },
-    {
-      "id": "C68",
-      "title": "区块定位与 DOM 深度骨架",
-      "source": "progressive-rewrite/scripts/locate.js、sketch-divs.js",
-      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
-    },
-    {
-      "id": "C69",
-      "title": "可见矩形聚类和区域线框图",
-      "source": "progressive-rewrite/scripts/region-map.js",
-      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
-    },
-    {
-      "id": "C70",
-      "title": "类名映射配置生成与 DOM 改名",
-      "source": "progressive-rewrite/scripts/nav-map-gen.py、dom-map.js",
-      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
-    },
-    {
-      "id": "C71",
-      "title": "原 CSS 抽取与类名映射",
-      "source": "progressive-rewrite/scripts/css-extract.py、css-map.js",
-      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
-    },
-    {
-      "id": "C72",
-      "title": "HTML 区块字符串替换",
-      "source": "progressive-rewrite/scripts/apply.js",
-      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
-    },
-    {
-      "id": "C73",
-      "title": "CSS zoom 多档试验",
-      "source": "progressive-rewrite/scripts/multi-zoom-test.js",
-      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
-    },
-    {
-      "id": "C74",
-      "title": "导航、下拉和 mega 菜单示例",
-      "source": "progressive-rewrite/blocks/nav",
-      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
-    },
-    {
-      "id": "C75",
-      "title": "语言选择、检索与互换示例",
-      "source": "blocks/langbar、explore/demo",
-      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
-    },
-    {
-      "id": "C76",
-      "title": "Tab、功能按钮、模型选择示例",
-      "source": "blocks/tabs、actionbar、model-selector",
-      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
-    },
-    {
-      "id": "C77",
-      "title": "编辑输入、文件选择和占位显隐示例",
-      "source": "blocks/input-area",
-      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
-    },
-    {
-      "id": "C78",
-      "title": "划译浮层与右侧工具栏示例",
-      "source": "blocks/result-area、right-panel、right-tabs、float-fab",
-      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
-    },
-    {
-      "id": "C79",
-      "title": "广告卡、原始 DOM 和区域产物",
-      "source": "blocks/side-ads、components、explore",
-      "reason": "HTMX/Go 渐进式重写历史路线，按用户要求不进入新平铺能力层。"
-    }
+  "scopeNotes": [
+    "mybilibili atoms include selected engineering methods only; legacy visual-review and precision-alignment materials are outside this scope."
   ],
   "counts": {
     "localAtoms": 72,
     "upstreamAtoms": 22,
     "mybilibiliAtoms": 14,
-    "artifacts": 208,
+    "artifacts": 207,
     "engineSourceFiles": 137
   },
   "atoms": [
@@ -783,9 +684,9 @@
       "recommendation": "keep-as-candidate"
     },
     {
-      "id": "local.c80",
+      "id": "local.c67",
       "source": "local",
-      "sourceId": "C80",
+      "sourceId": "C67",
       "title": "Next.js 基础模板",
       "carrier": "templates/nextjs-clone",
       "inputOutput": "模板文件 → 页面/布局/样式/utils/package 起点",
@@ -793,9 +694,9 @@
       "recommendation": "keep-as-candidate"
     },
     {
-      "id": "local.c81",
+      "id": "local.c68",
       "source": "local",
-      "sourceId": "C81",
+      "sourceId": "C68",
       "title": "CLI 包装",
       "carrier": "wrappers/snapshot/inspect/query/codegen/serve/validate",
       "inputOutput": "参数 → pnpm CLI 调用",
@@ -803,9 +704,9 @@
       "recommendation": "repair-or-retire"
     },
     {
-      "id": "local.c82",
+      "id": "local.c69",
       "source": "local",
-      "sourceId": "C82",
+      "sourceId": "C69",
       "title": "平台规则与 Skill 同步",
       "carrier": "wrappers/sync-*、agents/openai.yaml",
       "inputOutput": "历史单一源 → 平台入口",
@@ -813,9 +714,9 @@
       "recommendation": "repair-or-retire"
     },
     {
-      "id": "local.c83",
+      "id": "local.c70",
       "source": "local",
-      "sourceId": "C83",
+      "sourceId": "C70",
       "title": "Python 环境初始化",
       "carrier": "setup.sh、requirements.txt",
       "inputOutput": "pip/Playwright → Python 环境",
@@ -823,9 +724,9 @@
       "recommendation": "keep-as-candidate"
     },
     {
-      "id": "local.c84",
+      "id": "local.c71",
       "source": "local",
-      "sourceId": "C84",
+      "sourceId": "C71",
       "title": "工具自测、类型检查与打包",
       "carrier": "package scripts、Vitest/Node/Python 测试、tsconfig/turbo",
       "inputOutput": "源码与 fixture → 工具本身的检查",
@@ -833,9 +734,9 @@
       "recommendation": "keep-as-candidate"
     },
     {
-      "id": "local.c85",
+      "id": "local.c72",
       "source": "local",
-      "sourceId": "C85",
+      "sourceId": "C72",
       "title": "基线版本与历史变迁追溯",
       "carrier": "Git tag、CHANGELOG、README",
       "inputOutput": "提交历史 → 可回看基线和来源",
@@ -1258,22 +1159,13 @@
       "id": "file.local.005",
       "origin": "local",
       "type": "markdown",
-      "sourcePath": "explore/README.md",
-      "stagedPath": "files/local__explore__README.md",
-      "bytes": 494,
-      "sha256": "3f10acfd4a3e656ea59b8ec1ba019bcee9655deb3735e3c9fb8535234a967f44"
-    },
-    {
-      "id": "file.local.006",
-      "origin": "local",
-      "type": "markdown",
       "sourcePath": "references/INSPECTION_GUIDE.md",
       "stagedPath": "files/local__references__INSPECTION_GUIDE.md",
       "bytes": 3724,
       "sha256": "202a9e02411056ed1894f1c9c647443913e8e5a68b600adc28fbda7cc481b5d5"
     },
     {
-      "id": "file.local.007",
+      "id": "file.local.006",
       "origin": "local",
       "type": "markdown",
       "sourcePath": "references/build-vue.md",
@@ -1282,34 +1174,34 @@
       "sha256": "b99cb2728478db0f2ed98ac7750febcc3a76f835db6cf64e4a3d03a5045fb202"
     },
     {
-      "id": "file.local.008",
+      "id": "file.local.007",
       "origin": "local",
       "type": "markdown",
       "sourcePath": "references/capability-files.md",
       "stagedPath": "files/local__references__capability-files.md",
-      "bytes": 57621,
-      "sha256": "9514be555d95bc184785892a1a39b6ea1afc8e070725dacbdebb0c70b62502ae"
+      "bytes": 45915,
+      "sha256": "a9aa96061938f435d909ed18c78924cda8fa5aaf71e4cb4ac62ac374e55ffd29"
+    },
+    {
+      "id": "file.local.008",
+      "origin": "local",
+      "type": "markdown",
+      "sourcePath": "references/capability-inventory.md",
+      "stagedPath": "files/local__references__capability-inventory.md",
+      "bytes": 14001,
+      "sha256": "ee33b9e3a02c88fc05f563dec5adb24a885756f7bbb11305390239eee0ad47f8"
     },
     {
       "id": "file.local.009",
       "origin": "local",
       "type": "markdown",
-      "sourcePath": "references/capability-inventory.md",
-      "stagedPath": "files/local__references__capability-inventory.md",
-      "bytes": 16545,
-      "sha256": "80b009116deb2e1e50979e8afc73afa86dc2fcd18813be7a6907bb9705751de4"
+      "sourcePath": "references/capability-map.md",
+      "stagedPath": "files/local__references__capability-map.md",
+      "bytes": 11504,
+      "sha256": "825c59d4dbd7afd62634b414988e18511f33c31f76d1799bdf10419483d6f5bc"
     },
     {
       "id": "file.local.010",
-      "origin": "local",
-      "type": "markdown",
-      "sourcePath": "references/capability-map.md",
-      "stagedPath": "files/local__references__capability-map.md",
-      "bytes": 11816,
-      "sha256": "827c80037a060e3697c1a3c19c57cc9a409523bf9ed033944a53f740881b255e"
-    },
-    {
-      "id": "file.local.011",
       "origin": "local",
       "type": "markdown",
       "sourcePath": "references/codegen.md",
@@ -1318,7 +1210,7 @@
       "sha256": "890b2d57cfac385a2b103159874d4ba3e616d3dd1a16642597c1ccaa509b2e41"
     },
     {
-      "id": "file.local.012",
+      "id": "file.local.011",
       "origin": "local",
       "type": "markdown",
       "sourcePath": "references/extract.md",
@@ -1327,7 +1219,7 @@
       "sha256": "93e31925cec9eb213ecf6c0692979abb886021da5647402b00d421dac943e49c"
     },
     {
-      "id": "file.local.013",
+      "id": "file.local.012",
       "origin": "local",
       "type": "markdown",
       "sourcePath": "references/extraction-reference.md",
@@ -1336,7 +1228,7 @@
       "sha256": "0484dfc74958b0b261f0b64d2996b3de3d36e66535ad219e653fcf15ab4c8f4e"
     },
     {
-      "id": "file.local.014",
+      "id": "file.local.013",
       "origin": "local",
       "type": "markdown",
       "sourcePath": "references/inspect.md",
@@ -1345,7 +1237,7 @@
       "sha256": "444f094d042425149ef6771d78084475cf86178091651b71b5341131cde40e55"
     },
     {
-      "id": "file.local.015",
+      "id": "file.local.014",
       "origin": "local",
       "type": "markdown",
       "sourcePath": "references/lessons.md",
@@ -1354,25 +1246,25 @@
       "sha256": "f5c0c5aa7b3e442a1a86349761b39177bc3c7b8638630274afe7382df67d296b"
     },
     {
-      "id": "file.local.016",
+      "id": "file.local.015",
       "origin": "local",
       "type": "markdown",
       "sourcePath": "references/measurement-workflow.md",
       "stagedPath": "files/local__references__measurement-workflow.md",
-      "bytes": 13179,
-      "sha256": "88dfaef9df1a8d3ed4a9b71743b74aa2bdbd53a3e470f8812b2a58fbfccf8c30"
+      "bytes": 13103,
+      "sha256": "7930330e8e30e125d494db3b0eaa37c7439cccc448e757fdb20a455246152e4d"
     },
     {
-      "id": "file.local.017",
+      "id": "file.local.016",
       "origin": "local",
       "type": "markdown",
       "sourcePath": "references/pipeline-closure.md",
       "stagedPath": "files/local__references__pipeline-closure.md",
-      "bytes": 12624,
-      "sha256": "cdc344a8c3d52137050b913539befe47299c955d1c648462d36710c91d3e4c6e"
+      "bytes": 12567,
+      "sha256": "d36761c5ba72c02a1bee79d6d4c90029f5b8eb1d58f2074c02f784fd51efed18"
     },
     {
-      "id": "file.local.018",
+      "id": "file.local.017",
       "origin": "local",
       "type": "markdown",
       "sourcePath": "references/python-cli.md",
@@ -1381,7 +1273,7 @@
       "sha256": "d2f06375e25db72d4225a4d2c650985e1f405e00c9d423d30168a8dd7fb527ed"
     },
     {
-      "id": "file.local.019",
+      "id": "file.local.018",
       "origin": "local",
       "type": "markdown",
       "sourcePath": "references/query.md",
@@ -1390,7 +1282,7 @@
       "sha256": "4ac3da6ebfbc7aa76a99fadb55392682ffdd49dbad17c9e76d1399debddd1b1c"
     },
     {
-      "id": "file.local.020",
+      "id": "file.local.019",
       "origin": "local",
       "type": "markdown",
       "sourcePath": "references/snapshot.md",
@@ -1399,25 +1291,25 @@
       "sha256": "53feeb31891a3e10af358783b92b5de940edd6603e78066eaa062961d873ade0"
     },
     {
-      "id": "file.local.021",
+      "id": "file.local.020",
       "origin": "local",
       "type": "markdown",
       "sourcePath": "references/toolkit-review.md",
       "stagedPath": "files/local__references__toolkit-review.md",
-      "bytes": 11354,
-      "sha256": "025ac08422000a94b2992044967dd4b415074642fb0dba0c2e9a5aebdf0283e9"
+      "bytes": 11196,
+      "sha256": "1ca77a3886726d347a23de3a945eb7f743a238569686879a64ae36a755c41d0e"
     },
     {
-      "id": "file.local.022",
+      "id": "file.local.021",
       "origin": "local",
       "type": "markdown",
       "sourcePath": "references/upstream-review-2026-12-05.md",
       "stagedPath": "files/local__references__upstream-review-2026-12-05.md",
       "bytes": 8665,
-      "sha256": "00f945d2d5ee89256c203912c25f04bd280a1c74ae64aca7fe8a6b296bc86525"
+      "sha256": "7817f2223c27cb4fe0f851f23cbed63985579b47bfcf5dc09680de9bc0605a46"
     },
     {
-      "id": "file.local.023",
+      "id": "file.local.022",
       "origin": "local",
       "type": "markdown",
       "sourcePath": "references/verify.md",
@@ -1426,7 +1318,7 @@
       "sha256": "1314c995f71de8baf060c948ff5c4fd0ff7525a17ca1e6f3a81aa72cb629009d"
     },
     {
-      "id": "file.local.024",
+      "id": "file.local.023",
       "origin": "local",
       "type": "markdown",
       "sourcePath": "references/visual-review.md",
@@ -1435,7 +1327,7 @@
       "sha256": "d14bb314a667545d1b3c3c301b75bf7416c74b7d84f4ef766e12b437bfbc1fd3"
     },
     {
-      "id": "file.local.025",
+      "id": "file.local.024",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/audit/advanced.test.mjs",
@@ -1444,7 +1336,7 @@
       "sha256": "d474488ef961632ed85369f200cd36726ac8753cf59f0a40764cbe37c16c0148"
     },
     {
-      "id": "file.local.026",
+      "id": "file.local.025",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/audit/audit.test.mjs",
@@ -1453,7 +1345,7 @@
       "sha256": "b2bfaf634c8d68ee5374305928b283ed43286441252ff245c311b76cf7c55034"
     },
     {
-      "id": "file.local.027",
+      "id": "file.local.026",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/audit/capture.mjs",
@@ -1462,7 +1354,7 @@
       "sha256": "705b5204885813f488575cb68af6a9e3ec3668214e9108839feb672f3f076ded"
     },
     {
-      "id": "file.local.028",
+      "id": "file.local.027",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/audit/compare.mjs",
@@ -1471,7 +1363,7 @@
       "sha256": "21215cb05dc278188e71c1602987958dd02911811ab0e51247fa5ae42ebc03b8"
     },
     {
-      "id": "file.local.029",
+      "id": "file.local.028",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/audit/css-sources.mjs",
@@ -1480,7 +1372,7 @@
       "sha256": "341c53e21b5bfe33da75ff83d612ec08a1e735261337a64c97afc42be0207afe"
     },
     {
-      "id": "file.local.030",
+      "id": "file.local.029",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/audit/native-zoom.mjs",
@@ -1489,7 +1381,7 @@
       "sha256": "54a203dd1be73ae6a26a39686d67eb742fc444d3466408057aa1a818b654c78d"
     },
     {
-      "id": "file.local.031",
+      "id": "file.local.030",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/audit/test_pixel_diff.py",
@@ -1498,7 +1390,7 @@
       "sha256": "c19b8c582647c89b93ad402e591863d682cb97c06d62407e08f2e35ff9775a6c"
     },
     {
-      "id": "file.local.032",
+      "id": "file.local.031",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/audit/test_visual_board.py",
@@ -1507,7 +1399,7 @@
       "sha256": "3218c86e327084c2473a1577f88c981c023545e078803c90dadce382876c6d42"
     },
     {
-      "id": "file.local.033",
+      "id": "file.local.032",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/audit/visual_board.py",
@@ -1516,7 +1408,7 @@
       "sha256": "d7d31f5d313f28c3a4041fecc679fdc7605c913bc0561ecb7c956941a4be1c81"
     },
     {
-      "id": "file.local.034",
+      "id": "file.local.033",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/cdp_snapshot.py",
@@ -1525,7 +1417,7 @@
       "sha256": "d9d002eb11cbe9a6511cf221eb072b43228549d8a0be844106030ede9016d6e9"
     },
     {
-      "id": "file.local.035",
+      "id": "file.local.034",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/component-boundary-pipeline.py",
@@ -1534,7 +1426,7 @@
       "sha256": "654b293dfb969b1843a38369f40c0e9adef6a5d5aec9b1dc3f7ab949a4cf7be9"
     },
     {
-      "id": "file.local.036",
+      "id": "file.local.035",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/component_package.py",
@@ -1543,7 +1435,7 @@
       "sha256": "10e7f567739efcc3d02fae0787661a518a4145c011a310b44c052fccee95e5b0"
     },
     {
-      "id": "file.local.037",
+      "id": "file.local.036",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/extractor.py",
@@ -1552,16 +1444,16 @@
       "sha256": "52aec959df3b97e6f008346633cc9265a3b4d53742a4fe4bd5cbeb016822a445"
     },
     {
-      "id": "file.local.038",
+      "id": "file.local.037",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/flatten-staging.mjs",
       "stagedPath": "files/local__scripts__flatten-staging.mjs",
-      "bytes": 21373,
-      "sha256": "2075d4519fa01200fd5efdb13f5265bb6cf2f74d28a4dc568a49a95bc7274484"
+      "bytes": 20030,
+      "sha256": "d606445a038ad95e0ad3d2c659160b28d421464205b761b7b4e2095ca9c8c788"
     },
     {
-      "id": "file.local.039",
+      "id": "file.local.038",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/identify-boundaries.py",
@@ -1570,7 +1462,7 @@
       "sha256": "c7d96dc36b7f41e323bfc950ffb595362e2b529a7795b05c61872a0f38d066fb"
     },
     {
-      "id": "file.local.040",
+      "id": "file.local.039",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/js/extract-component-screenshot.js",
@@ -1579,7 +1471,7 @@
       "sha256": "047f35feef0822dd4de42496b9348f65b33723f59694ea9c8ad397e479a6fbe0"
     },
     {
-      "id": "file.local.041",
+      "id": "file.local.040",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/js/extract-cssom.js",
@@ -1588,7 +1480,7 @@
       "sha256": "aa852fb792591ddda18e1b782a745c1ad0f8c236f789bf081c9f200fdfd7d724"
     },
     {
-      "id": "file.local.042",
+      "id": "file.local.041",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/js/extract-lazy-load.js",
@@ -1597,7 +1489,7 @@
       "sha256": "23a06ab84ffc86f5a0a997bcabbf337c3476fc083fc080785296d7317809a635"
     },
     {
-      "id": "file.local.043",
+      "id": "file.local.042",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/js/extract-links.js",
@@ -1606,7 +1498,7 @@
       "sha256": "893f2d4ebdb457f36b97d1d8f44752ecec63c7193954b14cee65d890480fac07"
     },
     {
-      "id": "file.local.044",
+      "id": "file.local.043",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/js/extract-page-screenshot.js",
@@ -1615,7 +1507,7 @@
       "sha256": "31cdf4c74b986963e3400b960dcefb5ac0a4f49b3cd7921fad5eb8371ed8ce58"
     },
     {
-      "id": "file.local.045",
+      "id": "file.local.044",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/js/extract-shadow.js",
@@ -1624,7 +1516,7 @@
       "sha256": "3c56aaec785524bffc71bc47d540e93c09bbbfda4e5b7d88b3ef5b87ec58bf38"
     },
     {
-      "id": "file.local.046",
+      "id": "file.local.045",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/js/extract-states-capture.js",
@@ -1633,7 +1525,7 @@
       "sha256": "dfeb8c9f0154f700e696c86e29c1887c2630de90fffe0f645d41e4cb22e466b6"
     },
     {
-      "id": "file.local.047",
+      "id": "file.local.046",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/js/extract-states-inventory.js",
@@ -1642,7 +1534,7 @@
       "sha256": "9e645759120fa711708d7c7583030c266cca78a3f20dd19b7c6ab0b5418f12a9"
     },
     {
-      "id": "file.local.048",
+      "id": "file.local.047",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/js/extract-structure-v2.js",
@@ -1651,7 +1543,7 @@
       "sha256": "553154802c15fd20140a7e3074d2560805f92a3bec5b704ce34cab5e936df896"
     },
     {
-      "id": "file.local.049",
+      "id": "file.local.048",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/js/extract-visual-v2.js",
@@ -1660,7 +1552,7 @@
       "sha256": "8c37519aabea35ee672ee07c5af810395150a4d1424ce7f546274226a56d1697"
     },
     {
-      "id": "file.local.050",
+      "id": "file.local.049",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/js/generate-source.mjs",
@@ -1669,7 +1561,7 @@
       "sha256": "4dd6389e529f14bd6d899ea787fa113402dbed809549ffbf28c3af6a8e84083d"
     },
     {
-      "id": "file.local.051",
+      "id": "file.local.050",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/js/map-dom.js",
@@ -1678,7 +1570,7 @@
       "sha256": "4e68ce0b10302e236e45d67a01c88303968a9ec4f0690fa6e088f0464d352b4c"
     },
     {
-      "id": "file.local.052",
+      "id": "file.local.051",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/js/validate-extraction.js",
@@ -1687,7 +1579,7 @@
       "sha256": "769cf6e10194ee73ed1ff83f7be633d539d1f42039fd3dfb886902dce72f60ca"
     },
     {
-      "id": "file.local.053",
+      "id": "file.local.052",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/linked-pages-recorder.py",
@@ -1696,7 +1588,7 @@
       "sha256": "b5df18abffda42a48c052e176bdf03dccd92379393fe6df341301493ceba947d"
     },
     {
-      "id": "file.local.054",
+      "id": "file.local.053",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/pixel-diff.py",
@@ -1705,7 +1597,7 @@
       "sha256": "2c0ad9b8a0f2c46476fb679584d3486132851068809e810fe653aa8ee85c86cc"
     },
     {
-      "id": "file.local.055",
+      "id": "file.local.054",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/placeholder-skeleton-generator.py",
@@ -1714,7 +1606,7 @@
       "sha256": "b0d32d6c551561d930fca119b277e62e0c944dd7bb080b85dd612daa347307d4"
     },
     {
-      "id": "file.local.056",
+      "id": "file.local.055",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/python/pixel-diff.py",
@@ -1723,7 +1615,7 @@
       "sha256": "1f0b9e5a748532a63ea7f52804ffecbecfd5cad644d4368e31957f6c1d65cf7c"
     },
     {
-      "id": "file.local.057",
+      "id": "file.local.056",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/python/test-interactions.py",
@@ -1732,7 +1624,7 @@
       "sha256": "91cdabf7b8f62f0173f4f64eb9e5739063dc61dbc52ae5f73fc71ea6ae0cead2"
     },
     {
-      "id": "file.local.058",
+      "id": "file.local.057",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/resource_harvester.py",
@@ -1741,7 +1633,7 @@
       "sha256": "942bb6f6b1a76c632e7a363772061c45a2d12b8a4e5647acbce02c30990b20d1"
     },
     {
-      "id": "file.local.059",
+      "id": "file.local.058",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/test-p0-pipeline.py",
@@ -1750,7 +1642,7 @@
       "sha256": "84bfd40484dccd9ba8fd0b2bbd0ffc993cf6d52ad33c2620981eb2b1bdcc8736"
     },
     {
-      "id": "file.local.060",
+      "id": "file.local.059",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/wrappers/codegen.mjs",
@@ -1759,7 +1651,7 @@
       "sha256": "77536e2b75172790bd697e13930ed6126563600863cc65d9aa446406b9c6339c"
     },
     {
-      "id": "file.local.061",
+      "id": "file.local.060",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/wrappers/inspect.mjs",
@@ -1768,7 +1660,7 @@
       "sha256": "a42f90af8845654973eaa641159d77f65e30682d896d24201d2c3973778ee9a5"
     },
     {
-      "id": "file.local.062",
+      "id": "file.local.061",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/wrappers/query.mjs",
@@ -1777,7 +1669,7 @@
       "sha256": "a31642c94340882b51ad3d28eabc85aab223d834bddf4643e30cf77fa5fab26d"
     },
     {
-      "id": "file.local.063",
+      "id": "file.local.062",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/wrappers/serve.mjs",
@@ -1786,7 +1678,7 @@
       "sha256": "92ae4400dcea5d8759220e642314d2c47923080da1bccd633032de35386c26ab"
     },
     {
-      "id": "file.local.064",
+      "id": "file.local.063",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/wrappers/snapshot.mjs",
@@ -1795,7 +1687,7 @@
       "sha256": "1fa044f5a260349762ba616a03b4b9c37d807d920eb220ad2b85b214b53ff20c"
     },
     {
-      "id": "file.local.065",
+      "id": "file.local.064",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/wrappers/sync-agent-rules.sh",
@@ -1804,7 +1696,7 @@
       "sha256": "c5dc7510d093eaa20b420d5379c038a01b1743f0e35fc40377bb1db536ee1c2f"
     },
     {
-      "id": "file.local.066",
+      "id": "file.local.065",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/wrappers/sync-skills.mjs",
@@ -1813,7 +1705,7 @@
       "sha256": "46928110c5060b7670354c481c467d48563838ab8b1fac0b39700450f44fec27"
     },
     {
-      "id": "file.local.067",
+      "id": "file.local.066",
       "origin": "local",
       "type": "script",
       "sourcePath": "scripts/wrappers/validate.mjs",
@@ -1822,7 +1714,7 @@
       "sha256": "1b2459ce9e56125abb605ab2175220f5e507b47e14d506130e43e03c6aa43f1a"
     },
     {
-      "id": "file.upstream.068",
+      "id": "file.upstream.067",
       "origin": "upstream",
       "type": "markdown",
       "sourcePath": "web-clone/README_zh.md",
@@ -1831,7 +1723,7 @@
       "sha256": "3757da29519edf550c7fca7fd92cc9d4aa1b4309193cd306cb8c81c6b37f459c"
     },
     {
-      "id": "file.upstream.069",
+      "id": "file.upstream.068",
       "origin": "upstream",
       "type": "markdown",
       "sourcePath": "web-clone/CHANGELOG.md",
@@ -1840,7 +1732,7 @@
       "sha256": "f0ef8949019c9ea0f66fd5890786d48b8e3b3ce77ad920c5506851e38201d1e9"
     },
     {
-      "id": "file.upstream.070",
+      "id": "file.upstream.069",
       "origin": "upstream",
       "type": "markdown",
       "sourcePath": "template/AGENTS.md",
@@ -1849,7 +1741,7 @@
       "sha256": "62b406e750bdae24b31e2048149bc215e0f4c0cda7183272f5678c4661d3996e"
     },
     {
-      "id": "file.upstream.071",
+      "id": "file.upstream.070",
       "origin": "upstream",
       "type": "markdown",
       "sourcePath": "template/CHANGELOG.md",
@@ -1858,7 +1750,7 @@
       "sha256": "908532d868ba4b665b63871080e027ff97ccb9dc29e505d92cbbafb834dc0ab8"
     },
     {
-      "id": "file.local.072",
+      "id": "file.local.071",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "apps/cli/src/__tests__/cli-hydration.test.ts",
@@ -1867,7 +1759,7 @@
       "sha256": "88a902fa3e97e86f1677ef96ed9aa51af4ec336973f533ddcf3691afc12d8f9b"
     },
     {
-      "id": "file.local.073",
+      "id": "file.local.072",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "apps/cli/src/__tests__/integration/cli-e2e.test.ts",
@@ -1876,7 +1768,7 @@
       "sha256": "17d8c3dd76bb6f5dc224e2d3e4880d6bc0f77275a391a68e73748c53cbdeee47"
     },
     {
-      "id": "file.local.074",
+      "id": "file.local.073",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "apps/cli/src/__tests__/integration/test-server.ts",
@@ -1885,7 +1777,7 @@
       "sha256": "83b68ed913bcc7dbc8a256701c00c854f58ec842eaf403191ea3c673dcd47f93"
     },
     {
-      "id": "file.local.075",
+      "id": "file.local.074",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "apps/cli/src/browser.ts",
@@ -1894,7 +1786,7 @@
       "sha256": "773f93e968b64d70ff7d9e6bbdcedd60ce21409680466d80836a2246853aca10"
     },
     {
-      "id": "file.local.076",
+      "id": "file.local.075",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "apps/cli/src/cli.ts",
@@ -1903,7 +1795,7 @@
       "sha256": "3e4bbedf4dae7a2864c4a84aad201d921067e79bd5bd6dea1682678420acf481"
     },
     {
-      "id": "file.local.077",
+      "id": "file.local.076",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "apps/cli/src/commands/inspect.ts",
@@ -1912,7 +1804,7 @@
       "sha256": "f39c28432d724f23a78371b72e3d3b279a08399abbfc56f48ea4702bde2087cc"
     },
     {
-      "id": "file.local.078",
+      "id": "file.local.077",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "apps/cli/src/commands/query.ts",
@@ -1921,7 +1813,7 @@
       "sha256": "f6e88421af7dce16630ff38cd01bf9147031a42767af28b5f093b1e0b6359999"
     },
     {
-      "id": "file.local.079",
+      "id": "file.local.078",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "apps/cli/src/config/cli-adapter.ts",
@@ -1930,7 +1822,7 @@
       "sha256": "1968f5eb398b853edaed8d590962c5823be428fa24b13619a90ad13070747ba4"
     },
     {
-      "id": "file.local.080",
+      "id": "file.local.079",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "apps/cli/src/config/cli-helper.ts",
@@ -1939,7 +1831,7 @@
       "sha256": "e716c018c608bcd1c43cc96d964ff5c705539cab76f90b03eea3cce6dddf06d7"
     },
     {
-      "id": "file.local.081",
+      "id": "file.local.080",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "apps/cli/src/config/index.ts",
@@ -1948,7 +1840,7 @@
       "sha256": "7bff6b21d43c00c3ef750e7f746ed6a7c6e691e80cc2b084ea34548890488420"
     },
     {
-      "id": "file.local.082",
+      "id": "file.local.081",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "apps/cli/tsup.config.ts",
@@ -1957,7 +1849,7 @@
       "sha256": "0a2045dec7a086db90a946cc291c1729fc983a8617190a519c419812835335e9"
     },
     {
-      "id": "file.local.083",
+      "id": "file.local.082",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "apps/cli/vitest.config.ts",
@@ -1966,7 +1858,7 @@
       "sha256": "f3d71a978b8f6e61843ef004cb832b949569b7e844d8ba9478da324fa2e99e6d"
     },
     {
-      "id": "file.local.084",
+      "id": "file.local.083",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/adapter-common/src/__tests__/exports.test.ts",
@@ -1975,7 +1867,7 @@
       "sha256": "484c40193420babf098d3e872c176fa5e6efd1b195b5b45463d2637d8b57d63a"
     },
     {
-      "id": "file.local.085",
+      "id": "file.local.084",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/adapter-common/src/__tests__/spa-detector.test.ts",
@@ -1984,7 +1876,7 @@
       "sha256": "69ec9c54d47c2af2deb7f1fcf6ab3f3ed6316725530fd73627257de4c0a6c2c1"
     },
     {
-      "id": "file.local.086",
+      "id": "file.local.085",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/adapter-common/src/automation-options.ts",
@@ -1993,7 +1885,7 @@
       "sha256": "9d176069c3afbf3891b6100c2a6d06b8ea8a41cdb84694388b84ca37b7ad9cdb"
     },
     {
-      "id": "file.local.087",
+      "id": "file.local.086",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/adapter-common/src/index.ts",
@@ -2002,7 +1894,7 @@
       "sha256": "4bd63f59d34938199c7096bd9877fa0bc3b9d0585e22061a2c8778f82c59182a"
     },
     {
-      "id": "file.local.088",
+      "id": "file.local.087",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/adapter-common/src/spa-detector.ts",
@@ -2011,7 +1903,7 @@
       "sha256": "6db9e5e4f68d64ba51c4b56dc9cf337c60cb228e62a7f98d8ee0efebb70502aa"
     },
     {
-      "id": "file.local.089",
+      "id": "file.local.088",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/adapter-common/vitest.config.ts",
@@ -2020,7 +1912,7 @@
       "sha256": "6bff66ab2ba45fc3638369f4061c133f1a45476f58b6c8701b82dad64accb808"
     },
     {
-      "id": "file.local.090",
+      "id": "file.local.089",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/adapter-playwright/src/__tests__/adapter-hydration.test.ts",
@@ -2029,7 +1921,7 @@
       "sha256": "d5929cf733c7845e889a6f650d9ba92bdd59043ce2d41bb513340e9f3a40ace4"
     },
     {
-      "id": "file.local.091",
+      "id": "file.local.090",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/adapter-playwright/src/__tests__/fixtures/mock-factories.ts",
@@ -2038,7 +1930,7 @@
       "sha256": "2792994dc26f238d382aeda8db0211cda0849348c6bdc896848519bdcac5c998"
     },
     {
-      "id": "file.local.092",
+      "id": "file.local.091",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/adapter-playwright/src/__tests__/integration/helpers/browser-setup.ts",
@@ -2047,7 +1939,7 @@
       "sha256": "5f30e1a5e80972867c552be0aeb22b90b41b0d85901e93fc0e3aa6c2782a1e51"
     },
     {
-      "id": "file.local.093",
+      "id": "file.local.092",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/adapter-playwright/src/__tests__/integration/helpers/test-server.ts",
@@ -2056,7 +1948,7 @@
       "sha256": "dd0f04dc2ac3560de03c830a8819411884779dc6b07cc38e9e59e5f657602475"
     },
     {
-      "id": "file.local.094",
+      "id": "file.local.093",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/adapter-playwright/src/__tests__/integration/snapshot-with-playwright.test.ts",
@@ -2065,7 +1957,7 @@
       "sha256": "669bb8cbace5a9731c2bf8fb5126fb3038e092f822624b6cae4a98aa8349cce2"
     },
     {
-      "id": "file.local.095",
+      "id": "file.local.094",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/adapter-playwright/src/__tests__/integration/snapshot-with-real-content.test.ts",
@@ -2074,7 +1966,7 @@
       "sha256": "d475db06bca20bbc413bf7bed7007c265d56603f2995432230dde97ada152228"
     },
     {
-      "id": "file.local.096",
+      "id": "file.local.095",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/adapter-playwright/src/__tests__/playwright-fetcher-adapter.test.ts",
@@ -2083,7 +1975,7 @@
       "sha256": "aa94b0eadd9e946acf4aeecf6c90fb36b00c8fc8432c350afeb1d5f6b948bf45"
     },
     {
-      "id": "file.local.097",
+      "id": "file.local.096",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/adapter-playwright/src/adapter.ts",
@@ -2092,7 +1984,7 @@
       "sha256": "283331d3ac0301877362b76e4d47084bf0cab8fd72f81b35d592d8e3a881e67f"
     },
     {
-      "id": "file.local.098",
+      "id": "file.local.097",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/adapter-playwright/src/index.ts",
@@ -2101,7 +1993,7 @@
       "sha256": "39640988a0b079db667d9a9431bc5a1ff01b6ff66a6b0797eef240d378363016"
     },
     {
-      "id": "file.local.099",
+      "id": "file.local.098",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/adapter-playwright/src/options.ts",
@@ -2110,7 +2002,7 @@
       "sha256": "4e14234cc7f5bebf62f7ffac27357ddfd54c719f04db66c5cd5e81ce08b8ec56"
     },
     {
-      "id": "file.local.100",
+      "id": "file.local.099",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/adapter-playwright/vitest.config.ts",
@@ -2119,7 +2011,7 @@
       "sha256": "ad7da2cddcaa6e3c9e167064319c68325c3709c424ad44837470d851c473a424"
     },
     {
-      "id": "file.local.101",
+      "id": "file.local.100",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/adapter-puppeteer/src/__tests__/puppeteer-fetcher-adapter.test.ts",
@@ -2128,7 +2020,7 @@
       "sha256": "1bf0f09eeebd58a9b4e9c120afc29459536079fb2c3d8d43802b9c76f0114d12"
     },
     {
-      "id": "file.local.102",
+      "id": "file.local.101",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/adapter-puppeteer/src/adapter.ts",
@@ -2137,7 +2029,7 @@
       "sha256": "f4ff892773e7450310f09606ddba6e70302946ac55bb03230c4c3432d6ac5d85"
     },
     {
-      "id": "file.local.103",
+      "id": "file.local.102",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/adapter-puppeteer/src/index.ts",
@@ -2146,7 +2038,7 @@
       "sha256": "ebeee2cac36d6146608a37cf51c973648d6c73765fbd66f8bf8a0c157c1098b3"
     },
     {
-      "id": "file.local.104",
+      "id": "file.local.103",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/adapter-puppeteer/src/options.ts",
@@ -2155,7 +2047,7 @@
       "sha256": "8aa429cbf6fc22be05f13e1fa725009793a678ac959258d9dd500828f43a173a"
     },
     {
-      "id": "file.local.105",
+      "id": "file.local.104",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/adapter-puppeteer/vitest.config.ts",
@@ -2164,7 +2056,7 @@
       "sha256": "8702b0e2a6a63656ab8e3ae8c3167971352035f4a19c4ab949917737bc9d7fed"
     },
     {
-      "id": "file.local.106",
+      "id": "file.local.105",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/codegen/src/__tests__/angular-generator.test.ts",
@@ -2173,7 +2065,7 @@
       "sha256": "1d9ac7a4a61fb3e47ded3de54de4b02d28aed49e1db9a129e377a8780939a450"
     },
     {
-      "id": "file.local.107",
+      "id": "file.local.106",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/codegen/src/__tests__/framework-codegen-integration.test.ts",
@@ -2182,7 +2074,7 @@
       "sha256": "d72fdcb0eb66998c4584288d3274af280199e31fc1085456e132cceaa9413e82"
     },
     {
-      "id": "file.local.108",
+      "id": "file.local.107",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/codegen/src/__tests__/framework-codegen.test.ts",
@@ -2191,7 +2083,7 @@
       "sha256": "3a5f52209d23fdb38dc2448d2600caac188adc1b81b0b68f4c5f685b4f1c94cb"
     },
     {
-      "id": "file.local.109",
+      "id": "file.local.108",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/codegen/src/__tests__/jquery-generator.test.ts",
@@ -2200,7 +2092,7 @@
       "sha256": "ad20782933089a09590c838324ec41624fea4026c4908b603b7eb946ad7beda8"
     },
     {
-      "id": "file.local.110",
+      "id": "file.local.109",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/codegen/src/__tests__/react-generator.test.ts",
@@ -2209,7 +2101,7 @@
       "sha256": "65eba2921544a6d446cfe5a9e9d1e7ab562692ba5effc26a3b7ff947b8707d5a"
     },
     {
-      "id": "file.local.111",
+      "id": "file.local.110",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/codegen/src/__tests__/svelte-generator.test.ts",
@@ -2218,7 +2110,7 @@
       "sha256": "3ce21650c1d9de2f68da28a31ffda19a9640a37ad4bfe272b4cd1de004cb5000"
     },
     {
-      "id": "file.local.112",
+      "id": "file.local.111",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/codegen/src/__tests__/vue-options-generator.test.ts",
@@ -2227,7 +2119,7 @@
       "sha256": "0b8721eec45fb0d42b9d67164f8cbbab1f0572af10577a293a9c376b2d3b3f95"
     },
     {
-      "id": "file.local.113",
+      "id": "file.local.112",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/codegen/src/angular-generator.ts",
@@ -2236,7 +2128,7 @@
       "sha256": "13845ef0343c5de8b72504bdff13f4ae3ab5734e0d6f02ebee25b59f2df73910"
     },
     {
-      "id": "file.local.114",
+      "id": "file.local.113",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/codegen/src/base-generator.ts",
@@ -2245,7 +2137,7 @@
       "sha256": "c7f4c7799976fcc5aac70615d5d922dafa2254703bd4db2981f67cd19e5016ac"
     },
     {
-      "id": "file.local.115",
+      "id": "file.local.114",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/codegen/src/config-generator.ts",
@@ -2254,7 +2146,7 @@
       "sha256": "a5f32905cee3dac049ca2830d934ab202c2f72eb7eb4e330f870de73588b60e4"
     },
     {
-      "id": "file.local.116",
+      "id": "file.local.115",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/codegen/src/framework-rules.ts",
@@ -2263,7 +2155,7 @@
       "sha256": "2eb4a0c1de696c1c2c55d6e947dbbd5fc74a05a5ff708a92142f1ba603a7e6fc"
     },
     {
-      "id": "file.local.117",
+      "id": "file.local.116",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/codegen/src/index.ts",
@@ -2272,7 +2164,7 @@
       "sha256": "e66d58c1c1b65273edf66cda5fc7a9cd7923fe4b502db42c80ab375073cc4de5"
     },
     {
-      "id": "file.local.118",
+      "id": "file.local.117",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/codegen/src/jquery-generator.ts",
@@ -2281,7 +2173,7 @@
       "sha256": "1fec10d69d31ba6d36ee0865fe788471440ff2ad9505f3022704466e40769031"
     },
     {
-      "id": "file.local.119",
+      "id": "file.local.118",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/codegen/src/react-generator.ts",
@@ -2290,7 +2182,7 @@
       "sha256": "d3353566d8b8a50cca6d6e008bf3d3f225bd2b293ccf8d3d562f8363d55af741"
     },
     {
-      "id": "file.local.120",
+      "id": "file.local.119",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/codegen/src/shared-logic-extractor.ts",
@@ -2299,7 +2191,7 @@
       "sha256": "1a527da945f80282790e13eed751b7f05c1b6f8d9cc3b26fde6d899088573058"
     },
     {
-      "id": "file.local.121",
+      "id": "file.local.120",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/codegen/src/svelte-generator.ts",
@@ -2308,7 +2200,7 @@
       "sha256": "4693fd908a8f7f246ccf1f033ab745e495369ef9ca77746e42e02a48d65eec5e"
     },
     {
-      "id": "file.local.122",
+      "id": "file.local.121",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/codegen/src/vue-generator.ts",
@@ -2317,7 +2209,7 @@
       "sha256": "bb8a1693c23887cd6e66a2bb8643c5c7c9161d467645323711f9a36eceb154fe"
     },
     {
-      "id": "file.local.123",
+      "id": "file.local.122",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/codegen/vitest.config.ts",
@@ -2326,7 +2218,7 @@
       "sha256": "a383d457e0871f1f0bc17c0557f5d7ea3cac33e3fbbf9da69d366ab36d894872"
     },
     {
-      "id": "file.local.124",
+      "id": "file.local.123",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/__tests__/integration/helpers/file-helpers.ts",
@@ -2335,7 +2227,7 @@
       "sha256": "fdc4bf0f46079bed2b41f730e638be4318c81319925b1e33a68a86d610374ce7"
     },
     {
-      "id": "file.local.125",
+      "id": "file.local.124",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/__tests__/integration/helpers/snapshot-helpers.ts",
@@ -2344,7 +2236,7 @@
       "sha256": "974a617d9fdeff46c65f1a6e357e8ecebac707a8b587d4e83da4085806601264"
     },
     {
-      "id": "file.local.126",
+      "id": "file.local.125",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/__tests__/integration/helpers/test-server.ts",
@@ -2353,7 +2245,7 @@
       "sha256": "3d8eef6b6edc97d87b440a83b374bc668075425c944c0cfaa87389e84bf3e919"
     },
     {
-      "id": "file.local.127",
+      "id": "file.local.126",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/__tests__/integration/library-integration.test.ts",
@@ -2362,7 +2254,7 @@
       "sha256": "f09b44bdc0758e66391a0e7affe571e88f1ac679639e1b9c1d4de1ba555573fe"
     },
     {
-      "id": "file.local.128",
+      "id": "file.local.127",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/__tests__/library-exports.test.ts",
@@ -2371,7 +2263,7 @@
       "sha256": "0ac76dca626053ef4827d2fbacba5a95d0f529bc86c38a379deed99ef266e801"
     },
     {
-      "id": "file.local.129",
+      "id": "file.local.128",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/__tests__/library-purity.test.ts",
@@ -2380,7 +2272,7 @@
       "sha256": "f46aa0aa74c3b32949c932e6e5bed03fec40709ac2b3d9be400bc58d2e1b3982"
     },
     {
-      "id": "file.local.130",
+      "id": "file.local.129",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/__tests__/library-standalone.test.ts",
@@ -2389,7 +2281,7 @@
       "sha256": "06bf321cc49cbb01a5255c1a21e6e105830bd33e5acc71d49d314c5fc6fcf27c"
     },
     {
-      "id": "file.local.131",
+      "id": "file.local.130",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/__tests__/package-exports.test.ts",
@@ -2398,7 +2290,7 @@
       "sha256": "51cd1ecbc51868daeecd39d7fecd48e590fe13eff23b4ef3c01df1a795e286d2"
     },
     {
-      "id": "file.local.132",
+      "id": "file.local.131",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/__tests__/parser.test.ts",
@@ -2407,7 +2299,7 @@
       "sha256": "0473c10dbe2c0d1a8ec7e4859497cfc108ca657b70c36a36203cfd1daaf6b876"
     },
     {
-      "id": "file.local.133",
+      "id": "file.local.132",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/__tests__/query/emit.test.ts",
@@ -2416,7 +2308,7 @@
       "sha256": "55a317540fa2f25c2433b236a3d09dd6a533b2ed0dc4dfe4a6cf90ebec833387"
     },
     {
-      "id": "file.local.134",
+      "id": "file.local.133",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/__tests__/query/expr.test.ts",
@@ -2425,7 +2317,7 @@
       "sha256": "90f13bbc20f8092ccd710328041f2da4b4e5b872e4f5208e338aeb97c1a70084"
     },
     {
-      "id": "file.local.135",
+      "id": "file.local.134",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/__tests__/query/html-query.test.ts",
@@ -2434,7 +2326,7 @@
       "sha256": "7f9bb5d2acf903934878f41d618d70adc5fab437306567fb930834c3c7c28de5"
     },
     {
-      "id": "file.local.136",
+      "id": "file.local.135",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/__tests__/query/query-engine.test.ts",
@@ -2443,7 +2335,7 @@
       "sha256": "dc1e593df32c6e2ca614928aa8045b221da4427c474d238c13f5fc00c70d6656"
     },
     {
-      "id": "file.local.137",
+      "id": "file.local.136",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/__tests__/resource-filter.integration.test.ts",
@@ -2452,7 +2344,7 @@
       "sha256": "50b694cd9042f6891c9d7006a91be7c6d7065dc20d350d7812e0e8368f925547"
     },
     {
-      "id": "file.local.138",
+      "id": "file.local.137",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/__tests__/resource-filter.test.ts",
@@ -2461,7 +2353,7 @@
       "sha256": "026671ae0e0b144a214f48aa6068184656cc8ade2beb62152ca5b4fa3095a4c4"
     },
     {
-      "id": "file.local.139",
+      "id": "file.local.138",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/adapters/__tests__/adapter-interface-compliance.test.ts",
@@ -2470,7 +2362,7 @@
       "sha256": "b3a21463e3a14ba812a8d770799bee17cdb4c1490042a772b168639b14801584"
     },
     {
-      "id": "file.local.140",
+      "id": "file.local.139",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/adapters/__tests__/fixtures/test-data.ts",
@@ -2479,7 +2371,7 @@
       "sha256": "88cfcb1cd3d9323eb591e8cc50b01f9fe57a74e9f72958e0a459585a47409300"
     },
     {
-      "id": "file.local.141",
+      "id": "file.local.140",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/adapters/__tests__/http-fetcher-adapter.test.ts",
@@ -2488,7 +2380,7 @@
       "sha256": "8e6ce305ae27f5f9c9cb562b2ae0bf5ccf020095dff1d7c0f234c0814ebb6ca5"
     },
     {
-      "id": "file.local.142",
+      "id": "file.local.141",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/adapters/fetcher-adapter.ts",
@@ -2497,7 +2389,7 @@
       "sha256": "32690bb6b976d2e207596385f7b276edf3e05ceee880fc0d8a4895c698c7395b"
     },
     {
-      "id": "file.local.143",
+      "id": "file.local.142",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/adapters/http-fetcher-adapter.ts",
@@ -2506,7 +2398,7 @@
       "sha256": "11e386e171b591dcb88dcce719be3a01d979777fea0418108da5888a9991dfb7"
     },
     {
-      "id": "file.local.144",
+      "id": "file.local.143",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/adapters/index.ts",
@@ -2515,7 +2407,7 @@
       "sha256": "3cfaef6d0809342191f380d6d0a0ace2a41b01553a58b979e13033f7318882ab"
     },
     {
-      "id": "file.local.145",
+      "id": "file.local.144",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/assembler.ts",
@@ -2524,7 +2416,7 @@
       "sha256": "f67e22aa709c4bc938df945926500358835978f3ee261fbc91b3b5615d56b1f7"
     },
     {
-      "id": "file.local.146",
+      "id": "file.local.145",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/codegen.d.ts",
@@ -2533,7 +2425,7 @@
       "sha256": "4e3f29500de3e4f8b62a570e3449b6e7cf389ebc3cb0948c645a2a6889dba9f8"
     },
     {
-      "id": "file.local.147",
+      "id": "file.local.146",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/config/__tests__/load-config.test.ts",
@@ -2542,7 +2434,7 @@
       "sha256": "1968c5d3b0610f9a18345ae2cb34dcb8dfe77a0b2edc1266331c6cd6bdaed47a"
     },
     {
-      "id": "file.local.148",
+      "id": "file.local.147",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/config/defaults.ts",
@@ -2551,7 +2443,7 @@
       "sha256": "83c4f59a38267432a0266aa4c044c4d7dc66dc2f73cd342ce405d88118fb5733"
     },
     {
-      "id": "file.local.149",
+      "id": "file.local.148",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/config/load-config.ts",
@@ -2560,7 +2452,7 @@
       "sha256": "34f8c1ae2e85535ec8cd671896fc0d101dd78fc74e07f0dfccb74711d88d5c04"
     },
     {
-      "id": "file.local.150",
+      "id": "file.local.149",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/config/normalize.ts",
@@ -2569,7 +2461,7 @@
       "sha256": "2fa9d71c151bdcd86b52d2a95f87274bc368de3d93abf4a2ae63fd31ee72742e"
     },
     {
-      "id": "file.local.151",
+      "id": "file.local.150",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/config/schema.ts",
@@ -2578,7 +2470,7 @@
       "sha256": "99b5f5d727241fbb2fec34e3f6c3ca2197c3dcfea99183ef6326c59a52a87447"
     },
     {
-      "id": "file.local.152",
+      "id": "file.local.151",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/converter.ts",
@@ -2587,7 +2479,7 @@
       "sha256": "536c0979a65697448d642a6363b8ea57da5d3a84adfeaf1e417dd25285f44498"
     },
     {
-      "id": "file.local.153",
+      "id": "file.local.152",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/discovery/__tests__/recursive-scanner.test.ts",
@@ -2596,7 +2488,7 @@
       "sha256": "51dbd2e30c684b99151f51676f7486bf6a9e8bc18169e83772bb8a6a8603bbc0"
     },
     {
-      "id": "file.local.154",
+      "id": "file.local.153",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/discovery/recursive-scanner.ts",
@@ -2605,7 +2497,7 @@
       "sha256": "bb75808eb63f336b48379ec3f3b5bed5fb67251d57868977c37c82fd69a30b55"
     },
     {
-      "id": "file.local.155",
+      "id": "file.local.154",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/fetcher.ts",
@@ -2614,7 +2506,7 @@
       "sha256": "92b1f6b5d82944eb144c1da0380b805876d428390f06d63301d6445b4c62493a"
     },
     {
-      "id": "file.local.156",
+      "id": "file.local.155",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/framework/__tests__/detector.test.ts",
@@ -2623,7 +2515,7 @@
       "sha256": "5df0e42a7604f829c22a461507c6444fa1f59968bf68ff677ac5afe5a1d34142"
     },
     {
-      "id": "file.local.157",
+      "id": "file.local.156",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/framework/__tests__/rewrite-paths.test.ts",
@@ -2632,7 +2524,7 @@
       "sha256": "6c1c02821dafc9ac742bdc7941b879d3c8479ce1b13ae41e7c1ccb1cbbcb530c"
     },
     {
-      "id": "file.local.158",
+      "id": "file.local.157",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/framework/__tests__/strategies.test.ts",
@@ -2641,7 +2533,7 @@
       "sha256": "0b086cbe7c1bbabbc103cf533844c5ed5d077fa4cf3c460f29c86758707ce935"
     },
     {
-      "id": "file.local.159",
+      "id": "file.local.158",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/framework/detector.ts",
@@ -2650,7 +2542,7 @@
       "sha256": "d75e2ed342d2d27e6f5510bb0c8e450ff428ff395064633fd3f614d69c89b6ba"
     },
     {
-      "id": "file.local.160",
+      "id": "file.local.159",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/framework/index.ts",
@@ -2659,7 +2551,7 @@
       "sha256": "1de120d52f19c0ce8de3a05623a73872508aba8a3c9e501b7158297490b741b7"
     },
     {
-      "id": "file.local.161",
+      "id": "file.local.160",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/framework/injector.ts",
@@ -2668,7 +2560,7 @@
       "sha256": "63dd3a9c3a6ec69d7fc0d0739f07ffe1d18f5e003393afc9d14e60ecb8750ac6"
     },
     {
-      "id": "file.local.162",
+      "id": "file.local.161",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/framework/strategies/angular.ts",
@@ -2677,7 +2569,7 @@
       "sha256": "ea45c8a77d87ff32f13253b86a8c9d596fe3f4bad0fdc186b5fd03141544d44f"
     },
     {
-      "id": "file.local.163",
+      "id": "file.local.162",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/framework/strategies/astro.ts",
@@ -2686,7 +2578,7 @@
       "sha256": "5e104a07a881759467521f08c1bff74ba5c256decbd5e7a60e2d154648680a78"
     },
     {
-      "id": "file.local.164",
+      "id": "file.local.163",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/framework/strategies/index.ts",
@@ -2695,7 +2587,7 @@
       "sha256": "4fc9e6e95b909a88bdbc2bd7dd092c8bae430b5edf8affa0285752cf4be25006"
     },
     {
-      "id": "file.local.165",
+      "id": "file.local.164",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/framework/strategies/nextjs.ts",
@@ -2704,7 +2596,7 @@
       "sha256": "3ba2d64389735a4984bda15f1eababc0d954e285393b796be2c48ce6ba814f06"
     },
     {
-      "id": "file.local.166",
+      "id": "file.local.165",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/framework/strategies/nuxt2.ts",
@@ -2713,7 +2605,7 @@
       "sha256": "de317802082d5f4a065ed08eaba6732093cd5938a272c2ba188a9d2225c7184e"
     },
     {
-      "id": "file.local.167",
+      "id": "file.local.166",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/framework/strategies/nuxt3.ts",
@@ -2722,7 +2614,7 @@
       "sha256": "4a061b64a060457d4a9e3c462fe9d2b8d730ee1e783bf2961a04991730e82ec3"
     },
     {
-      "id": "file.local.168",
+      "id": "file.local.167",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/framework/strategies/react18.ts",
@@ -2731,7 +2623,7 @@
       "sha256": "8bf69d52fc6a3c46edd9a5b858e43fac881a52bc429b939b44b30886fce61f3b"
     },
     {
-      "id": "file.local.169",
+      "id": "file.local.168",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/framework/strategies/static.ts",
@@ -2740,7 +2632,7 @@
       "sha256": "b441d78aaabaf2034ad709e9b7e7d45ff017503161af16415f8862d22b2738bb"
     },
     {
-      "id": "file.local.170",
+      "id": "file.local.169",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/framework/strategies/sveltekit.ts",
@@ -2749,7 +2641,7 @@
       "sha256": "2250a974ee4f0ac27fba554be2d30f59562f4af68b75541d9809f23f5bbffe3f"
     },
     {
-      "id": "file.local.171",
+      "id": "file.local.170",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/framework/strategies/vitepress.ts",
@@ -2758,7 +2650,7 @@
       "sha256": "70f2065a2e2345e90db26056928330b040ba555956323d6030ca62978b88a9fe"
     },
     {
-      "id": "file.local.172",
+      "id": "file.local.171",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/framework/strategies/vue2.ts",
@@ -2767,7 +2659,7 @@
       "sha256": "e27b4189f1a34509627efb4308c60d16126a79c4cafa90b68270a985206e1264"
     },
     {
-      "id": "file.local.173",
+      "id": "file.local.172",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/framework/strategies/vue3.ts",
@@ -2776,7 +2668,7 @@
       "sha256": "31d4203c0b285e01658b09752d5709c0cf416aadfe6d0f9053fa6a39f7640cee"
     },
     {
-      "id": "file.local.174",
+      "id": "file.local.173",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/framework/types.ts",
@@ -2785,7 +2677,7 @@
       "sha256": "8e32428848cf40f07926e34549e170e90483d3db76c87b09f455b86289ecbfcb"
     },
     {
-      "id": "file.local.175",
+      "id": "file.local.174",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/index.ts",
@@ -2794,7 +2686,7 @@
       "sha256": "7bce7b4895f579cb7847f452768dc2cb5f23a66f66f8ea600bc179255dcad558"
     },
     {
-      "id": "file.local.176",
+      "id": "file.local.175",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/memory-budget.ts",
@@ -2803,7 +2695,7 @@
       "sha256": "2a0a266fa67b35c1a924c52e673734744a4693b84bf638ef22ad813bbb6337e6"
     },
     {
-      "id": "file.local.177",
+      "id": "file.local.176",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/output/__tests__/output.test.ts",
@@ -2812,7 +2704,7 @@
       "sha256": "19f059be693e3b58afccce4c5da238cda74635ca8dace57656ebb1bd681cbddb"
     },
     {
-      "id": "file.local.178",
+      "id": "file.local.177",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/output/bundle.ts",
@@ -2821,7 +2713,7 @@
       "sha256": "cfb25b2db5526d57d456526271253fe22448c51119ddc04cad60631592a6f414"
     },
     {
-      "id": "file.local.179",
+      "id": "file.local.178",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/output/convert.ts",
@@ -2830,7 +2722,7 @@
       "sha256": "585de3185a2057ab5f1a0e4e67480df2c2ff17e63163bb3b30041b8d76e3f3b7"
     },
     {
-      "id": "file.local.180",
+      "id": "file.local.179",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/output/emit.ts",
@@ -2839,7 +2731,7 @@
       "sha256": "420c77261cb28d1310f639d512fe2f5ab41429a418e9777b1e13f5f9a159bd4d"
     },
     {
-      "id": "file.local.181",
+      "id": "file.local.180",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/output/issues.ts",
@@ -2848,7 +2740,7 @@
       "sha256": "cf6a3792e7614c576f0996476357fc41d3ad25ce1d7ce0f2b26d7a6e6fe2f376"
     },
     {
-      "id": "file.local.182",
+      "id": "file.local.181",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/output/single-file.ts",
@@ -2857,7 +2749,7 @@
       "sha256": "cdc6e1d9f91a2926c966e4206e4a72963a6c27860a6e614b6c301294c32a201b"
     },
     {
-      "id": "file.local.183",
+      "id": "file.local.182",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/parser/css-parser.ts",
@@ -2866,7 +2758,7 @@
       "sha256": "eb6045aa07b94142c3344e7bbc57d090da680a5851d5bf86148d16d494e41271"
     },
     {
-      "id": "file.local.184",
+      "id": "file.local.183",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/parser/html-parser.ts",
@@ -2875,7 +2767,7 @@
       "sha256": "ee8d9c6fe0e3737942631cdad20ecfdefaefd790c530035ee0079bf1db72e42d"
     },
     {
-      "id": "file.local.185",
+      "id": "file.local.184",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/parser/url-resolver.ts",
@@ -2884,7 +2776,7 @@
       "sha256": "4ffc4041dd9cb337ece194c190c2a7d85dd8eae2e93bd45511c40790c69961c6"
     },
     {
-      "id": "file.local.186",
+      "id": "file.local.185",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/query/expr.ts",
@@ -2893,7 +2785,7 @@
       "sha256": "b62b0f392bf030a31987127d7389138728e5126c8094a14d5e6e0c2e318f50d6"
     },
     {
-      "id": "file.local.187",
+      "id": "file.local.186",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/query/html-query.ts",
@@ -2902,7 +2794,7 @@
       "sha256": "cb3a1e1400863146c80dae0f57880af399e18e6daefbd401fb8ac0a45b496aea"
     },
     {
-      "id": "file.local.188",
+      "id": "file.local.187",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/query/index.ts",
@@ -2911,7 +2803,7 @@
       "sha256": "602056bcbe2dde90b78095de8e925f40fbaab37dac58be3fd4eeadf84f9c2d06"
     },
     {
-      "id": "file.local.189",
+      "id": "file.local.188",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/query/query-engine.ts",
@@ -2920,7 +2812,7 @@
       "sha256": "f777530c2b49d45664d5963c3bebaa83f695ea9021e4ded09b89f3966038a0b7"
     },
     {
-      "id": "file.local.190",
+      "id": "file.local.189",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/resource-filter.ts",
@@ -2929,7 +2821,7 @@
       "sha256": "d2def7a8982478c14065300b4646aa71ca2ae7b8c25f48a1224ab598f40f87a3"
     },
     {
-      "id": "file.local.191",
+      "id": "file.local.190",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/server/generate.ts",
@@ -2938,7 +2830,7 @@
       "sha256": "df6e9a755558bd61497328b0d309e07d04454d6923212415947429e7890f54b4"
     },
     {
-      "id": "file.local.192",
+      "id": "file.local.191",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/server/index.ts",
@@ -2947,7 +2839,7 @@
       "sha256": "18098161b2e15c6bf7d73f1c090f74fb91d7436cd202f777153c5d0f30f4a65e"
     },
     {
-      "id": "file.local.193",
+      "id": "file.local.192",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/server/static-server.ts",
@@ -2956,7 +2848,7 @@
       "sha256": "86c3700cf3134ac9f711fea533f70188c48c01784b737ec077c2dec88562477a"
     },
     {
-      "id": "file.local.194",
+      "id": "file.local.193",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/transform/__tests__/transform.test.ts",
@@ -2965,7 +2857,7 @@
       "sha256": "b0db78c34b931239cf0ecbf73ff358eaf3f31d5de540292f845a2e84673e432b"
     },
     {
-      "id": "file.local.195",
+      "id": "file.local.194",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/transform/component-analyzer.ts",
@@ -2974,7 +2866,7 @@
       "sha256": "5f54d3644ea98222708b3f0661aa16686c12cd0a5bccc226da2221f6db57274b"
     },
     {
-      "id": "file.local.196",
+      "id": "file.local.195",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/transform/correlator.ts",
@@ -2983,7 +2875,7 @@
       "sha256": "f95a444562321bd703417a338641fcd151dcb6e3b31eb599d23b36ff266cedd8"
     },
     {
-      "id": "file.local.197",
+      "id": "file.local.196",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/transform/css-analyzer.ts",
@@ -2992,7 +2884,7 @@
       "sha256": "93ef34c74b47d25aa0d4d552acaa57378cedd5a5ddea104156c761dec3845057"
     },
     {
-      "id": "file.local.198",
+      "id": "file.local.197",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/transform/generator.ts",
@@ -3001,7 +2893,7 @@
       "sha256": "4a1420cc688acaa54df318a9c3c9a3b4180b7db575582733dc03c89f99bcafd3"
     },
     {
-      "id": "file.local.199",
+      "id": "file.local.198",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/transform/js-analyzer.ts",
@@ -3010,7 +2902,7 @@
       "sha256": "f8f0cceade0e1e02932e53f883a35f38c26d1f87ec2551cce5db00e5dcbfed67"
     },
     {
-      "id": "file.local.200",
+      "id": "file.local.199",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/transform/types.ts",
@@ -3019,7 +2911,7 @@
       "sha256": "57d05fe3d87d4ecf4decdbd947af43ba906d6a5f41e7a7f061ea455af44875b1"
     },
     {
-      "id": "file.local.201",
+      "id": "file.local.200",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/types.ts",
@@ -3028,7 +2920,7 @@
       "sha256": "335d238a93bcc7cfa25267da276c1322024d997c573dce1ab699540d4a80878e"
     },
     {
-      "id": "file.local.202",
+      "id": "file.local.201",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/validation/__tests__/asset-validator.test.ts",
@@ -3037,7 +2929,7 @@
       "sha256": "05967d7333da74fdb2847d97205bdf38dfb00935cc3098653507812ea9e9c4cb"
     },
     {
-      "id": "file.local.203",
+      "id": "file.local.202",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/validation/asset-validator.ts",
@@ -3046,7 +2938,7 @@
       "sha256": "a7c1192bfe64e8d7d5f5db732b9588896773712bfaf20baf3a1a678613117ab6"
     },
     {
-      "id": "file.local.204",
+      "id": "file.local.203",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/validators.ts",
@@ -3055,7 +2947,7 @@
       "sha256": "60c171d81c09f2da0ef6319f27ebabcddc01a4ef4618c2fe31e7b935d71e007e"
     },
     {
-      "id": "file.local.205",
+      "id": "file.local.204",
       "origin": "local",
       "type": "test-source",
       "sourcePath": "packages/core/src/worker/__tests__/pool.test.ts",
@@ -3064,7 +2956,7 @@
       "sha256": "a3bc4220e328fd9a8f096cd818f79175e6ea17cb78e1b7f8b5496173adf558cb"
     },
     {
-      "id": "file.local.206",
+      "id": "file.local.205",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/src/worker/pool.ts",
@@ -3073,7 +2965,7 @@
       "sha256": "07a712da4e6757835d79fc74a973ec2952a6b2d4ee9ea333224b916ee3866866"
     },
     {
-      "id": "file.local.207",
+      "id": "file.local.206",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/core/vitest.config.ts",
@@ -3082,7 +2974,7 @@
       "sha256": "46b44e56b33e2b91f5a82cf8b170b3a42616019a3146f5c442991092ff1181ec"
     },
     {
-      "id": "file.local.208",
+      "id": "file.local.207",
       "origin": "local",
       "type": "engine-source",
       "sourcePath": "packages/types/src/index.ts",

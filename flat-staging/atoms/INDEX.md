@@ -70,12 +70,12 @@
 | [local.c64](./local.c64.md) | local | 并排、叠图、编号、共同区域 1:1 裁图 | 局部已验；初始保持未审阅 | keep-as-candidate |
 | [local.c65](./local.c65.md) | local | 整体、局部与直觉视觉审阅 | 文档；模型必须真的看图 | keep-as-candidate |
 | [local.c66](./local.c66.md) | local | 通用交互探测 | 有实现；启发式，不能证明承诺行为或业务正确 | keep-as-candidate |
-| [local.c80](./local.c80.md) | local | Next.js 基础模板 | 有文件；未按最新上游同步或独立验收 | keep-as-candidate |
-| [local.c81](./local.c81.md) | local | CLI 包装 | 部分阻断；路径、参数和真实子命令不一致 | repair-or-retire |
-| [local.c82](./local.c82.md) | local | 平台规则与 Skill 同步 | 阻断；源路径缺失、元数据旧格式；上游已改路线 | repair-or-retire |
-| [local.c83](./local.c83.md) | local | Python 环境初始化 | 有实现；不是当前全仓统一安装器，未本次执行 | keep-as-candidate |
-| [local.c84](./local.c84.md) | local | 工具自测、类型检查与打包 | 已有局部记录；不是全功能通过，含缺失入口 | keep-as-candidate |
-| [local.c85](./local.c85.md) | local | 基线版本与历史变迁追溯 | 基线已创建；旧 README 流程不能自动当新设计 | keep-as-candidate |
+| [local.c67](./local.c67.md) | local | Next.js 基础模板 | 有文件；未按最新上游同步或独立验收 | keep-as-candidate |
+| [local.c68](./local.c68.md) | local | CLI 包装 | 部分阻断；路径、参数和真实子命令不一致 | repair-or-retire |
+| [local.c69](./local.c69.md) | local | 平台规则与 Skill 同步 | 阻断；源路径缺失、元数据旧格式；上游已改路线 | repair-or-retire |
+| [local.c70](./local.c70.md) | local | Python 环境初始化 | 有实现；不是当前全仓统一安装器，未本次执行 | keep-as-candidate |
+| [local.c71](./local.c71.md) | local | 工具自测、类型检查与打包 | 已有局部记录；不是全功能通过，含缺失入口 | keep-as-candidate |
+| [local.c72](./local.c72.md) | local | 基线版本与历史变迁追溯 | 基线已创建；旧 README 流程不能自动当新设计 | keep-as-candidate |
 | [upstream.u01](./upstream.u01.md) | upstream | 单包发行与统一 CLI | partial | 保留现有源码能力，另评估单包发布边界 |
 | [upstream.u02](./upstream.u02.md) | upstream | 全局、项目、CLI 配置优先级 | partial | 补齐优先级和运行时 schema |
 | [upstream.u03](./upstream.u03.md) | upstream | 代理环境与显式代理适配 | partial | 保留显式代理与脱敏诊断 |
