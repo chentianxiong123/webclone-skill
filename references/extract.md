@@ -2,6 +2,8 @@
 
 For paired geometry and state capture, start with [measurement-workflow.md](measurement-workflow.md). It contains the current executable path and evidence contract.
 
+The Python aggregate extractor still injects files that were migrated to Node CLI programs. Changing the launch mechanism alone does not restore its historical data/session contracts. See [the traced migration and reproducible failures](pipeline-closure.md) before repairing or composing these entry points.
+
 ## Static inventory
 
 The existing scripts/js extractors can help discover candidate selectors, page structure, CSS rules, links, images and SVGs. Inspect the selected script's actual arguments and return fields before relying on them; their historical descriptions overstate some outputs. For example, extract-structure-v2.js saves a DOM tree and rects, not the full computed styles promised in its comment.
