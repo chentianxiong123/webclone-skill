@@ -1,3 +1,5 @@
+> **历史站点实例，非当前通用指令。** 以下固定端口、类名、视口、阈值、通过结果及操作节奏仅记录当时翻译站实验，不对其他任务生效。当前入口是[根 SKILL](../../SKILL.md)，按[测量流程](../../references/measurement-workflow.md)与[视觉审阅](../../references/visual-review.md)执行。CSS zoom 和 deviceScaleFactor 均不能代替原生浏览器缩放；本目录 multi-zoom-test 仅是 CSS zoom 实验。跨站复用和 Go 工具未完成本轮验收。
+
 # Skill: 渐进式重写（Progressive Rewrite）
 
 把原版 React 网页逐步"真删替换"为自己的语义化组件，全程保持 UI 一致性。

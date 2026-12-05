@@ -1,4 +1,6 @@
-﻿# Python CLI Reference
+> **历史接口目录，存在已知阻断。** Python 聚合器把独立 Node 脚本注入浏览器执行，当前不能作为已验证流水线。多模态真实 API、骨架与交接工具也未完成端到端验收；离线操作需逐项核对。优先使用 [当前能力与规划](capability-map.md)、[配对流程](measurement-workflow.md)、[验证入口](verify.md)。下面保留旧参数供修复时参考，不能据命令存在宣称可用。
+
+# Python CLI Reference
 
 All scripts use Python Playwright. Run from the skill root directory.
 

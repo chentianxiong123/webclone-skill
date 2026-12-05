@@ -1,5 +1,7 @@
 # webclone-skill
 
+See the [capability map and roadmap](references/capability-map.md) for all features, validation status and known broken paths. The tested alignment workflow does not certify the legacy Python pipeline, sync scripts or every wrapper.
+
 Pi Agent Skill for AI-driven website cloning.
 
 **Measure states, extract evidence, then generate or align code.** Snapshots support repeatable local inspection after their fidelity is checked; they do not recover unavailable authentication, blocked APIs, or unrecorded interactions.
@@ -61,7 +63,7 @@ cp -r webclone-skill ~/.pi/agent/skills/clone-website
 │  └──────────────┘                          └─────────────┘      │
 │                                                                   │
 │  ┌─────────────────────────────────────────────────────────────┐│
-│  │  Verification: pixel-diff.py + test-interactions.py         ││
+│  │  Verification: paired audit + visual review         ││
 │  └─────────────────────────────────────────────────────────────┘│
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -87,10 +89,10 @@ webclone-skill/
 │
 ├─ scripts/
 │  ├─ js/                       ← Deep extraction scripts (13 total)
-│  │  ├─ extract-structure-v2.js    DOM tree + bounding rects + computed styles
+│  │  ├─ extract-structure-v2.js    DOM tree + bounding rects (no full computed styles)
 │  │  ├─ extract-cssom.js           Full CSSOM walk (all CSS rules)
 │  │  ├─ extract-states-inventory.js Interactive elements list
-│  │  ├─ extract-states-capture.js  Hover/focus/active state CSS diffs
+│  │  ├─ extract-states-capture.js  Retired; use audit/capture.mjs
 │  │  ├─ extract-page-screenshot.js Full-page screenshots (multi-viewport)
 │  │  ├─ extract-component-screenshot.js Component crop screenshots
 │  │  ├─ extract-links.js          All links with SPA detection
@@ -102,7 +104,7 @@ webclone-skill/
 │  │  └─ generate-source.mjs       Extract JSON → standalone HTML/CSS/JS
 │  ├─ python/
 │  │  ├─ pixel-diff.py             Visual diff comparison (heatmap)
-│  │  └─ test-interactions.py     Playwright interaction testing
+│  │  └─ test-interactions.py     Legacy action attempts (not behavior assertions)
 │  └─ wrappers/                    ← CLI wrapper scripts (AI agent calls)
 │
 ├─ references/                     ← Detailed command documentation

@@ -1,5 +1,7 @@
 # webclone-skill
 
+完整功能清单、验证状态、已知断链和建设顺序见[能力地图](references/capability-map.md)。当前已验证的对齐流程不能证明所有历史脚本可串联；Python聚合器、多平台同步和部分旧包装仍有阻断。
+
 Pi Agent Skill — AI 驱动的网页克隆。
 
 **先测量状态，再提取证据、生成或对齐代码。** 快照引擎用于保存可本地复查的参考；已有前端可直接进入配对测量。登录、接口和交互状态均需先验证保真。
@@ -60,7 +62,7 @@ cp -r webclone-skill ~/.pi/agent/skills/clone-website
 │  └──────────────┘                         └───────────┘     │
 │                                                              │
 │  ┌────────────────────────────────────────────────────────┐ │
-│  │  验证: pixel-diff.py 像素对比 + test-interactions.py   │ │
+│  │  验证: 配对审计 + 实际识图 + 项目交互回归   │ │
 │  └────────────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -84,7 +86,7 @@ webclone-skill/
 │
 ├─ scripts/
 │  ├─ js/                       ← 深度提取脚本（13 个）
-│  │  ├─ extract-structure-v2.js    DOM 树 + 定位 + 计算样式
+│  │  ├─ extract-structure-v2.js    DOM 树 + 定位（无完整计算样式）
 │  │  ├─ extract-cssom.js           完整 CSSOM 遍历
 │  │  ├─ extract-states-inventory.js 交互元素清单
 │  │  ├─ extract-states-capture.js  已停用，使用 scripts/audit/
@@ -99,7 +101,7 @@ webclone-skill/
 │  │  └─ generate-source.mjs       JSON 数据 → 独立 HTML/CSS/JS
 │  ├─ python/
 │  │  ├─ pixel-diff.py             像素级视觉对比（热力图）
-│  │  └─ test-interactions.py     交互测试
+│  │  └─ test-interactions.py     历史点击/悬浮尝试（非功能断言）
 │  └─ wrappers/                    ← CLI 包装器
 │
 ├─ references/                     ← 详细命令文档

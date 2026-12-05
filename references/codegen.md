@@ -2,6 +2,8 @@
 
 Generate framework code from extracted page components.
 
+This is the TypeScript generator path. The separate scripts/js/generate-source.mjs is a historical translation-page experiment with fixed filenames and region heuristics, not a generic consumer of paired reports. The legacy wrapper's --framework example is an extraction hint; generation uses --codegen-framework below.
+
 ## Generate Vue 3 Project
 
 ```bash
@@ -28,25 +30,25 @@ pnpm dev:cli <URL> \
 
 ## All Supported Frameworks
 
-| Framework | Flag | Extra Options |
-|-----------|------|---------------|
-| Vue 3 | `vue` | — |
-| Vue 2 | `vue` (auto-detected) | — |
-| React | `react` | `--codegen-css-modules` |
-| Angular | `angular` | — |
-| Svelte | `svelte` | — |
-| jQuery | `jquery` | — |
+| Framework | Flag                  | Extra Options           |
+| --------- | --------------------- | ----------------------- |
+| Vue 3     | `vue`                 | —                       |
+| Vue 2     | `vue` (auto-detected) | —                       |
+| React     | `react`               | `--codegen-css-modules` |
+| Angular   | `angular`             | —                       |
+| Svelte    | `svelte`              | —                       |
+| jQuery    | `jquery`              | —                       |
 
 ## Codegen Options
 
-| Flag | Description |
-|------|-------------|
-| `--codegen-framework <type>` | Target framework |
-| `--codegen-typescript` | Use TS (default: true) |
-| `--codegen-generate-drafts` | Generate complete project in `__drafts__/` |
-| `--codegen-extract-shared` | Extract shared logic to `shared/` |
-| `--component-depth <n>` | Limit component recognition depth |
-| `--component-filter <expr>` | Filter by confidence/type |
+| Flag                         | Description                                |
+| ---------------------------- | ------------------------------------------ |
+| `--codegen-framework <type>` | Target framework                           |
+| `--codegen-typescript`       | Use TS (default: true)                     |
+| `--codegen-generate-drafts`  | Generate complete project in `__drafts__/` |
+| `--codegen-extract-shared`   | Extract shared logic to `shared/`          |
+| `--component-depth <n>`      | Limit component recognition depth          |
+| `--component-filter <expr>`  | Filter by confidence/type                  |
 
 ## Post-Generation
 

@@ -1,3 +1,5 @@
+> **历史实例目录。** 含翻译站专用选择器、依赖与路径；下面的流程和通过数值不是跨站保证。当前通用流程见[根 SKILL](../../SKILL.md)和[能力清单](../../references/capability-map.md)。multi-zoom-test 是 CSS zoom 实验，不是原生缩放验收。
+
 # 渐进式重写流水线（Progressive Rewrite）
 
 把原版 React 网页逐步"真删替换"为自己的语义化源码，全程工具驱动、UI 一致性验证。
