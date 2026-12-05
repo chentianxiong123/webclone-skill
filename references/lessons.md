@@ -1,4 +1,6 @@
-﻿# Lessons Learned 鈥?Clone Failures (Ramp, Airbnb)
+> Historical notes: some tool names and blanket rules below belong to earlier experiments. Use [SKILL.md](../SKILL.md) and [measurement-workflow.md](measurement-workflow.md) for the current executable workflow.
+
+# Lessons Learned 鈥?Clone Failures (Ramp, Airbnb)
 
 ## Lesson 1: Static HTML is never acceptable for interactive sites
 

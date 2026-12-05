@@ -29,7 +29,14 @@
     "test:e2e": "vitest run --config tests/e2e/vitest.config.ts tests/e2e/spa-crawl-e2e.test.ts",
     "test:e2e:all": "pnpm build && pnpm test:e2e",
     "test:e2e:build": "npx tsx tests/e2e/build-fixtures.ts",
-    "test:e2e:regression": "bash scripts/e2e-regression-check.sh"
+    "test:e2e:regression": "bash scripts/e2e-regression-check.sh",
+    "audit:pair": "node scripts/audit/capture.mjs",
+    "test:audit": "node --test scripts/audit/audit.test.mjs",
+    "test:audit:pixel": "python3 -m unittest discover -s scripts/audit -p test_pixel_diff.py",
+    "audit:zoom": "node scripts/audit/native-zoom.mjs",
+    "audit:visual": "python3 scripts/audit/visual_board.py",
+    "test:audit:advanced": "node --test scripts/audit/advanced.test.mjs",
+    "test:audit:visual": "python3 -m unittest discover -s scripts/audit -p test_visual_board.py"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

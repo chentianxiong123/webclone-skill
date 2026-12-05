@@ -26,14 +26,14 @@ def load_image(path):
 def grid_color_match(orig, clone, grid_size=5):
     """Compare colors on a grid for a fast overall match score."""
     h, w = orig.shape[:2]
-    orig_small = Image.fromarray(orig).resize((w // grid_size, h // grid_size))
-    clone_small = Image.fromarray(clone).resize((w // grid_size, h // grid_size))
+    orig_small = Image.fromarray(orig).resize((max(1, w // grid_size), max(1, h // grid_size)))
+    clone_small = Image.fromarray(clone).resize((max(1, w // grid_size), max(1, h // grid_size)))
 
     orig_arr = np.array(orig_small).reshape(-1, 3)
     clone_arr = np.array(clone_small).reshape(-1, 3)
 
     diff = np.abs(orig_arr.astype(int) - clone_arr.astype(int))
-    match = np.sum(diff <= 10) / len(diff) * 100
+    match = np.sum(diff <= 10) / diff.size * 100
     return match
 
 
@@ -46,8 +46,9 @@ def full_pixel_diff(orig_arr, clone_arr):
 
 def create_heatmap(orig_img, clone_img, output_path):
     """Create a red/green heatmap overlay showing differences."""
-    min_w = min(orig_img.width, clone_img.width)
-    min_h = min(orig_img.height, clone_img.height)
+    if orig_img.size != clone_img.size:
+        raise ValueError('Screenshot dimensions differ; capture again without resizing')
+    min_w, min_h = orig_img.size
 
     orig_cropped = orig_img.crop((0, 0, min_w, min_h))
     clone_cropped = clone_img.crop((0, 0, min_w, min_h))
@@ -73,10 +74,9 @@ def compare_files(orig_path, clone_path, heatmap_path=None):
     orig_arr, orig_img = load_image(orig_path)
     clone_arr, clone_img = load_image(clone_path)
 
-    # Resize if dimensions differ
+    # Dimension mismatch is an invalid pair, not a transformation opportunity.
     if orig_arr.shape != clone_arr.shape:
-        clone_img = clone_img.resize((orig_img.width, orig_img.height))
-        clone_arr = np.array(clone_img)
+        raise ValueError(f'Screenshot dimensions differ: {orig_img.size} vs {clone_img.size}; do not resize evidence')
 
     match_pct = grid_color_match(orig_arr, clone_arr)
     pixel_diff_pct = full_pixel_diff(orig_arr, clone_arr)
@@ -97,22 +97,23 @@ def compare_directories(orig_dir, clone_dir, components_path=None):
     orig_files = sorted(f for f in os.listdir(orig_dir) if f.endswith(('.png', '.jpg')))
     clone_files = sorted(f for f in os.listdir(clone_dir) if f.endswith(('.png', '.jpg')))
 
-    # Load component manifest if provided
-    manifest = {}
-    if components_path and os.path.exists(components_path):
-        with open(components_path) as f:
-            manifest = json.load(f)
+    if components_path:
+        raise ValueError('--components manifest is not implemented; supply paired crop directories')
+    if not orig_files:
+        raise ValueError('No reference images found; cannot accept an empty comparison')
 
     results = {}
     for f in orig_files:
         if f not in clone_files:
             results[f] = {'status': 'MISSING'}
             continue
-        result = compare_files(
-            os.path.join(orig_dir, f),
-            os.path.join(clone_dir, f)
-        )
+        try:
+            result = compare_files(os.path.join(orig_dir, f), os.path.join(clone_dir, f))
+        except ValueError as error:
+            result = {'status': 'INVALID', 'error': str(error)}
         results[f] = result
+    for f in sorted(set(clone_files) - set(orig_files)):
+        results[f] = {'status': 'EXTRA'}
 
     # Summary
     matched = [r for r in results.values() if r.get('match_percent', 0) > 85]
@@ -152,6 +153,8 @@ def main():
     parser.add_argument('--components', help='Component manifest JSON (for directory comparison)')
     args = parser.parse_args()
 
+    if args.components:
+        parser.error('--components is not implemented; supply paired crop directories')
     if os.path.isfile(args.original):
         result = compare_files(args.original, args.clone, args.heatmap)
         print(f"\nPixel Diff Result:")
@@ -173,10 +176,10 @@ def main():
     else:
         results, summary = compare_directories(args.original, args.clone, args.components)
         threshold = 85
-        if summary['average_match'] >= threshold:
+        if summary['matched'] == summary['total']:
             print(f"\n  ✓ PASS (avg >= {threshold}%)")
             sys.exit(0)
-        elif summary['average_match'] >= 70:
+        elif not summary['failed']:
             print(f"\n  ⚠ WARN (70-{threshold}%)")
             sys.exit(1)
         else:
@@ -185,4 +188,8 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except (ValueError, OSError) as error:
+        print(f'INVALID: {error}', file=sys.stderr)
+        sys.exit(2)

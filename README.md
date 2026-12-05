@@ -2,11 +2,21 @@
 
 Pi Agent Skill for AI-driven website cloning.
 
-**Snapshot first, extract locally, AI generates code.** Bypasses login walls and anti-scraping by downloading the page as a static snapshot with API proxy, then running all extraction and generation against the local copy.
+**Measure states, extract evidence, then generate or align code.** Snapshots support repeatable local inspection after their fidelity is checked; they do not recover unavailable authentication, blocked APIs, or unrecorded interactions.
 
 > 📚 **See [webclone-examples](https://github.com/chentianxiong123/webclone-examples)** for real-world clone projects — Baidu Translate, Bilibili homepage, and more.
 
 ---
+
+## Align an existing frontend
+
+Start with [SKILL.md](SKILL.md) and the [measurement workflow](references/measurement-workflow.md). Configure URL/selector pairs and state recipes in [example.json](scripts/audit/example.json), then run:
+
+```bash
+node scripts/audit/capture.mjs --config /path/audit.json --out /path/evidence/run
+```
+
+This produces numeric failures, paired physical screenshots and a local viewer. It tests viewport resizing and configured real browser actions; native zoom and real-account acceptance remain separate. See [toolkit findings and next steps](references/toolkit-review.md).
 
 ## Quick Start
 
@@ -14,11 +24,9 @@ Pi Agent Skill for AI-driven website cloning.
 # Install
 cd webclone-skill && pnpm install
 
-# Clone a website (Pi Agent executes Phase 0-5)
-# Phase 1: web-clone downloads page → local snapshot on port 8080
-# Phase 2-3: 13 extraction scripts run against http://localhost:8080/
-# Phase 4: AI generates HTML/CSS/JS from extracted data
-# Phase 5: pixel-diff verification
+# Ask the agent to use clone-website for a new clone or existing frontend.
+# It selects a verified reference, measures required states, then implements
+# and verifies the requested scope. See SKILL.md.
 ```
 
 Or install as a Pi Skill:
@@ -110,26 +118,25 @@ webclone-skill/
 
 ## Pipeline
 
-| Phase | Step | Tool | Input | Output |
-|-------|------|------|-------|--------|
-| 0 | Preflight | `pnpm build` | — | Build passes |
-| 1 | Snapshot | `pnpm dev:cli <URL> -o ./snapshot --serve` | Live URL | Static page + API proxy on :8080 |
-| 2 | Extract | 13 `extract-*.js` scripts | `http://localhost:8080/` | 13 JSON files (DOM/CSS/interactions) |
-| 3 | Spec | AI writes `.spec.md` per component | JSON data | Auditable spec files |
-| 4 | Generate | `generate-source.mjs` or AI writes code | Spec + JSON | HTML/CSS/JS or framework project |
-| 5 | Verify | `pixel-diff.py` | Original + clone PNG | Pass/fail with heatmap |
+| Step      | New clone                                                          | Existing frontend alignment                 |
+| --------- | ------------------------------------------------------------------ | ------------------------------------------- |
+| Reference | Snapshot and verify fidelity, or use authorized live page          | Verify the supplied reference state         |
+| Extract   | Select useful DOM/CSS inventory                                    | Map equivalent semantic landmarks           |
+| Contract  | Record measured/inferred/unknown values and states                 | Same; trace actual route/source entry       |
+| Implement | Generate or write components                                       | Modify existing layout rules and data flows |
+| Verify    | Paired state audit, regional pixel diagnostics, behavior and build | Same; retain raw errors and untested scope  |
 
-**Key insight:** All extraction runs against the local snapshot (`:8080`), never the live URL. Login walls, anti-scraping, and rate limits are completely bypassed.
+Native zoom and account acceptance are separate experiments. The number of extraction files is not an acceptance criterion.
 
 ---
 
 ## Output Options
 
-| Option | Output | Best For |
-|--------|--------|----------|
+| Option        | Output                            | Best For                   |
+| ------------- | --------------------------------- | -------------------------- |
 | A: Standalone | Single `index.html` + `server.js` | Fastest, zero dependencies |
-| B: Vue 3 | Vue 3 + TypeScript project | Component-based apps |
-| C: Next.js | Next.js project from template | Production full-stack |
+| B: Vue 3      | Vue 3 + TypeScript project        | Component-based apps       |
+| C: Next.js    | Next.js project from template     | Production full-stack      |
 
 ---
 
@@ -146,3 +153,4 @@ webclone-skill/
 
 - Engine: [kkkqkx123/web-clone](https://github.com/kkkqkx123/web-clone)
 - JCodesMore/clone-website skill: integrated as `SKILL.md`
+  For existing frontend alignment, see the [measurement workflow](references/measurement-workflow.md) and [visual review](references/visual-review.md). `audit:zoom` records native browser zoom; `audit:visual` creates a review board. Geometry checks do not replace inspecting the images.

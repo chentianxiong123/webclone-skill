@@ -2,11 +2,21 @@
 
 Pi Agent Skill — AI 驱动的网页克隆。
 
-**先快照，本地提取，AI 生成代码。** 通过 web-clone 引擎将目标页面下载为带 API 代理的静态快照，所有提取和生成都在本地副本上完成，完全绕过登录墙和反爬机制。
+**先测量状态，再提取证据、生成或对齐代码。** 快照引擎用于保存可本地复查的参考；已有前端可直接进入配对测量。登录、接口和交互状态均需先验证保真。
 
 > 📚 **示例项目见 [webclone-examples](https://github.com/chentianxiong123/webclone-examples)** —— 百度翻译、B 站首页等真实复刻案例。
 
 ---
+
+## 已有前端对齐与响应式验收
+
+先读 [SKILL.md](SKILL.md) 和[测量工作流](references/measurement-workflow.md)。复制 [example.json](scripts/audit/example.json)，填两站 URL、唯一选择器和状态配方，再执行：
+
+```bash
+node scripts/audit/capture.mjs --config /path/audit.json --out /path/evidence/run
+```
+
+输出数字误差、同状态物理截图、JSON 报告和查看器。此路径验证视口变化及已配置的真实交互；原生缩放和真实账号分别验收。现有工具问题、已修项和下一步见[整理反馈](references/toolkit-review.md)。旧 states-capture 已停用，改走状态配方。
 
 ## 快速开始
 
@@ -14,7 +24,7 @@ Pi Agent Skill — AI 驱动的网页克隆。
 # 安装
 cd webclone-skill && pnpm install
 
-# Pi Agent 自动执行 Phase 0-5 完整流程
+# Agent 按 SKILL.md 选择新建克隆或已有前端对齐路径
 # 一句话即可：
 #   "用 clone-website skill 克隆 https://fanyi.baidu.com"
 ```
@@ -77,7 +87,7 @@ webclone-skill/
 │  │  ├─ extract-structure-v2.js    DOM 树 + 定位 + 计算样式
 │  │  ├─ extract-cssom.js           完整 CSSOM 遍历
 │  │  ├─ extract-states-inventory.js 交互元素清单
-│  │  ├─ extract-states-capture.js  hover/focus/active 状态 CSS 差异
+│  │  ├─ extract-states-capture.js  已停用，使用 scripts/audit/
 │  │  ├─ extract-page-screenshot.js 全页截图（多视口）
 │  │  ├─ extract-component-screenshot.js 组件截图
 │  │  ├─ extract-links.js          链接提取
@@ -105,26 +115,25 @@ webclone-skill/
 
 ## 流程
 
-| 阶段 | 步骤 | 工具 | 输入 | 输出 |
-|------|------|------|------|------|
-| 0 | 检查 | `pnpm build` | — | 构建通过 |
-| 1 | 快照 | `pnpm dev:cli <URL> -o ./snapshot --serve` | 真实 URL | 静态页面 + :8080 代理 |
-| 2 | 提取 | 13 个 `extract-*.js` 脚本 | `http://localhost:8080/` | 13 个 JSON 文件 |
-| 3 | Spec | AI 写组件 `.spec.md` | JSON 数据 | 可审计的规范文件 |
-| 4 | 生成 | `generate-source.mjs` 或 AI 写代码 | Spec + JSON | HTML/CSS/JS 或框架项目 |
-| 5 | 验证 | `pixel-diff.py` | 原始 + 克隆截图 | 通过/不通过 + 热力图 |
+| 步骤 | 新建克隆                               | 已有前端对齐                   |
+| ---- | -------------------------------------- | ------------------------------ |
+| 参考 | 下载快照并检查保真，或使用授权在线页面 | 确认用户给定的参考状态         |
+| 提取 | 按需选择 DOM/CSS 清单                  | 映射同语义、同层级的节点       |
+| 规范 | 记录测量值、推导规则、未知值和状态     | 同时确认实际路由与源码入口     |
+| 实现 | 生成或编写组件                         | 修改既有布局规则和数据流程     |
+| 验证 | 配对状态测量、局部像素诊断、功能和构建 | 同上，保留原始误差和未验收范围 |
 
-**核心：** 所有提取都在本地快照（`:8080`）上运行，不碰外网。登录墙、反爬、限流全部绕过。
+原生缩放和真实账号独立验收。提取文件数量不是完成标准，快照也不保证恢复未记录的交互或被阻断的数据。
 
 ---
 
 ## 输出选项
 
-| 选项 | 输出 | 适合 |
-|------|------|------|
+| 选项         | 输出                            | 适合         |
+| ------------ | ------------------------------- | ------------ |
 | A: 独立 HTML | 单个 `index.html` + `server.js` | 最快，零依赖 |
-| B: Vue 3 | Vue 3 + TypeScript 项目 | 组件化应用 |
-| C: Next.js | Next.js 项目 | 生产级全栈 |
+| B: Vue 3     | Vue 3 + TypeScript 项目         | 组件化应用   |
+| C: Next.js   | Next.js 项目                    | 生产级全栈   |
 
 ---
 
@@ -141,3 +150,4 @@ webclone-skill/
 
 - 引擎：[kkkqkx123/web-clone](https://github.com/kkkqkx123/web-clone)
 - AI 提示词工程：[JCodesMore/clone-website](https://github.com/JCodesMore/ai-website-cloner-template)（已集成进 SKILL.md）
+  已有前端对齐另见[测量流程](references/measurement-workflow.md)和[视觉审阅](references/visual-review.md)。`audit:zoom` 提供原生缩放取证，`audit:visual` 生成识图审阅板；几何通过不能替代实际看图。

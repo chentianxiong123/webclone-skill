@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "reference": {
+    "url": "http://reference.localhost/",
+    "ready": "#app nav"
+  },
+  "clone": {
+    "url": "http://clone.localhost/",
+    "ready": "#app nav"
+  },
+  "tolerance": 1,
+  "cases": [
+    {
+      "id": "desktop",
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "compact",
+      "width": 1366,
+      "height": 768
+    },
+    {
+      "id": "narrow",
+      "width": 1100,
+      "height": 720
+    }
+  ],
+  "landmarks": {
+    "header": {
+      "reference": "#app nav",
+      "clone": "#app nav",
+      "styles": ["background-color", "position"]
+    },
+    "trigger": {
+      "reference": "#menu",
+      "clone": "#menu",
+      "relativeTo": "header",
+      "styles": ["font-size", "line-height"]
+    },
+    "panel": {
+      "reference": "#panel",
+      "clone": "#panel",
+      "styles": ["background-color", "border-radius"]
+    }
+  },
+  "states": [
+    {
+      "id": "top",
+      "visible": {
+        "header": true,
+        "trigger": true,
+        "panel": false
+      }
+    },
+    {
+      "id": "hover",
+      "steps": [
+        {
+          "action": "hover",
+          "target": "trigger"
+        },
+        {
+          "action": "wait",
+          "target": "panel",
+          "state": "visible"
+        },
+        {
+          "action": "hover",
+          "target": "panel"
+        }
+      ],
+      "visible": {
+        "panel": true
+      }
+    },
+    {
+      "id": "scroll",
+      "steps": [
+        {
+          "action": "scroll",
+          "y": 400
+        }
+      ],
+      "visible": {
+        "header": true
+      }
+    }
+  ],
+  "cssSources": true
+}

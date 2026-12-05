@@ -1,8 +1,11 @@
-// multi-zoom-test.js — 多缩放验证（Multi-zoom Gate）
+// Legacy CSS zoom experiment. This does NOT test native browser zoom.
+// See ../../audit/capture.mjs and references/measurement-workflow.md.
+// multi-zoom-test.js — CSS 缩放实验
 // 用法: node multi-zoom-test.js
 // 矩阵: 1440x900@100% / 1280x800@100% / 1920x1080@100% / 1440x900@125%(zoom)
 // 每档对比原版/改动版关键元素坐标 + 交互，全档一致才 PASS
 const { chromium } = require('/tmp/webclone-skill/node_modules/playwright');
+console.warn('CSS zoom experiment only; native browser zoom acceptance: NOT_RUN');
 
 const MATRIX = [
   { name: '1440x900@100%', w: 1440, h: 900, zoom: 1 },
@@ -73,7 +76,7 @@ async function measure(p, navSel, rightSel) {
     await po.close(); await pm.close();
   }
   // 输出
-  console.log('========== 多缩放验证 ==========');
+  console.log('========== CSS zoom 实验（非原生缩放） ==========');
   for (const r of results) {
     console.log(`\n[${r.name}] ${r.pass ? '✅ PASS' : '❌ FAIL'}`);
     console.log(`  导航整体y: 原版 ${r.o.navY} 改动 ${r.mine.navY} ${r.navYOk ? '✅' : '❌'}`);
@@ -88,6 +91,6 @@ async function measure(p, navSel, rightSel) {
     console.log(`  右侧面板:  原版 ${JSON.stringify(r.o.rightPanel)} 改动 ${JSON.stringify(r.mine.rightPanel)} ${r.panelOk ? '✅' : '❌'}`);
   }
   const allPass = results.every(r => r.pass);
-  console.log(`\n========== 结论: ${allPass ? '✅ 全部缩放对齐' : '❌ 存在不齐档'} ==========`);
+  console.log(`\n========== 结论: ${allPass ? '✅ CSS zoom 实验通过' : '❌ 存在不齐档'} ==========`);
   await b.close();
 })();

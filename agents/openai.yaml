@@ -1,6 +1,6 @@
 name: web-clone-skill
 description: >
-  Clone a live website into a pixel-perfect framework project.
-  Trigger when user wants to replicate, clone, or dupe a website URL.
+  Measure and reproduce website layouts, or align an existing frontend.
+  Trigger for website cloning, responsive alignment or hover-state comparison.
   Uses @web-clone/core engine (TypeScript) for snapshot, component extraction, and code generation.
-  Extends with deep DOM extraction (12 JS scripts), pixel-diff verification, and interaction state capture.
+  Uses paired DOM geometry, real interaction recipes and explicit evidence reports.
