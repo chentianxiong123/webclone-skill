@@ -34,7 +34,7 @@ Generated from `contracts/capability-catalog.json`. Baseline assessments are his
 | C28 | 独立 DOM 结构提取 | local | js/extract-structure-v2.js | URL、深度 | 根 DOM 树与矩形 | 有实现；不再是旧聚合器需要的富对象 |
 | C29 | CSSOM 规则提取 | local | js/extract-cssom.js | URL | stylesheets/rules/properties | 有实现；跨域规则和消费者字段需核对 |
 | C30 | 懒加载触发 | local | js/extract-lazy-load.js | URL、滚动步数 | 本次会话的加载结果 | 有实现；其他脚本另开浏览器不继承结果 |
-| C31 | 链接清单与 SPA 分类 | local | js/extract-links.js, linked-pages-recorder.py | 页面/保存 HTML/JSON | 链接清单 | Node/离线路径有实现；Python 浏览器路径阻断 |
+| C31 | 链接清单与 SPA 分类 | local | js/extract-links.js | 页面/保存 HTML/JSON | 链接清单 | Node/离线路径有实现；Python 浏览器路径阻断 |
 | C32 | Shadow DOM 观察 | local | js/extract-shadow.js | URL | 可访问 shadow root 清单 | 有实现；封闭 shadow root 不在保证内 |
 | C33 | 页面截图 | local | js/extract-page-screenshot.js | URL | PNG | 有实现；独立启动、默认视口须检查 |
 | C34 | 组件截图裁剪坐标 | local | js/extract-component-screenshot.js | URL | 候选裁剪坐标 JSON | 有实现；脚本名不代表已输出组件图片 |
@@ -115,12 +115,12 @@ Generated from `contracts/capability-catalog.json`. Baseline assessments are his
 
 ## Current evidence coverage
 
-Catalog entries: 108. Result entries: 36. Unassessed catalog entries: 74.
+Catalog entries: 108. Result entries: 37. Unassessed catalog entries: 73.
 
 | Verification status | Count |
 | --- | ---: |
 | REAL | 0 |
-| PARTIAL | 33 |
+| PARTIAL | 34 |
 | BLOCKED | 0 |
 | RETIRED | 1 |
 | UNVERIFIED | 2 |

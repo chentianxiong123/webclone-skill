@@ -207,7 +207,7 @@
 | [scripts/js/extract-component-screenshot.js](../scripts/js/extract-component-screenshot.js) | 脚本 | C34 | 输出候选组件裁图坐标 | 有实现；状态见能力表 |
 | [scripts/js/extract-cssom.js](../scripts/js/extract-cssom.js) | 脚本 | C29 | 独立浏览器提取 CSSOM | 有实现；状态见能力表 |
 | [scripts/js/extract-lazy-load.js](../scripts/js/extract-lazy-load.js) | 脚本 | C30 | 独立浏览器滚动触发懒加载 | 有实现；状态见能力表 |
-| [scripts/js/extract-links.js](../scripts/js/extract-links.js) | 脚本 | C31 | 独立浏览器提取链接与分类 | 有实现；状态见能力表 |
+| [scripts/js/extract-links.js](../scripts/js/extract-links.js) | 脚本 | C31 | URL / HTML / extraction JSON 链接清单；独立浏览器模式 | 部分验收，未接入现有登录 Page/Context |
 | [scripts/js/extract-page-screenshot.js](../scripts/js/extract-page-screenshot.js) | 脚本 | C33 | 独立浏览器页面截图 | 有实现；状态见能力表 |
 | [scripts/js/extract-shadow.js](../scripts/js/extract-shadow.js) | 脚本 | C32 | 可访问 Shadow DOM 提取 | 有实现；状态见能力表 |
 | [scripts/js/extract-states-capture.js](../scripts/js/extract-states-capture.js) | 脚本 | C37 | 已退役状态采集入口，明确失败退出 | 已退役 |
@@ -216,8 +216,7 @@
 | [scripts/js/extract-visual-v2.js](../scripts/js/extract-visual-v2.js) | 脚本 | C36 | 按钮语义与外观启发式候选 | 有实现；状态见能力表 |
 | [scripts/js/generate-source.mjs](../scripts/js/generate-source.mjs) | 脚本 | C53 | 翻译站固定数据文件生成静态源码 | 历史实验 |
 | [scripts/js/map-dom.js](../scripts/js/map-dom.js) | 脚本 | C38 | DOM 矩形包含关系映射 | 有实现；状态见能力表 |
-| [scripts/js/validate-extraction.js](../scripts/js/validate-extraction.js) | 脚本 | C39 | 旧提取校验，存在空对象假通过 | 阻断 |
-| [scripts/linked-pages-recorder.py](../scripts/linked-pages-recorder.py) | 脚本 | C31 | URL/旧 JSON/保存 HTML 的链接清单 | 有实现；状态见能力表 |
+| [scripts/js/validate-extraction.js](../scripts/js/validate-extraction.js) | 脚本 | C39 | 递归 DOM 结构校验、警告与 CLI 退出码 | 局部验收；CSSOM 等其他提取物未覆盖 |
 | [scripts/pixel-diff.py](../scripts/pixel-diff.py) | 脚本 | C63 | 像素差异与热图 | 历史入口 |
 | [scripts/placeholder-skeleton-generator.py](../scripts/placeholder-skeleton-generator.py) | 脚本 | C46 | Vue 占位盒子骨架与测试模板 | 有实现；状态见能力表 |
 | [scripts/python/pixel-diff.py](../scripts/python/pixel-diff.py) | 脚本 | C62 | 像素差异与热图 | 局部已验 |

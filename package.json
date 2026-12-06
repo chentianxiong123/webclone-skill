@@ -30,7 +30,7 @@
     "test:e2e:all": "pnpm build && pnpm test:e2e",
     "test:e2e:build": "npx tsx tests/e2e/build-fixtures.ts",
     "test:e2e:regression": "bash scripts/e2e-regression-check.sh",
-    "test:capabilities": "node --test scripts/js/validate-extraction.test.mjs scripts/wrappers/wrappers.test.mjs scripts/lib/capability-catalog.test.mjs",
+    "test:capabilities": "node --test scripts/js/validate-extraction.test.mjs scripts/js/extract-links.test.mjs scripts/wrappers/wrappers.test.mjs scripts/lib/capability-catalog.test.mjs",
     "capabilities:validate": "node scripts/capabilities.mjs validate",
     "capabilities:inventory": "node scripts/capabilities.mjs inventory",
     "capabilities:report": "node scripts/capabilities.mjs report",

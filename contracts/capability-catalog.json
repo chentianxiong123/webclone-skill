@@ -484,13 +484,12 @@
       "source": "local",
       "title": "链接清单与 SPA 分类",
       "carriers": [
-        "js/extract-links.js",
-        "linked-pages-recorder.py"
+        "js/extract-links.js"
       ],
       "input": "页面/保存 HTML/JSON",
       "output": "链接清单",
       "baselineAssessment": "Node/离线路径有实现；Python 浏览器路径阻断",
-      "recommendation": "repair-or-retire"
+      "recommendation": "Use the Node URL/HTML/JSON extractor as the single entry; add current Page/Context integration before authenticated same-session use"
     },
     {
       "id": "local.c32",

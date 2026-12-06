@@ -75,18 +75,13 @@ python scripts/placeholder-skeleton-generator.py extraction.json -o components/
 | `-o DIR` | components/ | Output directory |
 | `--filter LABEL ...` | none | Only generate for these labels |
 
-## linked-pages-recorder.py — Link Inventory
+## Link inventory (Node.js)
 
 ```bash
-# From URL
-python scripts/linked-pages-recorder.py <URL> -o linked-pages.json
-
-# From extraction JSON
-python scripts/linked-pages-recorder.py extraction.json -o linked-pages.json
-
-# From saved HTML
-python scripts/linked-pages-recorder.py page.html --html -o linked-pages.json
+node scripts/js/extract-links.js page.html -o linked-pages.json
 ```
+
+The Python implementation was removed after verification found that it injected an ES module into a page evaluator and expected a result shape the Node extractor did not return. URL mode starts a new browser session and does not inherit a logged-in session.
 
 ## identify-boundaries.py — Multimodal Boundary Detection
 

@@ -4,6 +4,24 @@
   "verifiedAt": "2026-12-06",
   "results": [
     {
+      "id": "C31",
+      "status": "PARTIAL",
+      "entrypoint": "scripts/js/extract-links.js",
+      "input": "HTTP(S) URL, saved HTML, or extraction JSON with an HTTP(S) url",
+      "output": "Normalized link manifest with href, resolved URL, route classification, location hints, and summary",
+      "runtime": "node",
+      "command": "CHROME_PATH=/usr/bin/google-chrome node --test scripts/js/extract-links.test.mjs",
+      "evidence": [
+        "4 tests passed for offline HTML, CLI options and errors, live local-browser rendering, and extraction-JSON input",
+        "Local browser fixture confirmed late-rendered links, SPA/external classification, navigation membership, geometry, and manifest output"
+      ],
+      "limits": [
+        "URL mode launches a fresh browser and cannot reuse an authenticated Page/Context",
+        "SPA classification is a route heuristic, not proof that the destination route resolves"
+      ],
+      "next": "Add an API that accepts an existing Page/Context and verify authenticated link capture before marking the full session-aware contract REAL"
+    },
+    {
       "id": "DIST-CAPABILITY-CATALOG",
       "status": "PARTIAL",
       "entrypoint": "scripts/capabilities.mjs; scripts/lib/capability-catalog.mjs",
