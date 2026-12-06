@@ -2,7 +2,24 @@
 
 For paired geometry and state capture, start with [measurement-workflow.md](measurement-workflow.md). It contains the current executable path and evidence contract.
 
-The Python aggregate extractor still injects files that were migrated to Node CLI programs. Changing the launch mechanism alone does not restore its historical data/session contracts. See [the traced migration and reproducible failures](pipeline-closure.md) before repairing or composing these entry points.
+The former Python aggregate extractor has been retired. Its replacement is deliberately narrower and runs on Node.js with Playwright; it does not claim to restore the old CDP, CSSOM, lazy-loading, resource-harvesting, or interaction-state pipeline. Historical breakpoints are recorded in [the traced migration](pipeline-closure.md).
+
+## Multi-viewport page capture (C40)
+
+Use the Node entrypoint for a URL and optional saved Playwright storage state:
+
+```bash
+node scripts/js/extract-page.mjs https://example.com \
+  --multi-viewport=375x667,1280x720 -o /tmp/page.json
+```
+
+Browser automation prefers system Chrome/Chromium/Edge when available, then falls back to the automation package's managed browser. Set `WEB_CLONE_BROWSER_PATH` (or the existing `CHROME_PATH`) to select a specific executable.
+
+It writes a JSON snapshot for each viewport and visible-viewport PNGs beside the JSON. The snapshot contains a bounded DOM tree, selected computed styles, rectangles, page dimensions, and validator results. Use `--storage-state` when a separately saved Playwright state is available.
+
+For an already authenticated or otherwise prepared page, import `extractPage` and pass its Playwright `page` option. The helper reuses that page, keeps its session, and restores the original viewport after capture. The CLI opens its own context and cannot attach to an arbitrary existing tab.
+
+This is partial page evidence, not a full page reconstruction format. It does not harvest network resources, walk full CSSOM or Shadow DOM, trigger lazy loading, capture interaction-state diffs, or emit the legacy `component_package.py` input schema.
 
 ## Static inventory
 

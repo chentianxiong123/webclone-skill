@@ -43,7 +43,7 @@ node scripts/audit/capture.mjs \
   --executable /path/to/google-chrome
 ```
 
-Playwright is a declared dependency; install using the repository's locked package manager when needed. The browser executable is configurable; otherwise Playwright uses its installed Chromium. Each run writes:
+Playwright is a declared dependency; install using the repository's locked package manager when needed. Browser automation honors an explicit executable first. Otherwise, it prefers system Chrome/Chromium/Edge and falls back to the automation package's managed browser when no system executable is found or the auto-discovered one cannot launch. Set WEB_CLONE_BROWSER_PATH (or the compatible CHROME_PATH) to choose an executable. Each run writes:
 
 - config.json without storage-state paths;
 - one JSON and physical PNG per side/case/state;

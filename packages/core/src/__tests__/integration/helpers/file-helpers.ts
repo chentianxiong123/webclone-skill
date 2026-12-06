@@ -6,17 +6,18 @@
 import * as fs from 'fs/promises';
 import * as path from 'path';
 import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// 所有测试临时输出统一收敛到仓库根目录的 __tests__/outputs/
-// （packages/core/src/__tests__/integration/helpers/ → 上 6 层为仓库根）
-const TEST_OUTPUT_ROOT = path.resolve(__dirname, '../../../../../../__tests__/outputs');
+// Keep generated test files out of the source tree; callers may supply a
+// per-run temporary root so a test session can clean all outputs together.
+const TEST_OUTPUT_ROOT = process.env.WEBCLONE_TEST_OUTPUT_DIR || path.join(tmpdir(), 'webclone-skill-tests');
 
 /**
  * 创建临时测试目录
- * 默认输出到仓库根目录的 __tests__/outputs/，避免依赖 CWD
+ * 默认输出到系统临时目录，避免污染工作区。
  */
 export async function createTestDir(basePath: string = TEST_OUTPUT_ROOT): Promise<string> {
   const timestamp = Date.now();

@@ -4,7 +4,8 @@ and dump images/fonts/stylesheets/svgs to disk with a manifest.
 
 Usage:
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        from scripts.browser_runtime import launch_chromium
+        browser = launch_chromium(p.chromium)
         page = browser.new_page()
         harvester = ResourceHarvester(out_dir=Path("./harvest"))
         harvester.attach(page)
@@ -22,6 +23,10 @@ from typing import Any
 from urllib.parse import urlparse
 
 from playwright.sync_api import Page, Response
+try:
+    from scripts.browser_runtime import launch_chromium
+except ModuleNotFoundError:
+    from browser_runtime import launch_chromium
 
 # content-type prefix -> bucket directory
 BUCKETS: list[tuple[str, str]] = [

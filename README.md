@@ -146,7 +146,7 @@ Native zoom and account acceptance are separate experiments. The number of extra
 
 - Node.js >= 20
 - pnpm >= 9
-- Google Chrome (or specify `--executable-path`)
+- System Chrome/Chromium/Edge is preferred automatically; when none is installed or an auto-discovered browser cannot launch, automation falls back to its managed browser. Set `WEB_CLONE_BROWSER_PATH` or `--executable-path` to explicitly select a browser.
 - Python 3 (for pixel-diff.py)
 
 ---

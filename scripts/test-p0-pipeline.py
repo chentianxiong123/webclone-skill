@@ -4,6 +4,7 @@ import json
 import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from browser_runtime import launch_chromium
 
 # Real bounding boxes from the baidu translate page, identified from the extraction
 # data and the actual structure-v2 output
@@ -29,7 +30,7 @@ def main():
     url = "https://fanyi.baidu.com/mtpe-individual/transText#/"
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = launch_chromium(p.chromium, headless=True)
         page = browser.new_page(viewport={"width": 1440, "height": 900})
         page.goto(url, wait_until="networkidle", timeout=30000)
         page.wait_for_timeout(2000)

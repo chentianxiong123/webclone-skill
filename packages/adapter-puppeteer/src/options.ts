@@ -36,6 +36,9 @@ export type PuppeteerWaitUntil = 'load' | 'domcontentloaded' | 'networkidle';
  * ```
  */
 export interface PuppeteerAdapterOptions {
+  /** Prefer a specific local Chrome/Chromium executable for managed launches. */
+  executablePath?: string;
+
   /**
    * Wait state for page.goto()
    *

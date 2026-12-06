@@ -85,12 +85,13 @@ webclone-skill/
 │  └─ adapter-common/      ← 共享工具
 │
 ├─ scripts/
-│  ├─ js/                       ← 深度提取脚本（13 个）
+│  ├─ js/                       ← 页面与组件提取工具
 │  │  ├─ extract-structure-v2.js    DOM 树 + 定位（无完整计算样式）
 │  │  ├─ extract-cssom.js           完整 CSSOM 遍历
 │  │  ├─ extract-states-inventory.js 交互元素清单
 │  │  ├─ extract-states-capture.js  已停用，使用 scripts/audit/
-│  │  ├─ extract-page-screenshot.js 全页截图（多视口）
+│  │  ├─ extract-page-screenshot.js 全页截图
+│  │  ├─ extract-page.mjs          DOM/样式/矩形、多视口与会话提取
 │  │  ├─ extract-component-screenshot.js 组件截图
 │  │  ├─ extract-links.js          链接提取
 │  │  ├─ extract-shadow.js         Shadow DOM 遍历
@@ -143,7 +144,7 @@ webclone-skill/
 
 - Node.js >= 20
 - pnpm >= 9
-- Google Chrome
+- 默认优先复用系统 Chrome/Chromium/Edge；未发现系统浏览器或自动发现的浏览器无法启动时，回退到自动化框架自带浏览器。可用 `WEB_CLONE_BROWSER_PATH` 或 `--executable-path` 显式指定浏览器。
 - Python 3（pixel-diff.py 用）
 
 ---

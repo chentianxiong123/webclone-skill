@@ -4,6 +4,7 @@
  */
 
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
+import { launchWithSystemBrowser } from '@web-clone/adapter-common';
 
 /**
  * 浏览器配置选项
@@ -28,18 +29,18 @@ export async function setupBrowser(
     args = [],
   } = options;
 
-  return await chromium.launch({
+  return await launchWithSystemBrowser((executablePath) => chromium.launch({
     headless,
     timeout,
     slowMo,
-    ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
+    ...(executablePath ? { executablePath } : {}),
     args: [
       '--no-sandbox',
       '--disable-setuid-sandbox',
       '--disable-dev-shm-usage',
       ...args,
     ],
-  });
+  }));
 }
 
 /**

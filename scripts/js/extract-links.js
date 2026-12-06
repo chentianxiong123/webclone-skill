@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { JSDOM } from 'jsdom';
+import { launchWithSystemBrowser } from '../../packages/adapter-common/src/browser-runtime.js';
 
 function resolvedHref(href, baseUrl) {
   if (!href) return '';
@@ -103,7 +104,13 @@ function usage() {
 }
 
 async function extractFromPage(url, options = {}) {
-  const browser = await chromium.launch({ headless: !options.headed, executablePath: options.executablePath || process.env.CHROME_PATH });
+  const browser = await launchWithSystemBrowser(
+    (executablePath) => chromium.launch({
+      headless: !options.headed,
+      ...(executablePath ? { executablePath } : {}),
+    }),
+    options.executablePath,
+  );
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });

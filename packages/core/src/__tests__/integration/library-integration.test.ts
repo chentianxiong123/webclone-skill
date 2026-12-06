@@ -10,18 +10,13 @@
  * so they are deterministic and work offline.
  */
 
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { existsSync, rmSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
+import { existsSync, rmSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { startTestServer, stopTestServer, type TestServer } from './helpers/test-server.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-// 所有测试临时输出统一收敛到仓库根目录的 __tests__/outputs/
-// （packages/core/src/__tests__/integration/ → 上 5 层为仓库根）
-const TEST_OUTPUT_ROOT = resolve(__dirname, '../../../../../__tests__/outputs');
+const TEST_OUTPUT_ROOT = process.env.WEBCLONE_TEST_OUTPUT_DIR || join(tmpdir(), 'webclone-skill-tests');
 
 describe('Library Integration — Complete Workflow (Phase 1)', () => {
   const testDir = join(TEST_OUTPUT_ROOT, 'library-integration');
@@ -29,6 +24,7 @@ describe('Library Integration — Complete Workflow (Phase 1)', () => {
   let TEST_URL: string;
 
   beforeAll(async () => {
+    mkdirSync(TEST_OUTPUT_ROOT, { recursive: true });
     testServer = await startTestServer();
     TEST_URL = testServer.url;
   });
@@ -38,8 +34,8 @@ describe('Library Integration — Complete Workflow (Phase 1)', () => {
   });
 
   afterEach(() => {
-    if (existsSync(testDir)) {
-      rmSync(testDir, { recursive: true, force: true });
+    for (const path of [testDir, testDir + '-single.html']) {
+      if (existsSync(path)) rmSync(path, { recursive: true, force: true });
     }
   });
 

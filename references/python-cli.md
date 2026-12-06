@@ -1,34 +1,8 @@
-> **历史接口目录，存在已知阻断。** Python 聚合器把独立 Node 脚本注入浏览器执行，当前不能作为已验证流水线。多模态真实 API、骨架与交接工具也未完成端到端验收；离线操作需逐项核对。优先使用 [当前能力与规划](capability-map.md)、[配对流程](measurement-workflow.md)、[验证入口](verify.md)。下面保留旧参数供修复时参考，不能据命令存在宣称可用。
+> **存量 Python 工具档案。** `scripts/extractor.py` 已退役；C40 当前入口为 [Node 页面提取器](extract.md#multi-viewport-page-capture-c40)。本页其余 Python 命令也不是统一工作流的保证，按各能力账本逐项核验。优先使用 [当前能力与规划](capability-map.md)、[配对流程](measurement-workflow.md)、[验证入口](verify.md)。
 
 # Python CLI Reference
 
-All scripts use Python Playwright. Run from the skill root directory.
-
-## extractor.py — Main Extraction Pipeline
-
-```bash
-python scripts/extractor.py <URL> [options]
-```
-
-| Flag | Default | Description |
-|------|---------|-------------|
-| `-o FILE` | extraction-result.json | Output JSON path |
-| `--max` | off | Enable all: cdp + harvest + shadow + cssom + states + screenshots |
-| `--headless` | on | Run headless |
-| `--visible` | off | Show browser window |
-| `--wait N` | 2000 | Settle wait after navigation (ms) |
-| `--max-depth N` | 10 | DOM traversal depth |
-| `--capture-states` | off | Extract hover/focus/active style diffs |
-| `--states-cap N` | 30 | Max elements to sample for states |
-| `--capture-screenshots` | off | Crop per-element screenshots |
-| `--screenshots-dir DIR` | auto | Screenshot output directory |
-| `--harvest` | off | Download all network resources |
-| `--harvest-dir DIR` | auto | Resource output directory |
-| `--shadow` | off | Pierce open shadow roots |
-| `--cssom` | off | Walk full CSSOM |
-| `--cdp-snapshot` | off | Sub-pixel CDP DOMSnapshot |
-| `--multi-viewport WxH,...` | off | Comma-separated viewports |
-| `--legacy` | off | Use legacy extraction scripts |
+Some archived scripts use Python Playwright. Run commands from the skill root and check each capability's current status first.
 
 ## component-boundary-pipeline.py — P0+P1
 
@@ -99,9 +73,9 @@ Outputs: manifest.json, text_boxes.json, design_tokens.json, verify_prompt.md
 
 ## cdp_snapshot.py — CDP Sub-pixel Coordinates
 
-Used as a library by extractor.py. Captures float-precision bounds via Chrome DevTools Protocol.
+Historical helper; the retired aggregate extractor no longer wires it into a supported capture command. It captures float-precision bounds via Chrome DevTools Protocol when called with a prepared page.
 
 ## resource_harvester.py — Network Resource Capture
 
-Used as a library by extractor.py. Intercepts all page responses and saves images/fonts/css/svg.
+Historical helper; the retired aggregate extractor no longer wires it into a supported capture command. It can intercept page responses and save images/fonts/css/svg when attached to a prepared page.
 ```

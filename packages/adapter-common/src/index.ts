@@ -1,4 +1,5 @@
 export { waitForSpaHydration, compareTier, tierAtLeast } from './spa-detector.js';
+export { launchWithSystemBrowser, resolveSystemBrowserExecutable } from './browser-runtime.js';
 export type { SpaPageLike, SpaDetectorOptions, SpaDetectionResult, SignalTier } from './spa-detector.js';
 export type {
   AutomationAdapterOptions,

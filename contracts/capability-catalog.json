@@ -617,14 +617,14 @@
         "C40"
       ],
       "source": "local",
-      "title": "Python 聚合、多视口与会话提取",
+      "title": "Node 页面、多视口与会话提取",
       "carriers": [
-        "extractor.py"
+        "scripts/js/extract-page.mjs"
       ],
-      "input": "URL、提取选项",
-      "output": "聚合 JSON、截图/CDP",
-      "baselineAssessment": "阻断：把 Node CLI 注入浏览器，后续字段也断裂",
-      "recommendation": "repair-or-retire"
+      "input": "URL 或已打开的 Playwright Page、视口列表、可选 storage state",
+      "output": "分视口 DOM/选定样式/矩形/截图与结构校验结果",
+      "baselineAssessment": "Node 替代入口已实现；旧 Python 聚合器已退役；高级采集功能尚未迁移",
+      "recommendation": "retain-partial"
     },
     {
       "id": "local.c41",
@@ -1178,7 +1178,7 @@
       "input": "Playwright/Puppeteer 环境",
       "output": "可执行性报告",
       "baselineAssessment": "missing",
-      "recommendation": "补成独立可运行的 preflight"
+      "recommendation": "已提供系统优先的浏览器检测、启动与托管浏览器回退，仍需覆盖 Windows/macOS 实机环境"
     },
     {
       "id": "upstream.u06",

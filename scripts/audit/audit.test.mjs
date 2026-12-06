@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { chromium } from "playwright";
+import { resolveSystemBrowserExecutable } from "../../packages/adapter-common/src/browser-runtime.js";
 import { compareSamples, validateSpec } from "./compare.mjs";
 import { runAudit } from "./capture.mjs";
 
@@ -122,7 +123,6 @@ test(
     ];
     const run = async (name, offset = 0, status = 200) =>
       runAudit(browserSpec, join(out, name), {
-        executablePath: process.env.CHROME_PATH,
         prepareContext: async (context, side) =>
           context.route("**/*", (route) =>
             route.fulfill({
@@ -171,7 +171,7 @@ test(
   async () => {
     const profile = await mkdtemp(join(tmpdir(), "webclone-cdp-"));
     const chrome = spawn(
-      process.env.CHROME_PATH || chromium.executablePath(),
+      resolveSystemBrowserExecutable() || chromium.executablePath(),
       [
         "--headless=new",
         "--no-sandbox",

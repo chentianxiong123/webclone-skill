@@ -11,14 +11,18 @@ Usage:
 
 import argparse
 import sys
+from pathlib import Path
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from browser_runtime import launch_chromium
 
 
 def test_interactions(url):
     results = {'passed': 0, 'failed': 0, 'tests': []}
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = launch_chromium(p.chromium, headless=True)
         page = browser.new_page(viewport={'width': 1280, 'height': 720})
         page.goto(url, wait_until='networkidle', timeout=15000)
 

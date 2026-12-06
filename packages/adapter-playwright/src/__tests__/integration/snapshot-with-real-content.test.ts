@@ -18,6 +18,7 @@ import { join } from 'node:path';
 import { startTestServer, stopTestServer, type TestServer } from './helpers/test-server.js';
 import { snapshot } from '@web-clone/core';
 import { PlaywrightFetcherAdapter } from '../../adapter.js';
+import { launchWithSystemBrowser } from '@web-clone/adapter-common';
 
 /** E2E tests with real browser need more time */
 const E2E_TIMEOUT = 60000;
@@ -29,11 +30,11 @@ beforeAll(async () => {
   testServer = await startTestServer();
   console.log(`  Test server started at ${testServer.url}`);
   const { chromium } = await import('playwright');
-  browser = await chromium.launch({
+  browser = await launchWithSystemBrowser((executablePath) => chromium.launch({
     headless: true,
     timeout: 15000,
-    ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
-  });
+    ...(executablePath ? { executablePath } : {}),
+  }));
 }, 60000);
 
 afterAll(async () => {

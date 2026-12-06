@@ -176,13 +176,13 @@
 | [references/build-vue.md](../references/build-vue.md) | 文档 | C05–C07 | Vue 实现、布局约束与已有工程接入 | 文档 |
 | [references/capability-map.md](../references/capability-map.md) | 文档 | C09 | 既有能力地图、断点与旧规划 | 文档 |
 | [references/codegen.md](../references/codegen.md) | 文档 | C47–C52 | 框架草稿生成选项与实际构建阻断说明 | 文档 |
-| [references/extract.md](../references/extract.md) | 文档 | C28–C45 | 提取入口及 Python/Node 不兼容说明 | 文档 |
+| [references/extract.md](../references/extract.md) | 文档 | C28–C45 | 提取入口、C40 Node 多视口采集与能力边界 | 文档 |
 | [references/extraction-reference.md](../references/extraction-reference.md) | 文档 | C28–C38 | 旧版内联浏览器提取示例，非当前统一接口 | 文档 |
 | [references/inspect.md](../references/inspect.md) | 文档 | C24–C25 | 结构纲要、文本定位、计数与 Markdown 用法 | 文档 |
 | [references/lessons.md](../references/lessons.md) | 文档 | C08 | 历史克隆失败经验，需按具体任务判断 | 文档 |
 | [references/measurement-workflow.md](../references/measurement-workflow.md) | 文档 | C02、C05–C06、C54–C61 | 取样、状态、误差、断点及原生缩放工作流 | 文档 |
 | [references/pipeline-closure.md](../references/pipeline-closure.md) | 文档 | C09 | 迁移历史、契约断点、实际复现与闭环边界 | 文档 |
-| [references/python-cli.md](../references/python-cli.md) | 文档 | C40–C46、C62–C63 | 旧 Python 工具用法与已知不可运行路径 | 文档 |
+| [references/python-cli.md](../references/python-cli.md) | 文档 | C41–C46、C62–C63 | 存量 Python 工具的历史参数与未验边界 | 文档 |
 | [references/query.md](../references/query.md) | 文档 | C26–C27 | 查询、行、表格、过滤与格式化用法 | 文档 |
 | [references/snapshot.md](../references/snapshot.md) | 文档 | C10–C23 | 快照、资源、浏览器、服务和校验选项 | 文档 |
 | [references/toolkit-review.md](../references/toolkit-review.md) | 文档 | C08–C09 | 业务项目经验回流及既有验证边界 | 文档 |
@@ -202,7 +202,7 @@
 | [scripts/cdp_snapshot.py](../scripts/cdp_snapshot.py) | 脚本 | C41 | 解码 CDP 布局、文本行、样式与绘制顺序 | 有实现；状态见能力表 |
 | [scripts/component-boundary-pipeline.py](../scripts/component-boundary-pipeline.py) | 脚本 | C44 | 视觉边界、DOM 映射和裁图旧流水线 | 阻断 |
 | [scripts/component_package.py](../scripts/component_package.py) | 脚本 | C45 | 旧提取结果打包与设计 token 汇总 | 阻断 |
-| [scripts/extractor.py](../scripts/extractor.py) | 脚本 | C40 | 旧 Python 聚合提取与多视口/CDP 编排 | 阻断 |
+| [scripts/js/extract-page.mjs](../scripts/js/extract-page.mjs) | 脚本 | C40 | Node 页面 DOM/样式/矩形、多视口、截图及会话复用 | 局部已验；范围见能力账本 |
 | [scripts/identify-boundaries.py](../scripts/identify-boundaries.py) | 脚本 | C43 | 多模态边界 API 与 mock | 有实现；状态见能力表 |
 | [scripts/js/extract-component-screenshot.js](../scripts/js/extract-component-screenshot.js) | 脚本 | C34 | 输出候选组件裁图坐标 | 有实现；状态见能力表 |
 | [scripts/js/extract-cssom.js](../scripts/js/extract-cssom.js) | 脚本 | C29 | 独立浏览器提取 CSSOM | 有实现；状态见能力表 |

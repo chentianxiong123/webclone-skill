@@ -4,13 +4,34 @@
   "verifiedAt": "2026-12-06",
   "results": [
     {
+      "id": "U05",
+      "status": "PARTIAL",
+      "entrypoint": "packages/adapter-common/src/browser-runtime.js; scripts/browser_runtime.py; scripts/check-browsers.mjs",
+      "input": "Installed system Chrome/Chromium/Edge and automation package runtime",
+      "output": "System browser discovery, managed-browser fallback, and actionable availability report",
+      "runtime": "mixed",
+      "command": "node --test scripts/js/browser-runtime.test.mjs; python3 -B -m unittest scripts.test_browser_runtime; pnpm test:audit; pnpm test:audit:advanced",
+      "evidence": [
+        "6 Node selector tests and 5 Python selector tests passed, covering configured path precedence, PATH discovery, no-browser fallback, incompatible system-browser fallback, and invalid explicit paths",
+        "With CHROME_PATH, WEB_CLONE_BROWSER_PATH, and PUPPETEER_EXECUTABLE_PATH unset, both Playwright and Puppeteer launched /usr/bin/google-chrome directly; browser preflight selected the same system executable",
+        "The real-browser audit passed 7/7 and advanced audit passed 4/4, including native Chrome zoom; workspace tests passed 10/10 Turbo tasks; typecheck passed 8/8 tasks; build passed 7/7 tasks",
+        "Capability suite passed 28/28"
+      ],
+      "limits": [
+        "System-browser discovery was exercised on Linux only; Windows and macOS paths were not run on those operating systems",
+        "Managed-browser fallback was verified with a launch fixture; this machine did not have Playwright-managed Chromium installed for a second real-browser run"
+      ],
+      "next": "Exercise detector and setup entrypoints on Windows/macOS and smoke-test an installed managed-browser fallback",
+      "verifiedAt": "2026-12-06"
+    },
+    {
       "id": "C31",
       "status": "PARTIAL",
       "entrypoint": "scripts/js/extract-links.js",
       "input": "HTTP(S) URL, saved HTML, or extraction JSON with an HTTP(S) url",
       "output": "Normalized link manifest with href, resolved URL, route classification, location hints, and summary",
       "runtime": "node",
-      "command": "CHROME_PATH=/usr/bin/google-chrome node --test scripts/js/extract-links.test.mjs",
+      "command": "node --test scripts/js/extract-links.test.mjs",
       "evidence": [
         "4 tests passed for offline HTML, CLI options and errors, live local-browser rendering, and extraction-JSON input",
         "Local browser fixture confirmed late-rendered links, SPA/external classification, navigation membership, geometry, and manifest output"
@@ -98,7 +119,7 @@
       "input": "Playwright Page/Context or browser launch options",
       "output": "Rendered page fetch result preserving browser context",
       "runtime": "typescript",
-      "command": "CHROME_PATH=/usr/bin/google-chrome pnpm test",
+      "command": "pnpm exec turbo run test --force --cache-dir /tmp/webclone-run/turbo-cache",
       "evidence": [
         "Playwright adapter package passed 60 tests including local-browser integration"
       ],
@@ -356,7 +377,7 @@
       "input": "scripts/audit/example.json reference/clone URLs, cases, landmarks and states",
       "output": "Paired JSON samples, PNG captures, report.json and index.html",
       "runtime": "node",
-      "command": "CHROME_PATH=/usr/bin/google-chrome pnpm test:audit",
+      "command": "pnpm test:audit",
       "evidence": [
         "7 Node tests passed",
         "/tmp/webclone-audit-mlN7Oy/good/report.json"
@@ -455,7 +476,7 @@
       "input": "Measured page, semantic node and style failure",
       "output": "Matched CSS rule candidates, stylesheet locations, inline/inherited/pseudo candidates",
       "runtime": "node",
-      "command": "CHROME_PATH=/usr/bin/google-chrome pnpm test:audit:advanced",
+      "command": "pnpm test:audit:advanced",
       "evidence": [
         "4 advanced audit tests passed",
         "/tmp/css-source-audit-mhaSnt/report.json"
@@ -551,7 +572,7 @@
       "input": "Current source and declared fixtures",
       "output": "Build, typecheck and package test results",
       "runtime": "mixed",
-      "command": "pnpm build; pnpm typecheck; CHROME_PATH=/usr/bin/google-chrome pnpm test",
+      "command": "pnpm exec turbo run build --force; pnpm exec turbo run typecheck --force; pnpm exec turbo run test --force",
       "evidence": [
         "All 7 workspace builds succeeded",
         "All 8 typecheck tasks succeeded",
@@ -613,6 +634,27 @@
         "Platform-specific generation remains unavailable until target formats and a source workflow are validated"
       ],
       "next": "Keep root SKILL.md canonical; add a platform generator only with verified target requirements"
+    },
+    {
+      "id": "C40",
+      "status": "PARTIAL",
+      "entrypoint": "scripts/js/extract-page.mjs (extractPage API can reuse an existing Playwright Page)",
+      "input": "HTTP(S) URL or prepared Playwright Page; viewport list; optional storage-state JSON",
+      "output": "Per-viewport bounded DOM tree, selected computed styles, geometry, viewport screenshots, validation results, and JSON report",
+      "runtime": "node",
+      "command": "node --test scripts/js/extract-page.test.mjs",
+      "evidence": [
+        "4 tests passed, including Chromium integration for responsive measurements at 375x667 and 1280x720",
+        "Existing Page session was reused and its original viewport restored after capture",
+        "CLI loaded Playwright storage state; the test cookie value was absent from serialized output and script source was excluded from captured text"
+      ],
+      "limits": [
+        "Does not capture full CSSOM, Shadow DOM, lazy-loaded assets, network resources, interaction-state diffs, or CDP snapshots",
+        "The CLI starts a new browser context; reuse an existing authenticated Page through the exported API",
+        "Output is not compatible with the legacy component_package.py extraction schema"
+      ],
+      "next": "Migrate and verify only the advanced capture features required by the unified Node workflow; define an explicit adapter before connecting downstream consumers",
+      "verifiedAt": "2026-12-06"
     }
   ]
 }

@@ -25,7 +25,7 @@
 | 结构观察/查询   | inspect/query：outline、定位、计数、Markdown、选择器、行、表格、表达式、输出格式                                            | parser/query 5 文件 145 项单测过；非全状态渲染审计      |
 | 组件分析/生成   | core/transform、codegen：DOM/CSS/JS 分析，Vue/React/Angular/Svelte/jQuery，草稿与共享逻辑                                   | 7 文件 102 项单测过；站点构建/业务另验                  |
 | 独立 Node 提取  | scripts/js：结构、CSSOM、视觉清单、链接、shadow、懒加载、截图                                                               | 有实现；字段/参数不统一，不可直接注入 page.evaluate     |
-| Python 聚合提取 | extractor.py、linked-pages-recorder 浏览器路径：组合 DOM/CDP/资源/状态/截图/多视口                                          | 阻断：与 Node 脚本执行边界不兼容                        |
+| Node 页面提取    | scripts/js/extract-page.mjs：DOM/选定样式/矩形、截图、多视口、storage state 或复用现有 Page                         | 部分验收；不含 CSSOM、CDP、资源采集、懒加载及交互状态    |
 | 多模态识别      | identify-boundaries、component-boundary-pipeline：API 边界候选、DOM映射、裁图、mock                                         | 实验；真实 API 未验；pipeline 映射有脚本兼容阻断        |
 | 提取交接/骨架   | component_package、placeholder-skeleton-generator：manifest、tokens、文字/截图、Vue骨架                                     | 有实现，依赖旧字段；骨架非页面完成                      |
 | 配对审计        | audit/capture、compare：多视口；hover/focus/click/press/scroll/wait；节点/可见性/样式/href、原始误差、祖先诊断、已有CDP标签 | 已验证；仅配置范围，不自动遍历全站                      |
@@ -37,7 +37,7 @@
 
 ## 已确认的不自洽处
 
-1. **Python/Node 执行错配。** extractor.py 将完整 .js 包成浏览器函数执行，文件却含 shebang、Node import、进程/文件操作。相同包装语法检查中12个 .js 均失败；去掉shebang后11个仍因import失败，另一个已退役状态脚本虽可解析也非采集实现。pipeline 的map-dom、linked-pages-recorder浏览器路径同类；HTML离线读链接是另一条路径。不能把输出空字段算成功。
+1. **历史 Python/Node 执行错配。** 旧 extractor.py 将 Node CLI 包成浏览器函数执行；实测12个 .js 在该包装下失败。旧聚合入口已退役，C40 由 Node 页面提取器承接其有限的 DOM/样式/多视口/会话范围。pipeline 的 map-dom 和 linked-pages-recorder 浏览器路径仍需逐项核验；HTML离线读链接是另一条路径。旧入口写出的空字段不能算成功。
 2. **包装与CLI不一致。** validate包装传--validate，实际是validate子命令；serve包装把目录放在URL位置；codegen示例--framework是提取提示，生成应为--codegen-framework。包装依赖父目录发现package.json且使用shell:true。本次inspect --help正常，不能概括成全部包装正常。
 3. **两个pixel-diff。** scripts/pixel-diff.py与scripts/python/pixel-diff.py指标、目录参数、退出语义不同；前者错尺寸分支缩放图片。当前推荐后者，旧pipeline仍引用前者未迁移。
 4. **历史规则冲突。** 固定1440×900、CSS zoom/deviceScaleFactor等同原生缩放、JSON字节数判真、逐字复制每条CSS，无法支持响应式推导。Vue指南已重写；旧通过只对当时样本有效。
@@ -55,7 +55,7 @@
 
 | 阶段          | 工作与完成标准                                                                                                           | 当前状态                          |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
-| P0 可用入口   | 修Python/Node边界或退役聚合入口；修wrappers/缺失scripts；迁移同名pixel-diff；保留命令临时目录实际smoke、退出可靠         | 已盘点和文档纠偏，代码待做        |
+| P0 可用入口   | 明确Node主入口；修wrappers/缺失scripts；迁移同名pixel-diff；保留命令临时目录实际smoke、退出可靠                   | C40 Node替代入口已验；其余分项待做 |
 | P1 证据与交接 | 版本化页面/状态/节点/资源/来源契约；旧格式显式转换；route/source与页面清单；问题队列关联图片、节点、误差、规则、复测命令 | audit子链已有格式，全工具统一待做 |
 | P1 安装与自检 | 根SKILL唯一源；修元数据/同步；浏览器、Python、可选X11/API依赖检查；新目录演练并保留调用方环境                            | 待做                              |
 | P2 视觉诊断   | 区域像素差、文字基线/换行、字体/图片健康、动态遮罩、源码映射与层叠解释；状态不一致先报错                                 | 几何/来源/审阅板已有，新增项待做  |

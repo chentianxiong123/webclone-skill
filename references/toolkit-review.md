@@ -49,7 +49,7 @@
 本轮验证环境：Node 26.5.0、Playwright 1.58.2、Chrome 150.0.7871.128、Python 3.13.5、Pillow 11.1.0、NumPy 2.2.4。下列命令已通过，宿主业务服务未启动，应用 Compose 未改动：
 
 ```bash
-CHROME_PATH=/usr/bin/google-chrome node --test scripts/audit/audit.test.mjs
+node --test scripts/audit/audit.test.mjs
 # 7 项通过：含浏览器 fixture 和 CDP 已有标签观察
 python3 -m unittest discover -s scripts/audit -p test_pixel_diff.py
 # 4 项通过

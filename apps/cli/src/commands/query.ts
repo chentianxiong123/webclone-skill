@@ -70,7 +70,7 @@ export async function query(url: string, selector: string, options: QueryOptions
     try {
       elements = [...doc.querySelectorAll(selector)];
     } catch (e) {
-      throw new Error(`Bad selector: ${selector} (${(e as Error).message})`);
+      throw new Error(`Bad selector: ${selector} (${(e as Error).message})`, { cause: e });
     }
 
     if (elements.length === 0) {

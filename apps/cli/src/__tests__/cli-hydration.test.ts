@@ -16,12 +16,13 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { injectHydrationScript } from '@web-clone/core';
 
 describe('CLI Hydration Injection (Phase 3)', () => {
-  const testDir = './test-hydration-output';
+  const testDir = mkdtempSync(join(tmpdir(), 'webclone-cli-hydration-'));
 
   beforeEach(() => {
     if (existsSync(testDir)) rmSync(testDir, { recursive: true, force: true });

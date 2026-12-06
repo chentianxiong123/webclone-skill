@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { chromium } from "playwright";
+import { launchWithSystemBrowser } from "../../packages/adapter-common/src/browser-runtime.js";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -209,12 +210,13 @@ export async function runAudit(spec, out, options = {}) {
     ? options.pages.reference.context().browser()
     : external
       ? await chromium.connectOverCDP(options.cdp)
-      : await chromium.launch({
-          headless: true,
-          ...(options.executablePath
-            ? { executablePath: options.executablePath }
-            : {}),
-        });
+      : await launchWithSystemBrowser(
+          (executablePath) => chromium.launch({
+            headless: true,
+            ...(executablePath ? { executablePath } : {}),
+          }),
+          options.executablePath,
+        );
   const report = {
     version: 1,
     status: "PASS",

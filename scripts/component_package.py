@@ -2,7 +2,7 @@
 component_package.py — Assemble a multi-modal verification package from an
 extraction result JSON.
 
-Input:  extraction JSON from extractor.py (enhanced mode)
+Input:  legacy extraction JSON; the current C40 Node extractor does not emit this schema
 Output: a self-contained package dir:
     <out_dir>/
       manifest.json              — index of all parts

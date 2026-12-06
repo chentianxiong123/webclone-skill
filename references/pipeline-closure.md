@@ -115,3 +115,9 @@ scripts/js/generate-source.mjs 是站点专用实验，不构成连接上面三�
 5. **分发和自检最后也要实跑。** 修复缺失命令/包装路径后，从新目录按skill入口发现并执行；区分必需浏览器依赖与可选X11/API依赖。当前未完成这一步，也未做弱模型独立演练。
 
 修复的终点不是“脚本不报语法错”，而是一次任务的输入状态可追溯、阶段产物可消费、失败会传播、实现可运行、差异能修正且结果经过独立复验。真实网站登录、动态接口、原生缩放、安装分发仍要各自取证，受控样本不能代替。
+
+## 2026-12-06 follow-up: bounded Node replacement for C40
+
+The incompatible `scripts/extractor.py` aggregate entrypoint has been retired. C40 now points to `scripts/js/extract-page.mjs`, which supports URL capture, optional Playwright storage-state loading, reuse of an already prepared Playwright `Page`, selected computed styles, bounded DOM structure, viewport screenshots, and multi-viewport capture. The browser integration suite passes against a local fixture, including session reuse, viewport restoration, and storage-state handling.
+
+This does not reconnect the historical consumers: the new result is not the `component_package.py` input schema. CDP snapshots, network resource harvesting, CSSOM/Shadow DOM collection, lazy-load triggering, and interaction-state diffs remain separate or unmigrated. C40 is therefore recorded as `PARTIAL`; no full clone pipeline is claimed.

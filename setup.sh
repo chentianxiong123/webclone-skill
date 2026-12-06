@@ -8,8 +8,14 @@ echo "[1/3] Installing Python dependencies..."
 pip install -r requirements.txt
 
 echo ""
-echo "[2/3] Installing Playwright browsers..."
-python -m playwright install chromium
+echo "[2/3] Checking for a system browser..."
+SYSTEM_BROWSER=$(python scripts/detect-system-browser.py)
+if [ -n "$SYSTEM_BROWSER" ]; then
+    echo "Using system browser: $SYSTEM_BROWSER"
+else
+    echo "No system Chrome/Chromium/Edge found; installing Playwright Chromium fallback..."
+    python -m playwright install chromium
+fi
 
 echo ""
 echo "[3/3] Verifying installation..."
@@ -21,6 +27,6 @@ echo ""
 echo "=== Setup Complete ==="
 echo ""
 echo "Usage:"
-echo "  python scripts/extractor.py <URL> -o extraction.json --max"
+echo "  node scripts/js/extract-page.mjs <URL> --multi-viewport=375x667,1280x720 -o extraction.json"
 echo "  python scripts/component-boundary-pipeline.py <URL> -o components.json --mock-multimodal"
 echo "  python scripts/pixel-diff.py image_a.png image_b.png --heatmap diff.png"

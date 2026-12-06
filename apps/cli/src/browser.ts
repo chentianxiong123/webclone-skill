@@ -105,7 +105,7 @@ export async function ensureBrowserDeps(type: BrowserType): Promise<void> {
     console.error(`  Required package not installed: ${pkg}`);
     console.error(`  Install with: pnpm add ${pkg}`);
     if (type === 'playwright') {
-      console.error(`  Then install browser binaries: npx playwright install chromium`);
+      console.error(`  Install Playwright's managed browser with: npx playwright install chromium`);
     }
     throw new Error(
       `Browser type "${type}" requires optional dependencies. ` +

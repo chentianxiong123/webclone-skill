@@ -43,7 +43,7 @@ Generated from `contracts/capability-catalog.json`. Baseline assessments are his
 | C37 | 旧状态采集入口 | local | js/extract-states-capture.js | 调用 | 退出码 2 与替代入口提示 | 已退役；不产生有效 hover 证据 |
 | C38 | DOM 包含关系映射 | local | js/map-dom.js | URL | DOM/矩形包含关系 | 有实现；不是旧视觉边界映射接口 |
 | C39 | 提取结果基础校验 | local | js/validate-extraction.js | JSON | 错误/警告/统计 | 阻断：空对象可假通过，不能作为门禁 |
-| C40 | Python 聚合、多视口与会话提取 | local | extractor.py | URL、提取选项 | 聚合 JSON、截图/CDP | 阻断：把 Node CLI 注入浏览器，后续字段也断裂 |
+| C40 | Node 页面、多视口与会话提取 | local | scripts/js/extract-page.mjs | URL 或已打开的 Playwright Page、视口列表、可选 storage state | 分视口 DOM/选定样式/矩形/截图与结构校验结果 | Node 替代入口已实现；旧 Python 聚合器已退役；高级采集功能尚未迁移 |
 | C41 | CDP 亚像素布局、文本行与绘制顺序 | local | cdp_snapshot.py | 现有 Page | 解码布局、样式、文本框 | 有实现；交接消费者字号槽解码有已知错误 |
 | C42 | 网络资源落盘与清单 | local | resource_harvester.py | 现有 Page 的响应 | 图片/字体/样式等与 manifest | 有实现；当前完整链未验 |
 | C43 | 多模态截图边界识别 | local | identify-boundaries.py | 截图、API/provider 或 mock | 标签/边框/类型 | 实验；真实 API 未验，mock 非识图验收 |
@@ -115,12 +115,12 @@ Generated from `contracts/capability-catalog.json`. Baseline assessments are his
 
 ## Current evidence coverage
 
-Catalog entries: 108. Result entries: 37. Unassessed catalog entries: 73.
+Catalog entries: 108. Result entries: 39. Unassessed catalog entries: 71.
 
 | Verification status | Count |
 | --- | ---: |
 | REAL | 0 |
-| PARTIAL | 34 |
+| PARTIAL | 36 |
 | BLOCKED | 0 |
 | RETIRED | 1 |
 | UNVERIFIED | 2 |

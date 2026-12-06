@@ -4,6 +4,7 @@ import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
+import { launchWithSystemBrowser } from "../../packages/adapter-common/src/browser-runtime.js";
 import { collectCssSources, sourceCandidates } from "./css-sources.mjs";
 import { runAudit } from "./capture.mjs";
 import { runNativeZoom, verifyZoom } from "./native-zoom.mjs";
@@ -49,10 +50,10 @@ test(
   "CDP identifies cross-origin stylesheet, media, inline and pseudo candidates",
   { timeout: 30000 },
   async () => {
-    const browser = await chromium.launch({
-      executablePath: process.env.CHROME_PATH,
+    const browser = await launchWithSystemBrowser((executablePath) => chromium.launch({
+      ...(executablePath ? { executablePath } : {}),
       headless: true,
-    });
+    }));
     try {
       const context = await browser.newContext({
         viewport: { width: 700, height: 700 },
@@ -124,7 +125,6 @@ test(
   async () => {
     const out = await mkdtemp(join(root, "css-source-audit-"));
     const report = await runAudit(spec, out, {
-      executablePath: process.env.CHROME_PATH,
       prepareContext: (c) => fixtureRoute(c, true),
     });
     assert.equal(report.status, "FAIL");
@@ -166,7 +166,6 @@ test(
       },
     };
     const report = await runNativeZoom(nativeSpec, out, {
-      executablePath: process.env.CHROME_PATH,
       prepareContext: fixtureRoute,
     });
     assert.equal(report.status, "PASS", JSON.stringify(report));

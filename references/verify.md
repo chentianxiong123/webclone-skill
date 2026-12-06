@@ -48,11 +48,11 @@ Native shortcut/DPR/viewport verification is separate from visual review and rea
 ## Toolkit self-check
 
 ```bash
-# CHROME_PATH is optional if Playwright Chromium is already installed.
-CHROME_PATH=/path/to/chrome node --test scripts/audit/audit.test.mjs
+# Uses system Chrome/Chromium/Edge when available; set WEB_CLONE_BROWSER_PATH to override.
+node --test scripts/audit/audit.test.mjs
 python3 -m unittest discover -s scripts/audit -p test_pixel_diff.py
 # Optional advanced driver suite needs Linux X11 tools above.
-CHROME_PATH=/path/to/chrome node --test scripts/audit/advanced.test.mjs
+node --test scripts/audit/advanced.test.mjs
 python3 -m unittest discover -s scripts/audit -p test_visual_board.py
 ```
 

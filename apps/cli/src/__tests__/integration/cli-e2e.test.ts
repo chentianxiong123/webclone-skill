@@ -14,8 +14,9 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { execSync, spawn, type ChildProcess } from 'node:child_process';
-import { existsSync, rmSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
+import { existsSync, rmSync, mkdtempSync } from 'node:fs';
+import { resolve, dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -67,7 +68,8 @@ function stopServer(): void {
 }
 
 describe('CLI E2E — Full Pipeline (Phase 3)', () => {
-  const testDir = './test-cli-e2e-output';
+  const testRoot = mkdtempSync(join(tmpdir(), 'webclone-cli-e2e-'));
+  const testDir = join(testRoot, 'bundle');
 
   beforeAll(async () => {
     serverPort = await startServer();
@@ -75,6 +77,7 @@ describe('CLI E2E — Full Pipeline (Phase 3)', () => {
 
   afterAll(() => {
     stopServer();
+    rmSync(testRoot, { recursive: true, force: true });
   });
 
   afterEach(() => {

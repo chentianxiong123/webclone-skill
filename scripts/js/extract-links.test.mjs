@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { chromium } from 'playwright';
 import test from 'node:test';
 import { extractFromHtml, parseArgs, run } from './extract-links.js';
+import { resolveSystemBrowserExecutable } from '../../packages/adapter-common/src/browser-runtime.js';
 
 const scriptPath = resolve('scripts/js/extract-links.js');
+const HAS_BROWSER = Boolean(resolveSystemBrowserExecutable()) || existsSync(chromium.executablePath());
 
 test('offline HTML extraction normalizes URLs and classifies links without regex parsing', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'webclone-links-'));
@@ -46,7 +49,7 @@ test('CLI reports malformed inputs with nonzero exit codes', () => {
   assert.match(unsupported.stderr, /must be an HTTP\(S\) URL/);
 });
 
-test('browser extraction observes rendered links and writes the agreed manifest shape', { skip: !process.env.CHROME_PATH && 'Set CHROME_PATH to run the browser integration case' }, async () => {
+test('browser extraction observes rendered links and writes the agreed manifest shape', { skip: !HAS_BROWSER && 'Install a managed browser or system Chrome/Chromium to run the browser integration case' }, async () => {
   const server = createServer((_req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     res.end('<header><nav><a href="/inside" data-route="inside">Inside</a></nav></header><a href="https://outside.test/">Outside</a><script>setTimeout(() => { const a=document.createElement("a"); a.href="/late"; a.textContent="Late"; document.body.append(a); }, 50)</script>');

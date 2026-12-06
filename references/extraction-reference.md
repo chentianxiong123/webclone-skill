@@ -1,9 +1,9 @@
-> **历史内联代码档案。** 当前 scripts/js 文件与此处片段的执行接口不同，Python 聚合器也存在兼容阻断。不要按旧说明自动串联；当前入口见 [提取说明](extract.md) 和 [能力清单](capability-map.md)。
+> **历史内联代码档案。** 当前 scripts/js 文件与此处片段的执行接口不同，旧 Python 聚合器已退役。不要按旧说明自动串联；当前入口见 [提取说明](extract.md) 和 [能力清单](capability-map.md)。
 
 # Extraction Reference 鈥?Inline JavaScript Reference (v0.2.0 legacy)
 
 This file contains the extraction JavaScript that was previously inline in SKILL.md (v0.2.0).
-This file is a reference for the inline JS patterns used by the v2 scripts in scripts/js/. Prefer running `python scripts/extractor.py` directly.
+This file preserves historical inline JavaScript examples. For current multi-viewport page capture, use `node scripts/js/extract-page.mjs`; other extractors have their own documented Node CLI contracts.
 
 **When to use this file:**
 1. Run `Glob` for `**/scripts/extract-structure.js`

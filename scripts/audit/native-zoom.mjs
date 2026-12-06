@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Linux/X11 native Chrome zoom, isolated display/profile. No application server.
 import { chromium } from "playwright";
+import { launchWithSystemBrowser } from "../../packages/adapter-common/src/browser-runtime.js";
 import { spawn, execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
@@ -139,19 +140,22 @@ export async function runNativeZoom(spec, out, options = {}) {
       });
     });
     const env = { ...process.env, DISPLAY: display };
-    context = await chromium.launchPersistentContext(profile, {
-      executablePath: options.executablePath,
-      headless: false,
-      viewport: null,
-      env,
-      args: [
-        "--no-sandbox",
-        "--disable-extensions",
-        "--no-first-run",
-        "--window-size=" + width + "," + height,
-      ],
-      timeout: 15000,
-    });
+    context = await launchWithSystemBrowser(
+      (executablePath) => chromium.launchPersistentContext(profile, {
+        ...(executablePath ? { executablePath } : {}),
+        headless: false,
+        viewport: null,
+        env,
+        args: [
+          "--no-sandbox",
+          "--disable-extensions",
+          "--no-first-run",
+          "--window-size=" + width + "," + height,
+        ],
+        timeout: 15000,
+      }),
+      options.executablePath,
+    );
     if (options.prepareContext) await options.prepareContext(context);
     const pages = {},
       baseline = {};

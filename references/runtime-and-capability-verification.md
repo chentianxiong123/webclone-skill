@@ -41,21 +41,21 @@
 
 ## 本轮已实际验收的结果
 
-最近一次完整 workspace 测试 `CHROME_PATH=/usr/bin/google-chrome pnpm test` 通过，Turbo 10/10 个任务成功，其中 Playwright 本地浏览器集成为 60 项、CLI 测试为 13 项。`pnpm typecheck` 8/8 个任务通过。Turbo 对 CLI test 输出目录仍提示没有配置输出文件；这只是缓存配置提示，不影响本次测试退出码。
+最近一次完整 workspace 测试 `pnpm exec turbo run test --force` 通过，Turbo 10/10 个任务成功，其中 Playwright 本地浏览器集成为 60 项。`pnpm exec turbo run typecheck --force` 8/8 个任务通过；`pnpm exec turbo run build --force` 7/7 个构建任务通过。所有临时缓存、构建暂存和测试证据写入 `/tmp`，命令退出时清理。Turbo 对若干 test 输出目录仍提示没有配置输出文件；这是缓存配置提示，不影响测试退出码。
 
 - TypeScript 类型检查：pnpm typecheck，8 个 Turbo 任务通过。此前 CLI 的 verbose 类型和 MergedBrowserConfig 导出缺失已修复。
-- 配对审计：默认环境缺少 Playwright 自带 Chromium；用已存在的 /usr/bin/google-chrome 运行 CHROME_PATH=/usr/bin/google-chrome pnpm test:audit，7 项通过，包含真实 hover、响应式尺寸、故意漂移、HTTP 错误和外部 CDP 标签页观察。
+- 配对审计：无浏览器路径环境变量时自动发现并使用 `/usr/bin/google-chrome`；`pnpm test:audit` 的 7 项通过，包含真实 hover、响应式尺寸、故意漂移、HTTP 错误和外部 CDP 标签页观察。
 - Python 像素差与视觉审阅板的 fixture 单测：4 + 4 项通过。fixture 中的缺图和额外图片仍按失败统计，测试通过只表示失败语义正确。
 - CLI 帮助：pnpm --filter @kkkqkx123/web-clone-cli dev -- --help 可运行。
-- 浏览器检查入口此前指向不存在的三个脚本，已补成 scripts/check-browsers.mjs、scripts/check-playwright.mjs、scripts/check-puppeteer.mjs。它们会明确报告系统 Chrome、Playwright 浏览器缓存和 Puppeteer 浏览器缓存的差异；不再把缺浏览器静默当作成功。
+- 浏览器检查入口此前指向不存在的三个脚本，已补成 scripts/check-browsers.mjs、scripts/check-playwright.mjs、scripts/check-puppeteer.mjs。公共运行时先检测并复用系统 Chrome/Chromium/Edge，再使用自动化包自带浏览器；显式路径可通过 `WEB_CLONE_BROWSER_PATH` 覆盖，`CHROME_PATH` 继续兼容。检查入口明确报告实际优先使用的浏览器来源。
 
 分发 smoke 已通过：构建 CLI、pnpm pack、在独立 /tmp 前缀执行 npm install，再运行安装后的 web-clone --help 成功。过程中修复了 workspace 包版本串线、CLI 未打包本地核心实现、运行时依赖遗漏和 .bin 符号链接未被识别的问题。这里只证明本地 tarball 可安装启动，不代表已发布。
 
-因此当前结论是：Node/TypeScript 已成为主运行时，CLI 的 tarball 安装启动链已做 PARTIAL 验证；最终单运行时尚未完成，因为 C62/C64 的 Python 实现仍待按 fixture 移植或退役。Playwright 默认浏览器缓存缺失，但系统 Chrome 路径可用；全功能端到端闭环仍未完成。本轮逐项结果见 [机器验收记录](../contracts/verification-results-2026-12-06.json)。
+因此当前结论是：Node/TypeScript 已成为主运行时，CLI 的 tarball 安装启动链已做 PARTIAL 验证；最终单运行时尚未完成，因为 C62/C64 的 Python 实现仍待按 fixture 移植或退役。Playwright 自带浏览器缓存缺失时系统 Chrome 已可自动复用；全功能端到端闭环仍未完成。本轮逐项结果见 [机器验收记录](../contracts/verification-results-2026-12-06.json)。
 
 本轮新增的能力核验：C31 的 Node 链接提取器通过 4 项本地 fixture 测试，覆盖保存 HTML、命令行错误、真实浏览器渲染与 extraction JSON；独立 URL 会话不带登录态，因此保留 PARTIAL。C20 本地服务专项集成测试通过 3 项，覆盖静态文件、查询参数、ETag 304、404、无效路径、路径越界与符号链接越界、OPTIONS、上游 503 和错误代理地址；仍未覆盖生成式独立服务、CLI 生命周期、HTTPS、代理请求体和超时。C39 校验器修复了空对象假通过，4 项测试验证有效结构、无效根、错误子节点、零尺寸警告及退出码；当前只验证 DOM 结构输出。C68 包装器按真实 CLI 子命令修正后，6 个包装器的帮助路由回归通过；实际页面工作流仍待验证。C69 的旧平台同步器原先都因来源缺失而失败，现明确退役并以非零码退出，避免无声生成过期副本。能力目录新增 5 项测试，108 条能力索引与 37 条验证结果（含目录工具自身和 C31）可通过校验；其中 73 项仍没有本轮结果，不能按 inventory 总量推断已验真。
 
-本轮目录方案见 [目标目录与闭环结构](target-structure.md)：SKILL.md 保持唯一入口，references/ 保存按需阅读的方法，contracts/ 保存机器契约和能力证据；不再平行创建 docs/。该目录方案是迁移目标，能力验真和闭环跑通之前不做大规模搬迁。
+本轮目录方案见 [目标目录与闭环结构](target-structure.md)：SKILL.md 保持唯一入口，references/ 保存按需阅读的方法，contracts/ 保存机器契约和能力证据；不再平行创建 docs/。该目录方案是迁移目标，能力验真和闭环跑通之前不做大规模搬迁。当前目录有 108 项能力、38 条验证记录，72 项尚无验证记录。
 
 ## 逐项验证顺序
 
@@ -65,7 +65,7 @@
 2. C24–C38：结构、CSSOM、截图、链接、懒加载、Shadow DOM 和交互候选。
 3. C54–C66：同状态配对采样、真实输入、几何比较、CSS 候选、像素和视觉审阅。
 4. C47–C53：静态分析、代码生成和生成工程的真实 build/run/audit。
-5. C31、C40、C44–C46、C63：旧 Python、旧入口和已知阻断项，逐项修复、迁移或退役；C39 已修复并进入持续验收，C68 已修正但仍需真实数据验证，C69 已退役。
+5. C31、C40、C44–C46、C63：逐项验收旧入口和已知阻断项；C40 的旧 Python 聚合器已退役并由有界 Node 页面提取器替代，C31 保持独立 URL 会话限制，C44–C46/C63 仍待处理。C39 已修复并进入持续验收，C68 已修正但仍需真实数据验证，C69 已退役。
 6. C67、C70–C72：模板、安装、自测、版本和基线维护。
 
 每批结束时更新机器结果文件和对应文档，不使用“全站通过”这种超出证据范围的结论。

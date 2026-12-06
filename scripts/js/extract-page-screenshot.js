@@ -9,6 +9,7 @@
  */
 
 import { chromium } from 'playwright';
+import { launchWithSystemBrowser } from '../../packages/adapter-common/src/browser-runtime.js';
 import fs from 'node:fs';
 
 const url = process.argv[2];
@@ -19,7 +20,7 @@ if (!url) {
   process.exit(1);
 }
 
-const browser = await chromium.launch({ headless: true });
+const browser = await launchWithSystemBrowser((executablePath) => chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) }));
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
 

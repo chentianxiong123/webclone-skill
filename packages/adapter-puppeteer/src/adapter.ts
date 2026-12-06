@@ -113,7 +113,7 @@ import {
   type AuthContext,
 } from '@web-clone/core';
 import type { PuppeteerAdapterOptions, PuppeteerWaitUntil } from './options.js';
-import { waitForSpaHydration, type SpaPageLike } from '@web-clone/adapter-common';
+import { launchWithSystemBrowser, waitForSpaHydration, type SpaPageLike } from '@web-clone/adapter-common';
 
 /**
  * Map our simplified waitUntil to Puppeteer's native waitUntil values.
@@ -604,11 +604,15 @@ export async function createPuppeteerAdapter(
   // Used for debugging and bypassing anti-bot detection
   const headless = options.headless !== false;
 
-  const browser = await puppeteer.launch({
-    headless,
-    timeout: options.timeout ?? 30000,
-    args: browserArgs,
-  });
+  const browser = await launchWithSystemBrowser(
+    (executablePath) => puppeteer.launch({
+      ...(executablePath ? { executablePath } : {}),
+      headless,
+      timeout: options.timeout ?? 30000,
+      args: browserArgs,
+    }),
+    options.executablePath ?? process.env.PUPPETEER_EXECUTABLE_PATH,
+  );
 
   const page = await browser.newPage() as unknown as PuppeteerPage;
 

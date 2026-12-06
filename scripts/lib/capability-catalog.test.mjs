@@ -29,11 +29,11 @@ test('inventory rendering is stable and includes explicit unassessed coverage', 
 test('summary counts result states without converting partial evidence to passes', () => {
   const summary = getSummary(catalog, ledger);
   assert.equal(summary.catalogCount, 108);
-  assert.equal(summary.resultCount, 37);
+  assert.equal(summary.resultCount, 39);
   assert.equal(summary.byStatus.REAL, 0);
-  assert.equal(summary.byStatus.PARTIAL, 34);
+  assert.equal(summary.byStatus.PARTIAL, 36);
   assert.equal(summary.byStatus.UNVERIFIED, 2);
-  assert.equal(summary.unassessedCount, 73);
+  assert.equal(summary.unassessedCount, 71);
 });
 
 test('unknown ledger identifiers and duplicate aliases fail validation', () => {

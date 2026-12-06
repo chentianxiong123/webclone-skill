@@ -21,6 +21,7 @@ import time
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from browser_runtime import launch_chromium
 
 SCRIPT_DIR = Path(__file__).parent
 ENHANCED_SCRIPTS = SCRIPT_DIR / "js"
@@ -180,7 +181,7 @@ def run_full_pipeline(
     components_data = None
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=headless)
+        browser = launch_chromium(p.chromium, headless=headless)
         page = browser.new_page(viewport={"width": 1440, "height": 900})
 
         print(f"[1/4] Navigating to {url} ...")

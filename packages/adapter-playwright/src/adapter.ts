@@ -55,7 +55,7 @@ import {
   type AuthContext,
 } from '@web-clone/core';
 import type { PlaywrightAdapterOptions } from './options.js';
-import { waitForSpaHydration, type SpaPageLike } from '@web-clone/adapter-common';
+import { launchWithSystemBrowser, waitForSpaHydration, type SpaPageLike } from '@web-clone/adapter-common';
 
 /**
  * Playwright Fetcher Adapter
@@ -415,12 +415,15 @@ export async function createPlaywrightAdapter(
   // Used for debugging and bypassing anti-bot detection
   const headless = options.headless !== false;
 
-  const browser = await chromium.launch({
-    ...(options.executablePath ? { executablePath: options.executablePath } : {}),
-    headless,
-    timeout: options.timeout ?? 30000,
-    args: browserArgs,
-  });
+  const browser = await launchWithSystemBrowser(
+    (executablePath) => chromium.launch({
+      ...(executablePath ? { executablePath } : {}),
+      headless,
+      timeout: options.timeout ?? 30000,
+      args: browserArgs,
+    }),
+    options.executablePath,
+  );
 
   const context = await browser.newContext({
     ...(proxyUrl ? { ignoreHTTPSErrors: true } : {}),
