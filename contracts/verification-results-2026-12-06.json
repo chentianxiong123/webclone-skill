@@ -655,6 +655,26 @@
       ],
       "next": "Migrate and verify only the advanced capture features required by the unified Node workflow; define an explicit adapter before connecting downstream consumers",
       "verifiedAt": "2026-12-06"
+    },
+    {
+      "id": "C73",
+      "status": "PARTIAL",
+      "entrypoint": "SKILL.md; references/multi-page-build.md; scripts/plan/validate.mjs",
+      "input": "Multi-route clone plan with observed states, file ownership, build dependencies and optional competing implementations",
+      "output": "Validated route/build ownership, dependency waves and isolated candidate workspaces",
+      "runtime": "node",
+      "command": "pnpm test:plan; pnpm plan:validate -- --plan references/clone-plan.example.json",
+      "evidence": [
+        "9 planner tests passed for CLI failure semantics, route/file collisions, foundation/page/integration stages, exact page ownership, dependency errors, and candidate evidence/output isolation",
+        "Example plan validates with foundation in wave 1, independent home/video units in wave 2, and integration in wave 3",
+        "Canonical Skill now routes multi-page tasks to the plan validator and the same-evidence candidate comparison workflow"
+      ],
+      "limits": [
+        "The planner validates a work plan; it does not generate application code or run candidate builds",
+        "Candidate rendering, browser comparison, selection and integrated route acceptance have not yet been exercised on a real clone task"
+      ],
+      "next": "Use the plan on a real multi-page clone with one material implementation fork, render every candidate under identical conditions, and record the selected implementation and route coverage",
+      "verifiedAt": "2026-12-06"
     }
   ]
 }

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "project": "sample-site",
+  "shared": {
+    "owner": "foundation",
+    "files": ["src/styles/tokens.css", "src/styles/base.css"],
+    "components": [
+      { "id": "site-header", "files": ["src/components/SiteHeader.vue"], "states": ["default", "scrolled", "menu-open", "mobile"] }
+    ]
+  },
+  "pages": [
+    {
+      "id": "home-page",
+      "sourceUrl": "https://www.example.test/",
+      "localRoute": "/",
+      "owner": "home",
+      "files": ["src/pages/HomePage.vue"],
+      "states": ["top", "carousel-next", "mobile-menu-open"],
+      "usesShared": ["site-header"]
+    },
+    {
+      "id": "video-page",
+      "sourceUrl": "https://www.example.test/video/123",
+      "localRoute": "/video/123",
+      "owner": "video",
+      "files": ["src/pages/VideoPage.vue"],
+      "states": ["initial", "playing", "scrolled", "mobile"],
+      "usesShared": ["site-header"]
+    }
+  ],
+  "buildUnits": [
+    { "id": "foundation", "stage": "foundation", "pages": [], "dependsOn": [] },
+    { "id": "home", "stage": "page", "pages": ["home-page"], "dependsOn": ["foundation"] },
+    { "id": "video", "stage": "page", "pages": ["video-page"], "dependsOn": ["foundation"] },
+    { "id": "integration", "stage": "integration", "pages": [], "dependsOn": ["home", "video"] }
+  ],
+  "candidateSets": [
+    {
+      "id": "home-hero-layout",
+      "page": "home-page",
+      "states": ["top"],
+      "viewports": [{ "width": 1440, "height": 900 }],
+      "acceptance": ["Hero geometry and visible content match the measured reference", "Primary action works and stays on the local route"],
+      "variants": [
+        { "id": "grid", "workspace": "variants/home-hero/grid", "files": ["src/pages/Hero.vue"] },
+        { "id": "flex", "workspace": "variants/home-hero/flex", "files": ["src/pages/Hero.vue"] }
+      ]
+    }
+  ]
+}

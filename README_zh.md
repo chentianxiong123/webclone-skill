@@ -1,6 +1,6 @@
 # webclone-skill
 
-完整功能清单、验证状态、已知断链和建设顺序见[能力地图](references/capability-map.md)。当前已验证的对齐流程不能证明所有历史脚本可串联；Python聚合器、多平台同步和部分旧包装仍有阻断。
+功能清单、验证边界和未完成工作见[能力地图](references/capability-map.md)。当前对齐主流程使用 Node；已退役的 Python 聚合入口和平台同步入口不属于运行链路。
 
 Pi Agent Skill — AI 驱动的网页克隆。
 

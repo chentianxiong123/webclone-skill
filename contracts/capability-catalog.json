@@ -1116,6 +1116,18 @@
       "recommendation": "keep-as-candidate"
     },
     {
+      "id": "local.c73",
+      "aliases": ["C73"],
+      "source": "local",
+      "title": "多页面规划与候选实现比选",
+      "carriers": ["SKILL.md", "references/multi-page-build.md", "scripts/plan/validate.mjs"],
+      "input": "参考 URL、规范路由、页面状态、源码归属和候选实现",
+      "output": "可验证的构建波次与隔离候选工作区",
+      "baselineAssessment": "规划器与方法已实现；候选生成和浏览器比选待真实任务验收",
+      "recommendation": "keep",
+      "note": "候选必须使用相同证据和验收条件；生成与渲染仍由实际克隆任务完成"
+    },
+    {
       "id": "upstream.u01",
       "aliases": [
         "U01"

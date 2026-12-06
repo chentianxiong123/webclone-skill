@@ -76,6 +76,7 @@ Generated from `contracts/capability-catalog.json`. Baseline assessments are his
 | C70 | Python 环境初始化 | local | setup.sh, requirements.txt | pip/Playwright | Python 环境 | 有实现；不是当前全仓统一安装器，未本次执行 |
 | C71 | 工具自测、类型检查与打包 | local | package scripts, Vitest/Node/Python 测试, tsconfig/turbo | 源码与 fixture | 工具本身的检查 | 已有局部记录；不是全功能通过，含缺失入口 |
 | C72 | 基线版本与历史变迁追溯 | local | Git tag, CHANGELOG, README | 提交历史 | 可回看基线和来源 | 基线已创建；旧 README 流程不能自动当新设计 |
+| C73 | 多页面规划与候选实现比选 | local | SKILL.md, references/multi-page-build.md, scripts/plan/validate.mjs | 参考 URL、规范路由、页面状态、源码归属和候选实现 | 可验证的构建波次与隔离候选工作区 | 规划器与方法已实现；候选生成和浏览器比选待真实任务验收 |
 | U01 | 单包发行与统一 CLI | upstream | kkkqkx123/web-clone@74c01e2 | monorepo packages/apps | 单一 npm 包与 web-clone 命令 | partial |
 | U02 | 全局、项目、CLI 配置优先级 | upstream | kkkqkx123/web-clone@74c01e2 | 用户配置 + web-clone.config.json + CLI | 规范化选项 | partial |
 | U03 | 代理环境与显式代理适配 | upstream | kkkqkx123/web-clone@74c01e2 | HTTP_PROXY/HTTPS_PROXY 或 adapter.proxy | 浏览器/HTTP 请求 | partial |
@@ -115,12 +116,12 @@ Generated from `contracts/capability-catalog.json`. Baseline assessments are his
 
 ## Current evidence coverage
 
-Catalog entries: 108. Result entries: 39. Unassessed catalog entries: 71.
+Catalog entries: 109. Result entries: 40. Unassessed catalog entries: 71.
 
 | Verification status | Count |
 | --- | ---: |
 | REAL | 0 |
-| PARTIAL | 36 |
+| PARTIAL | 37 |
 | BLOCKED | 0 |
 | RETIRED | 1 |
 | UNVERIFIED | 2 |

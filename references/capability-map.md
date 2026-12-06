@@ -2,7 +2,7 @@
 
 2026-12-05 根据源码、CLI 帮助、构建和指定测试盘点。根 SKILL.md 是执行入口；历史实践见 [toolkit-review.md](toolkit-review.md)。
 
-重构讨论以[72项平铺清单](capability-inventory.md)、[基线逐文件索引](capability-files.md)和[上游核对/语言选择](upstream-review-2026-12-05.md)为起点。下列建设顺序为先前调查建议，不代表用户已选定的重构架构。
+历史能力平铺和当前汇总见[能力清单](capability-inventory.md)、[基线逐文件索引](capability-files.md)及[上游核对/语言选择](upstream-review-2026-12-05.md)。当前 canonical workflow 已加入可执行的多页面规划，以及按相同证据构建和比选候选实现；它仍需在真实多页面任务中完成端到端验收。
 
 ## 目标与闭环
 
@@ -33,15 +33,16 @@
 | 原生缩放        | audit/native-zoom：独立Xvfb/profile、快捷键、菜单帧、DPR/视口/物理画布、复位                                                | 13档25%—200%已验；限Linux/X11，不导入账号               |
 | 像素诊断        | scripts/python/pixel-diff：图片/目录、颜色网格、热图、拒绝错配与漏图                                                        | 4项Python测试过；非结构/业务验收                        |
 | 视觉与直觉      | visual-review、visual_board：并排、叠图、编号、共同区域1:1裁图、审阅记录                                                    | 4项Python测试过；必须实际识图，不自动给视觉PASS         |
-| 分发与同步      | agents、wrappers/sync-*：平台入口和规则同步尝试                                                                             | 历史维护项；源路径不成立，未形成可靠安装/同步流程       |
+| Skill 分发      | 根 SKILL.md 为规范工作流；旧 wrappers/sync-* 明确退役                                                                       | 平台同步不在运行路径；新安装目录发现与执行仍待验       |
+| 多页面与候选实现 | SKILL.md、references/multi-page-build.md、scripts/plan/validate.mjs：路由/文件归属、依赖波次、同证据隔离候选                   | 规划器测试通过；候选实际构建、浏览器比选和整站集成未验 |
 
 ## 已确认的不自洽处
 
 1. **历史 Python/Node 执行错配。** 旧 extractor.py 将 Node CLI 包成浏览器函数执行；实测12个 .js 在该包装下失败。旧聚合入口已退役，C40 由 Node 页面提取器承接其有限的 DOM/样式/多视口/会话范围。pipeline 的 map-dom 和 linked-pages-recorder 浏览器路径仍需逐项核验；HTML离线读链接是另一条路径。旧入口写出的空字段不能算成功。
-2. **包装与CLI不一致。** validate包装传--validate，实际是validate子命令；serve包装把目录放在URL位置；codegen示例--framework是提取提示，生成应为--codegen-framework。包装依赖父目录发现package.json且使用shell:true。本次inspect --help正常，不能概括成全部包装正常。
+2. **包装与CLI不一致。** 本轮前复现的 validate、serve、codegen 参数错配已修正，包装使用直接参数传递；现有测试验证帮助/命令路由，不等价于所有包装器完成真实页面工作流。
 3. **两个pixel-diff。** scripts/pixel-diff.py与scripts/python/pixel-diff.py指标、目录参数、退出语义不同；前者错尺寸分支缩放图片。当前推荐后者，旧pipeline仍引用前者未迁移。
 4. **历史规则冲突。** 固定1440×900、CSS zoom/deviceScaleFactor等同原生缩放、JSON字节数判真、逐字复制每条CSS，无法支持响应式推导。Vue指南已重写；旧通过只对当时样本有效。
-5. **package scripts断入口。** browsers:check及两个adapter子项缺文件；test:e2e配置/测试、test:e2e:build、test:e2e:regression缺文件，test:e2e:all间接失败。不属于已通过的命令。
+5. **package scripts仍有断入口。** browsers:check及其 Playwright/Puppeteer 检查脚本现已存在；test:e2e 配置/测试、test:e2e:build、test:e2e:regression 对应文件仍缺失，test:e2e:all 会间接失败。
 6. **中间契约未统一。** 旧rect.w/h、DOM树/数组、placeholder注入，与audit样本/报告不互通。generate-source.mjs读取固定01-dom/02-css/03-interactive文件并含翻译站规则，非任意audit JSON的通用生成器。
 7. **分发未闭环。** sync-skills根只回退一层并寻找不存在的.claude源；sync-agent-rules回退至scripts/找AGENTS.md。agents/openai.yaml用历史name/description结构。未完成新目录安装→发现→运行验证。
 
@@ -55,11 +56,11 @@
 
 | 阶段          | 工作与完成标准                                                                                                           | 当前状态                          |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
-| P0 可用入口   | 明确Node主入口；修wrappers/缺失scripts；迁移同名pixel-diff；保留命令临时目录实际smoke、退出可靠                   | C40 Node替代入口已验；其余分项待做 |
+| P0 可用入口   | 明确Node主入口；修复真实调用方断链；迁移同名pixel-diff；保留命令临时目录实际smoke、退出可靠                   | C40 Node替代入口和 wrapper 路由已验；真实工作流仍待做 |
 | P1 证据与交接 | 版本化页面/状态/节点/资源/来源契约；旧格式显式转换；route/source与页面清单；问题队列关联图片、节点、误差、规则、复测命令 | audit子链已有格式，全工具统一待做 |
 | P1 安装与自检 | 根SKILL唯一源；修元数据/同步；浏览器、Python、可选X11/API依赖检查；新目录演练并保留调用方环境                            | 待做                              |
 | P2 视觉诊断   | 区域像素差、文字基线/换行、字体/图片健康、动态遮罩、源码映射与层叠解释；状态不一致先报错                                 | 几何/来源/审阅板已有，新增项待做  |
-| P2 覆盖总览   | 多页路由与默认/浮层/滚动/登录覆盖；约定动作；断点与独立验证点；素材差异分类                                              | 单页状态/多视口已有，跨页待做     |
+| P2 覆盖总览   | 多页路由与默认/浮层/滚动/登录覆盖；约定动作；断点与独立验证点；素材差异分类                                              | 路由计划工具已有；跨页实现和浏览器覆盖待真实任务验收 |
 | P3 生成闭环   | 快照/提取→框架工程→构建→路由/交互→实际看图，小型合法样本端到端；mock不代替结果                                           | 单测已过，完整链路待做            |
 | P3 回归维护   | 固定录制样本、少量授权真页面、独立样本验证规则、已知差异/恢复点；弱模型仅凭问题队列完成一次实际修复                      | 受控回归已有，综合/弱模型演练待做 |
 

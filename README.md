@@ -1,6 +1,6 @@
 # webclone-skill
 
-See the [capability map and roadmap](references/capability-map.md) for all features, validation status and known broken paths. The tested alignment workflow does not certify the legacy Python pipeline, sync scripts or every wrapper.
+See the [capability map and roadmap](references/capability-map.md) for features, verification boundaries and unfinished work. The active alignment workflow uses Node; retired Python aggregation and platform-sync entrypoints are not part of its runtime.
 
 Pi Agent Skill for AI-driven website cloning.
 
