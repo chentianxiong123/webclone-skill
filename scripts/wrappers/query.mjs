@@ -18,7 +18,7 @@ if (args.length < 2) {
 const child = spawn('pnpm', ['dev:cli', 'query', ...args], {
   cwd: dirname(__dirname),
   stdio: 'inherit',
-  shell: true,
+  shell: false,
 });
 
 child.on('close', (code) => process.exit(code));

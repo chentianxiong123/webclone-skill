@@ -32,6 +32,7 @@ export async function setupBrowser(
     headless,
     timeout,
     slowMo,
+    ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
     args: [
       '--no-sandbox',
       '--disable-setuid-sandbox',

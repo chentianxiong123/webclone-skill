@@ -92,7 +92,7 @@ export {
   validateOptions,
 } from './config/normalize.js';
 export { loadMergedConfig } from './config/load-config.js';
-export type { WebCloneConfigFile, MergedConfig } from './config/load-config.js';
+export type { WebCloneConfigFile, MergedConfig, MergedBrowserConfig } from './config/load-config.js';
 export type {
   FrameworkHint,
   CodegenFramework,

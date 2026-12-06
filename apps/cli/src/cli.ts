@@ -3,7 +3,7 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
 import { join, resolve } from 'node:path';
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync, realpathSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { snapshot, convertLocalSnapshot, startSnapshotServer, generateStandaloneServerFiles, injectHydrationScript, formatIssueSummary, formatLogSummary } from '@web-clone/core';
 import { fromCommander, DEFAULTS, type CommanderOpts } from './config/index.js';
@@ -413,11 +413,16 @@ program
 
 // Only parse arguments when cli.ts is the entry point, not when imported as a module
 // This prevents side effects when vitest imports this file for testing
-const isDirectRun = process.argv[1] && (
-  process.argv[1].endsWith('cli.js') ||
-  process.argv[1].endsWith('cli.ts') ||
-  (typeof import.meta !== 'undefined' && process.argv[1] === fileURLToPath(import.meta.url))
-);
+const isDirectRun = process.argv[1] && (() => {
+  const modulePath = fileURLToPath(import.meta.url);
+  try {
+    // npm/pnpm expose bin commands through symlinks under node_modules/.bin.
+    return realpathSync(process.argv[1]) === realpathSync(modulePath);
+  } catch {
+    // Keep direct tsx/node invocations working when paths cannot be resolved.
+    return process.argv[1].endsWith('cli.js') || process.argv[1].endsWith('cli.ts');
+  }
+})();
 if (isDirectRun) {
   // pnpm (especially on Windows/Git Bash) passes "--" as a literal argument
   // when using the `--` passthrough separator. Filter it out before Commander

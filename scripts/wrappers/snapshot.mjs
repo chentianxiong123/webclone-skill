@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const args = process.argv.slice(2);
-if (args.length < 2) {
+if (args.length < 1) {
   console.error('Usage: node scripts/wrappers/snapshot.mjs <URL> [-o output] [other-flags]');
   process.exit(1);
 }
@@ -18,7 +18,7 @@ if (args.length < 2) {
 const child = spawn('pnpm', ['dev:cli', ...args], {
   cwd: dirname(__dirname),
   stdio: 'inherit',
-  shell: true,
+  shell: false,
 });
 
 child.on('close', (code) => process.exit(code));

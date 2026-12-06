@@ -1,0 +1,1630 @@
+{
+  "schemaVersion": 1,
+  "migratedFrom": {
+    "file": "flat-staging/flat-manifest.json",
+    "baselineTag": "pre-restructure-2026-12-05",
+    "generatedAt": "2026-12-05"
+  },
+  "capabilities": [
+    {
+      "id": "local.c01",
+      "aliases": [
+        "C01"
+      ],
+      "source": "local",
+      "title": "识别新克隆或已有前端修正任务",
+      "carriers": [
+        "SKILL.md"
+      ],
+      "input": "用户请求",
+      "output": "工作路径、完成范围",
+      "baselineAssessment": "文档；没有通用自动调度器",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c02",
+      "aliases": [
+        "C02"
+      ],
+      "source": "local",
+      "title": "确定真实参考与页面状态",
+      "carriers": [
+        "SKILL.md",
+        "measurement-workflow.md"
+      ],
+      "input": "URL、登录/数据/浮层状态",
+      "output": "可比参考",
+      "baselineAssessment": "文档；错误页不能作基准",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c03",
+      "aliases": [
+        "C03"
+      ],
+      "source": "local",
+      "title": "页面与组件视觉侦察",
+      "carriers": [
+        "INSPECTION_GUIDE.md"
+      ],
+      "input": "浏览器观察",
+      "output": "布局、字体、组件、技术线索",
+      "baselineAssessment": "文档；不代替看图",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c04",
+      "aliases": [
+        "C04"
+      ],
+      "source": "local",
+      "title": "路由、文件归属和内容范围规划",
+      "carriers": [
+        "SKILL.md",
+        "lessons.md",
+        "build-vue.md"
+      ],
+      "input": "页面清单",
+      "output": "本地路由与源码归属",
+      "baselineAssessment": "文档；全站覆盖需任务明确列出",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c05",
+      "aliases": [
+        "C05"
+      ],
+      "source": "local",
+      "title": "组件最小规格和布局假设",
+      "carriers": [
+        "measurement-workflow.md",
+        "build-vue.md"
+      ],
+      "input": "截图、测量、状态",
+      "output": "组件约束与独立验证点",
+      "baselineAssessment": "文档；不是复制每一个绝对坐标",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c06",
+      "aliases": [
+        "C06"
+      ],
+      "source": "local",
+      "title": "响应式规则推导",
+      "carriers": [
+        "measurement-workflow.md"
+      ],
+      "input": "多宽高样本",
+      "output": "容器、断点、比例、包裹规则",
+      "baselineAssessment": "文档；单视口不能推得完整响应式",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c07",
+      "aliases": [
+        "C07"
+      ],
+      "source": "local",
+      "title": "接入已有应用的组件、数据、素材",
+      "carriers": [
+        "build-vue.md"
+      ],
+      "input": "目标工程与参考证据",
+      "output": "工程内实现",
+      "baselineAssessment": "文档；不生成业务后端",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c08",
+      "aliases": [
+        "C08"
+      ],
+      "source": "local",
+      "title": "失败教训与经验复用",
+      "carriers": [
+        "lessons.md",
+        "toolkit-review.md"
+      ],
+      "input": "历史现象",
+      "output": "可参考的规则与边界",
+      "baselineAssessment": "文档；站点经验不自动升级成通则",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c09",
+      "aliases": [
+        "C09"
+      ],
+      "source": "local",
+      "title": "历史调用链诊断",
+      "carriers": [
+        "pipeline-closure.md",
+        "capability-map.md"
+      ],
+      "input": "Git、源码、复现证据",
+      "output": "断点与验收范围",
+      "baselineAssessment": "文档；调查不等于修复",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c10",
+      "aliases": [
+        "C10"
+      ],
+      "source": "local",
+      "title": "HTTP 获取页面与资源",
+      "carriers": [
+        "core/fetcher",
+        "HttpFetcherAdapter"
+      ],
+      "input": "URL、请求选项",
+      "output": "HTML、资源、获取日志",
+      "baselineAssessment": "有实现；会话/动态渲染依赖适配器",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c11",
+      "aliases": [
+        "C11"
+      ],
+      "source": "local",
+      "title": "Playwright 页面适配",
+      "carriers": [
+        "adapter-playwright"
+      ],
+      "input": "Page/Context 或启动参数",
+      "output": "渲染 HTML、认证上下文与获取能力",
+      "baselineAssessment": "有实现；完整站点适配未本轮验收",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c12",
+      "aliases": [
+        "C12"
+      ],
+      "source": "local",
+      "title": "Puppeteer 页面适配",
+      "carriers": [
+        "adapter-puppeteer"
+      ],
+      "input": "Page/浏览器选项",
+      "output": "渲染与获取能力",
+      "baselineAssessment": "有实现；本轮未完整验收",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c13",
+      "aliases": [
+        "C13"
+      ],
+      "source": "local",
+      "title": "SPA 与 hydration 就绪检测",
+      "carriers": [
+        "adapter-common/spa-detector"
+      ],
+      "input": "页面与等待选项",
+      "output": "就绪检测结果",
+      "baselineAssessment": "有实现；启发式不是所有页面就绪保证",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c14",
+      "aliases": [
+        "C14"
+      ],
+      "source": "local",
+      "title": "页面资源发现与 URL 解析",
+      "carriers": [
+        "core/parser",
+        "discovery/recursive-scanner"
+      ],
+      "input": "HTML/CSS/可选 JS/JSON",
+      "output": "资源引用图",
+      "baselineAssessment": "有实现；递归深度和开关可控",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c15",
+      "aliases": [
+        "C15"
+      ],
+      "source": "local",
+      "title": "资源类型过滤和预算",
+      "carriers": [
+        "resource-filter",
+        "memory-budget",
+        "worker/pool"
+      ],
+      "input": "预设、扩展名、大小、并发、内存预算",
+      "output": "下载/解析策略",
+      "baselineAssessment": "有实现；不证明素材保真",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c16",
+      "aliases": [
+        "C16"
+      ],
+      "source": "local",
+      "title": "超时、重试与混合下载",
+      "carriers": [
+        "core/fetcher",
+        "assembler",
+        "schema"
+      ],
+      "input": "URL、预算、hybrid 域名",
+      "output": "获取结果和问题记录",
+      "baselineAssessment": "有实现；浏览器与 HTTP 认证须正确传递",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c17",
+      "aliases": [
+        "C17"
+      ],
+      "source": "local",
+      "title": "单文件快照输出",
+      "carriers": [
+        "core/output/single-file"
+      ],
+      "input": "HTML 与资源",
+      "output": "内联 HTML",
+      "baselineAssessment": "有实现；动态业务不随打包自动恢复",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c18",
+      "aliases": [
+        "C18"
+      ],
+      "source": "local",
+      "title": "目录快照与资源路径改写",
+      "carriers": [
+        "core/output/bundle"
+      ],
+      "input": "页面和资源",
+      "output": "bundle、引用改写",
+      "baselineAssessment": "有实现；渲染保真需逐例验",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c19",
+      "aliases": [
+        "C19"
+      ],
+      "source": "local",
+      "title": "框架识别与快照后处理",
+      "carriers": [
+        "core/framework"
+      ],
+      "input": "页面特征",
+      "output": "框架类型、探针与路径策略",
+      "baselineAssessment": "有实现；含 Vue/React/Nuxt/Next/Angular/Astro/SvelteKit/VitePress 等策略",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c20",
+      "aliases": [
+        "C20"
+      ],
+      "source": "local",
+      "title": "本地快照服务与可选请求代理",
+      "carriers": [
+        "core/server",
+        "CLI --serve/--run"
+      ],
+      "input": "快照目录与选项",
+      "output": "Node 服务文件或服务进程",
+      "baselineAssessment": "有实现；代理成功不代表本地业务已实现",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c21",
+      "aliases": [
+        "C21"
+      ],
+      "source": "local",
+      "title": "资源校验、清理与可选重下载",
+      "carriers": [
+        "asset-validator",
+        "CLI validate/clean"
+      ],
+      "input": "快照目录",
+      "output": "完整性报告、清理结果",
+      "baselineAssessment": "有实现；修改操作应按任务调用",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c22",
+      "aliases": [
+        "C22"
+      ],
+      "source": "local",
+      "title": "配置合并与参数规范化",
+      "carriers": [
+        "core/config",
+        "cli/config"
+      ],
+      "input": "配置文件、环境、CLI",
+      "output": "生效选项与校验",
+      "baselineAssessment": "有实现；不等于整个流程的 schema",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c23",
+      "aliases": [
+        "C23"
+      ],
+      "source": "local",
+      "title": "问题、日志与机器输出",
+      "carriers": [
+        "output/issues",
+        "output/emit"
+      ],
+      "input": "运行结果",
+      "output": "issue/log 文件、JSON/文本摘要",
+      "baselineAssessment": "有实现；需核对失败退出语义",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c24",
+      "aliases": [
+        "C24"
+      ],
+      "source": "local",
+      "title": "页面结构纲要、文本定位与计数",
+      "carriers": [
+        "inspect",
+        "query/html-query"
+      ],
+      "input": "HTML/URL、关键词或选择器",
+      "output": "纲要/命中/数量",
+      "baselineAssessment": "局部已验；静态查询不代表全状态 DOM",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c25",
+      "aliases": [
+        "C25"
+      ],
+      "source": "local",
+      "title": "Markdown 页面视图",
+      "carriers": [
+        "inspect",
+        "query/html-query"
+      ],
+      "input": "页面结构",
+      "output": "Markdown",
+      "baselineAssessment": "局部已验；不含完整交互",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c26",
+      "aliases": [
+        "C26"
+      ],
+      "source": "local",
+      "title": "CSS 查询、属性、行与表格提取",
+      "carriers": [
+        "query",
+        "query-engine"
+      ],
+      "input": "选择器/行规则",
+      "output": "文本、属性、表格与统计",
+      "baselineAssessment": "局部已验；解析/query 既有 145 项范围",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c27",
+      "aliases": [
+        "C27"
+      ],
+      "source": "local",
+      "title": "表达式筛选与输出格式",
+      "carriers": [
+        "query/expr",
+        "query/index"
+      ],
+      "input": "行、where、字段",
+      "output": "筛选与 JSON/TSV/文本",
+      "baselineAssessment": "局部已验；不是任意脚本执行",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c28",
+      "aliases": [
+        "C28"
+      ],
+      "source": "local",
+      "title": "独立 DOM 结构提取",
+      "carriers": [
+        "js/extract-structure-v2.js"
+      ],
+      "input": "URL、深度",
+      "output": "根 DOM 树与矩形",
+      "baselineAssessment": "有实现；不再是旧聚合器需要的富对象",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c29",
+      "aliases": [
+        "C29"
+      ],
+      "source": "local",
+      "title": "CSSOM 规则提取",
+      "carriers": [
+        "js/extract-cssom.js"
+      ],
+      "input": "URL",
+      "output": "stylesheets/rules/properties",
+      "baselineAssessment": "有实现；跨域规则和消费者字段需核对",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c30",
+      "aliases": [
+        "C30"
+      ],
+      "source": "local",
+      "title": "懒加载触发",
+      "carriers": [
+        "js/extract-lazy-load.js"
+      ],
+      "input": "URL、滚动步数",
+      "output": "本次会话的加载结果",
+      "baselineAssessment": "有实现；其他脚本另开浏览器不继承结果",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c31",
+      "aliases": [
+        "C31"
+      ],
+      "source": "local",
+      "title": "链接清单与 SPA 分类",
+      "carriers": [
+        "js/extract-links.js",
+        "linked-pages-recorder.py"
+      ],
+      "input": "页面/保存 HTML/JSON",
+      "output": "链接清单",
+      "baselineAssessment": "Node/离线路径有实现；Python 浏览器路径阻断",
+      "recommendation": "repair-or-retire"
+    },
+    {
+      "id": "local.c32",
+      "aliases": [
+        "C32"
+      ],
+      "source": "local",
+      "title": "Shadow DOM 观察",
+      "carriers": [
+        "js/extract-shadow.js"
+      ],
+      "input": "URL",
+      "output": "可访问 shadow root 清单",
+      "baselineAssessment": "有实现；封闭 shadow root 不在保证内",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c33",
+      "aliases": [
+        "C33"
+      ],
+      "source": "local",
+      "title": "页面截图",
+      "carriers": [
+        "js/extract-page-screenshot.js"
+      ],
+      "input": "URL",
+      "output": "PNG",
+      "baselineAssessment": "有实现；独立启动、默认视口须检查",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c34",
+      "aliases": [
+        "C34"
+      ],
+      "source": "local",
+      "title": "组件截图裁剪坐标",
+      "carriers": [
+        "js/extract-component-screenshot.js"
+      ],
+      "input": "URL",
+      "output": "候选裁剪坐标 JSON",
+      "baselineAssessment": "有实现；脚本名不代表已输出组件图片",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c35",
+      "aliases": [
+        "C35"
+      ],
+      "source": "local",
+      "title": "可交互元素候选清单",
+      "carriers": [
+        "js/extract-states-inventory.js"
+      ],
+      "input": "URL",
+      "output": "按钮/链接/输入等数组",
+      "baselineAssessment": "有实现；候选存在不代表行为已执行",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c36",
+      "aliases": [
+        "C36"
+      ],
+      "source": "local",
+      "title": "按钮语义与视觉候选融合",
+      "carriers": [
+        "js/extract-visual-v2.js"
+      ],
+      "input": "DOM 与外观特征",
+      "output": "候选按钮数组",
+      "baselineAssessment": "有实现；不是完整视觉设计清单",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c37",
+      "aliases": [
+        "C37"
+      ],
+      "source": "local",
+      "title": "旧状态采集入口",
+      "carriers": [
+        "js/extract-states-capture.js"
+      ],
+      "input": "调用",
+      "output": "退出码 2 与替代入口提示",
+      "baselineAssessment": "已退役；不产生有效 hover 证据",
+      "recommendation": "review-before-keep"
+    },
+    {
+      "id": "local.c38",
+      "aliases": [
+        "C38"
+      ],
+      "source": "local",
+      "title": "DOM 包含关系映射",
+      "carriers": [
+        "js/map-dom.js"
+      ],
+      "input": "URL",
+      "output": "DOM/矩形包含关系",
+      "baselineAssessment": "有实现；不是旧视觉边界映射接口",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c39",
+      "aliases": [
+        "C39"
+      ],
+      "source": "local",
+      "title": "提取结果基础校验",
+      "carriers": [
+        "js/validate-extraction.js"
+      ],
+      "input": "JSON",
+      "output": "错误/警告/统计",
+      "baselineAssessment": "阻断：空对象可假通过，不能作为门禁",
+      "recommendation": "repair-or-retire"
+    },
+    {
+      "id": "local.c40",
+      "aliases": [
+        "C40"
+      ],
+      "source": "local",
+      "title": "Python 聚合、多视口与会话提取",
+      "carriers": [
+        "extractor.py"
+      ],
+      "input": "URL、提取选项",
+      "output": "聚合 JSON、截图/CDP",
+      "baselineAssessment": "阻断：把 Node CLI 注入浏览器，后续字段也断裂",
+      "recommendation": "repair-or-retire"
+    },
+    {
+      "id": "local.c41",
+      "aliases": [
+        "C41"
+      ],
+      "source": "local",
+      "title": "CDP 亚像素布局、文本行与绘制顺序",
+      "carriers": [
+        "cdp_snapshot.py"
+      ],
+      "input": "现有 Page",
+      "output": "解码布局、样式、文本框",
+      "baselineAssessment": "有实现；交接消费者字号槽解码有已知错误",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c42",
+      "aliases": [
+        "C42"
+      ],
+      "source": "local",
+      "title": "网络资源落盘与清单",
+      "carriers": [
+        "resource_harvester.py"
+      ],
+      "input": "现有 Page 的响应",
+      "output": "图片/字体/样式等与 manifest",
+      "baselineAssessment": "有实现；当前完整链未验",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c43",
+      "aliases": [
+        "C43"
+      ],
+      "source": "local",
+      "title": "多模态截图边界识别",
+      "carriers": [
+        "identify-boundaries.py"
+      ],
+      "input": "截图、API/provider 或 mock",
+      "output": "标签/边框/类型",
+      "baselineAssessment": "实验；真实 API 未验，mock 非识图验收",
+      "recommendation": "review-before-keep"
+    },
+    {
+      "id": "local.c44",
+      "aliases": [
+        "C44"
+      ],
+      "source": "local",
+      "title": "视觉边界到 DOM 与裁图流水线",
+      "carriers": [
+        "component-boundary-pipeline.py"
+      ],
+      "input": "URL/边界",
+      "output": "映射和裁剪",
+      "baselineAssessment": "阻断：旧 map-dom 接口及 pixel_diff 导入问题",
+      "recommendation": "repair-or-retire"
+    },
+    {
+      "id": "local.c45",
+      "aliases": [
+        "C45"
+      ],
+      "source": "local",
+      "title": "多模态交接包与设计 token 汇总",
+      "carriers": [
+        "component_package.py"
+      ],
+      "input": "旧 extraction",
+      "output": "manifest、文本框、tokens、CSS、截图引用",
+      "baselineAssessment": "阻断：字段错配、字号解码、缺文件问题",
+      "recommendation": "repair-or-retire"
+    },
+    {
+      "id": "local.c46",
+      "aliases": [
+        "C46"
+      ],
+      "source": "local",
+      "title": "Vue 占位骨架与测试模板",
+      "carriers": [
+        "placeholder-skeleton-generator.py"
+      ],
+      "input": "components JSON",
+      "output": "空盒子骨架与测试文件",
+      "baselineAssessment": "历史实验；可能零组件，恒真测试不证明功能",
+      "recommendation": "review-before-keep"
+    },
+    {
+      "id": "local.c47",
+      "aliases": [
+        "C47"
+      ],
+      "source": "local",
+      "title": "DOM/CSS/JS 静态解析",
+      "carriers": [
+        "core/transform 的 analyzer/correlator"
+      ],
+      "input": "HTML/CSS/JS",
+      "output": "ComponentSpec、组件关系",
+      "baselineAssessment": "有实现；不是浏览器审计报告消费者",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c48",
+      "aliases": [
+        "C48"
+      ],
+      "source": "local",
+      "title": "状态、事件、方法与迁移提示分析",
+      "carriers": [
+        "js-analyzer",
+        "component-analyzer"
+      ],
+      "input": "静态代码和 DOM",
+      "output": "逻辑草稿、低置信度提示",
+      "baselineAssessment": "有实现；不保证恢复原业务逻辑",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c49",
+      "aliases": [
+        "C49"
+      ],
+      "source": "local",
+      "title": "框架组件代码生成",
+      "carriers": [
+        "codegen 各 generator"
+      ],
+      "input": "ComponentSpec",
+      "output": "Vue/React/Angular/Svelte/jQuery 草稿",
+      "baselineAssessment": "局部已验；既有 102 项单测不等于新应用验收",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c50",
+      "aliases": [
+        "C50"
+      ],
+      "source": "local",
+      "title": "公共 API/工具/常量提取",
+      "carriers": [
+        "SharedLogicExtractor"
+      ],
+      "input": "多组件规格",
+      "output": "shared 草稿",
+      "baselineAssessment": "有实现；接口真实可用性另验",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c51",
+      "aliases": [
+        "C51"
+      ],
+      "source": "local",
+      "title": "应用入口和构建配置草稿生成",
+      "carriers": [
+        "ConfigGenerator",
+        "writeApplicationDrafts"
+      ],
+      "input": "组件与框架选项",
+      "output": "App/main/config/包文件",
+      "baselineAssessment": "阻断：受控 Vue 草稿缺 build 脚本/依赖，组件接入不完整",
+      "recommendation": "repair-or-retire"
+    },
+    {
+      "id": "local.c52",
+      "aliases": [
+        "C52"
+      ],
+      "source": "local",
+      "title": "本地快照转换",
+      "carriers": [
+        "convertLocalSnapshot",
+        "CLI --convert-local"
+      ],
+      "input": "本地 bundle",
+      "output": "组件、样式、草稿",
+      "baselineAssessment": "有实现；转换返回不代表工程可构建",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c53",
+      "aliases": [
+        "C53"
+      ],
+      "source": "local",
+      "title": "翻译站静态源码生成",
+      "carriers": [
+        "js/generate-source.mjs"
+      ],
+      "input": "固定 01/02/03 数据文件",
+      "output": "HTML/CSS/JS",
+      "baselineAssessment": "历史实验；区域与规则带站点假设",
+      "recommendation": "review-before-keep"
+    },
+    {
+      "id": "local.c54",
+      "aliases": [
+        "C54"
+      ],
+      "source": "local",
+      "title": "同状态配对采样",
+      "carriers": [
+        "audit/capture.mjs"
+      ],
+      "input": "reference/clone spec",
+      "output": "样本、截图、report",
+      "baselineAssessment": "局部已验；仅配置覆盖范围",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c55",
+      "aliases": [
+        "C55"
+      ],
+      "source": "local",
+      "title": "真实 hover/focus/click/press 动作",
+      "carriers": [
+        "audit/capture.mjs states.steps"
+      ],
+      "input": "状态配方",
+      "output": "执行动作与状态样本",
+      "baselineAssessment": "局部已验；未配置行为不自动遍历",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c56",
+      "aliases": [
+        "C56"
+      ],
+      "source": "local",
+      "title": "滚动、等待和显隐断言",
+      "carriers": [
+        "audit/capture.mjs"
+      ],
+      "input": "scroll/wait、visible",
+      "output": "状态检查",
+      "baselineAssessment": "局部已验；脚本滚动不覆盖所有真实滚轮行为",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c57",
+      "aliases": [
+        "C57"
+      ],
+      "source": "local",
+      "title": "现有 CDP 标签页观察",
+      "carriers": [
+        "audit/capture.mjs"
+      ],
+      "input": "CDP 地址、标签匹配",
+      "output": "已有页面采样",
+      "baselineAssessment": "局部已验；需显式控制是否操作该页面",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c58",
+      "aliases": [
+        "C58"
+      ],
+      "source": "local",
+      "title": "几何、样式、href 和环境比较",
+      "carriers": [
+        "audit/compare.mjs"
+      ],
+      "input": "两侧样本、tolerance",
+      "output": "原始误差与检查结果",
+      "baselineAssessment": "局部已验；不自动评价视觉或业务",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c59",
+      "aliases": [
+        "C59"
+      ],
+      "source": "local",
+      "title": "共同祖先与相对误差诊断",
+      "carriers": [
+        "audit/compare.mjs relativeTo"
+      ],
+      "input": "节点/祖先矩形",
+      "output": "原始与相对误差分列",
+      "baselineAssessment": "局部已验；不能用相对误差掩盖整体漂移",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c60",
+      "aliases": [
+        "C60"
+      ],
+      "source": "local",
+      "title": "CSS 规则来源候选",
+      "carriers": [
+        "audit/css-sources.mjs"
+      ],
+      "input": "Page、语义节点",
+      "output": "匹配/内联/继承/伪元素规则",
+      "baselineAssessment": "局部已验；无 sourcemap 和完整层叠赢家解释",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c61",
+      "aliases": [
+        "C61"
+      ],
+      "source": "local",
+      "title": "原生浏览器缩放驱动",
+      "carriers": [
+        "audit/native-zoom.mjs"
+      ],
+      "input": "spec、缩放档位",
+      "output": "X11 Chrome、菜单/视口/DPR 证据",
+      "baselineAssessment": "局部已验：25%—200% 13 档；依赖 Linux/X11",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c62",
+      "aliases": [
+        "C62"
+      ],
+      "source": "local",
+      "title": "图片与目录像素差异、热图",
+      "carriers": [
+        "python/pixel-diff.py"
+      ],
+      "input": "成对图片/目录",
+      "output": "百分比、色块诊断、热图、失败退出",
+      "baselineAssessment": "局部已验；错尺寸/漏图不静默缩放通过",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c63",
+      "aliases": [
+        "C63"
+      ],
+      "source": "local",
+      "title": "旧像素比较实现",
+      "carriers": [
+        "scripts/pixel-diff.py"
+      ],
+      "input": "两图片",
+      "output": "旧指标与热图",
+      "baselineAssessment": "历史入口；与推荐实现不同，仍有旧调用方",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c64",
+      "aliases": [
+        "C64"
+      ],
+      "source": "local",
+      "title": "并排、叠图、编号、共同区域 1:1 裁图",
+      "carriers": [
+        "audit/visual_board.py"
+      ],
+      "input": "audit report 与截图",
+      "output": "HTML 审阅板、图片、记录模板",
+      "baselineAssessment": "局部已验；初始保持未审阅",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c65",
+      "aliases": [
+        "C65"
+      ],
+      "source": "local",
+      "title": "整体、局部与直觉视觉审阅",
+      "carriers": [
+        "visual-review.md"
+      ],
+      "input": "实际图片",
+      "output": "观察、假设、修正与视觉结论",
+      "baselineAssessment": "文档；模型必须真的看图",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c66",
+      "aliases": [
+        "C66"
+      ],
+      "source": "local",
+      "title": "通用交互探测",
+      "carriers": [
+        "python/test-interactions.py"
+      ],
+      "input": "URL",
+      "output": "点击/输入等探测结果",
+      "baselineAssessment": "有实现；启发式，不能证明承诺行为或业务正确",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c67",
+      "aliases": [
+        "C67"
+      ],
+      "source": "local",
+      "title": "Next.js 基础模板",
+      "carriers": [
+        "templates/nextjs-clone"
+      ],
+      "input": "模板文件",
+      "output": "页面/布局/样式/utils/package 起点",
+      "baselineAssessment": "有文件；未按最新上游同步或独立验收",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c68",
+      "aliases": [
+        "C68"
+      ],
+      "source": "local",
+      "title": "CLI 包装",
+      "carriers": [
+        "wrappers/snapshot/inspect/query/codegen/serve/validate"
+      ],
+      "input": "参数",
+      "output": "pnpm CLI 调用",
+      "baselineAssessment": "部分阻断；路径、参数和真实子命令不一致",
+      "recommendation": "repair-or-retire"
+    },
+    {
+      "id": "local.c69",
+      "aliases": [
+        "C69"
+      ],
+      "source": "local",
+      "title": "平台规则与 Skill 同步",
+      "carriers": [
+        "wrappers/sync-*",
+        "agents/openai.yaml"
+      ],
+      "input": "历史单一源",
+      "output": "平台入口",
+      "baselineAssessment": "阻断；源路径缺失、元数据旧格式；上游已改路线",
+      "recommendation": "repair-or-retire"
+    },
+    {
+      "id": "local.c70",
+      "aliases": [
+        "C70"
+      ],
+      "source": "local",
+      "title": "Python 环境初始化",
+      "carriers": [
+        "setup.sh",
+        "requirements.txt"
+      ],
+      "input": "pip/Playwright",
+      "output": "Python 环境",
+      "baselineAssessment": "有实现；不是当前全仓统一安装器，未本次执行",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c71",
+      "aliases": [
+        "C71"
+      ],
+      "source": "local",
+      "title": "工具自测、类型检查与打包",
+      "carriers": [
+        "package scripts",
+        "Vitest/Node/Python 测试",
+        "tsconfig/turbo"
+      ],
+      "input": "源码与 fixture",
+      "output": "工具本身的检查",
+      "baselineAssessment": "已有局部记录；不是全功能通过，含缺失入口",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "local.c72",
+      "aliases": [
+        "C72"
+      ],
+      "source": "local",
+      "title": "基线版本与历史变迁追溯",
+      "carriers": [
+        "Git tag",
+        "CHANGELOG",
+        "README"
+      ],
+      "input": "提交历史",
+      "output": "可回看基线和来源",
+      "baselineAssessment": "基线已创建；旧 README 流程不能自动当新设计",
+      "recommendation": "keep-as-candidate"
+    },
+    {
+      "id": "upstream.u01",
+      "aliases": [
+        "U01"
+      ],
+      "source": "upstream",
+      "title": "单包发行与统一 CLI",
+      "sourceRef": "kkkqkx123/web-clone@74c01e2",
+      "input": "monorepo packages/apps",
+      "output": "单一 npm 包与 web-clone 命令",
+      "baselineAssessment": "partial",
+      "recommendation": "保留现有源码能力，另评估单包发布边界"
+    },
+    {
+      "id": "upstream.u02",
+      "aliases": [
+        "U02"
+      ],
+      "source": "upstream",
+      "title": "全局、项目、CLI 配置优先级",
+      "sourceRef": "kkkqkx123/web-clone@74c01e2",
+      "input": "用户配置 + web-clone.config.json + CLI",
+      "output": "规范化选项",
+      "baselineAssessment": "partial",
+      "recommendation": "补齐优先级和运行时 schema"
+    },
+    {
+      "id": "upstream.u03",
+      "aliases": [
+        "U03"
+      ],
+      "source": "upstream",
+      "title": "代理环境与显式代理适配",
+      "sourceRef": "kkkqkx123/web-clone@74c01e2",
+      "input": "HTTP_PROXY/HTTPS_PROXY 或 adapter.proxy",
+      "output": "浏览器/HTTP 请求",
+      "baselineAssessment": "partial",
+      "recommendation": "保留显式代理与脱敏诊断"
+    },
+    {
+      "id": "upstream.u04",
+      "aliases": [
+        "U04"
+      ],
+      "source": "upstream",
+      "title": "严格状态码与 HTML 体积统计",
+      "sourceRef": "kkkqkx123/web-clone@74c01e2",
+      "input": "快照响应",
+      "output": "2xx 门禁、htmlBytes 与资源统计",
+      "baselineAssessment": "missing",
+      "recommendation": "加入结果 schema 和失败退出语义"
+    },
+    {
+      "id": "upstream.u05",
+      "aliases": [
+        "U05"
+      ],
+      "source": "upstream",
+      "title": "浏览器环境检测与安装门禁",
+      "sourceRef": "kkkqkx123/web-clone@74c01e2",
+      "input": "Playwright/Puppeteer 环境",
+      "output": "可执行性报告",
+      "baselineAssessment": "missing",
+      "recommendation": "补成独立可运行的 preflight"
+    },
+    {
+      "id": "upstream.u06",
+      "aliases": [
+        "U06"
+      ],
+      "source": "upstream",
+      "title": "浏览器级 hydration 就绪流程",
+      "sourceRef": "kkkqkx123/web-clone@74c01e2",
+      "input": "Page + 就绪规则",
+      "output": "hydrated 页面快照",
+      "baselineAssessment": "partial",
+      "recommendation": "与已有 SPA detector 合并为单一契约"
+    },
+    {
+      "id": "upstream.u07",
+      "aliases": [
+        "U07"
+      ],
+      "source": "upstream",
+      "title": "绝对资源路径与 URL 规范化",
+      "sourceRef": "kkkqkx123/web-clone@74c01e2",
+      "input": "HTML/CSS/JS 引用",
+      "output": "可服务的本地路径",
+      "baselineAssessment": "partial",
+      "recommendation": "把解析、改写和验证统一到输出阶段"
+    },
+    {
+      "id": "upstream.u08",
+      "aliases": [
+        "U08"
+      ],
+      "source": "upstream",
+      "title": "可部署快照服务生成",
+      "sourceRef": "kkkqkx123/web-clone@74c01e2",
+      "input": "快照目录 + 端口/代理选项",
+      "output": "server.js、package.json、启动脚本",
+      "baselineAssessment": "partial",
+      "recommendation": "保留静态服务与可选代理，记录风险"
+    },
+    {
+      "id": "upstream.u09",
+      "aliases": [
+        "U09"
+      ],
+      "source": "upstream",
+      "title": "多 URL 隔离输出",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "input": "多个目标 URL",
+      "output": "独立路由、研究、组件、素材和下载器空间",
+      "baselineAssessment": "missing",
+      "recommendation": "纳入任务 manifest，禁止输出互相覆盖"
+    },
+    {
+      "id": "upstream.u10",
+      "aliases": [
+        "U10"
+      ],
+      "source": "upstream",
+      "title": "多源、查询串与 fragment 路由命名空间",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "input": "origin/path/query/fragment",
+      "output": "冲突安全的输出命名",
+      "baselineAssessment": "missing",
+      "recommendation": "与本地 canonical route 计划合并"
+    },
+    {
+      "id": "upstream.u11",
+      "aliases": [
+        "U11"
+      ],
+      "source": "upstream",
+      "title": "保留既有页面并隔离新增路由",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "input": "已有工程 + 新目标",
+      "output": "增量页面与资源",
+      "baselineAssessment": "missing",
+      "recommendation": "作为现有应用接入的默认约束"
+    },
+    {
+      "id": "upstream.u12",
+      "aliases": [
+        "U12"
+      ],
+      "source": "upstream",
+      "title": "单一 canonical Skill 与薄平台桥接",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "input": "一份工作流",
+      "output": "Codex/Claude/Cursor 等入口",
+      "baselineAssessment": "partial",
+      "recommendation": "保留一个维护源，退出复制同步链"
+    },
+    {
+      "id": "upstream.u13",
+      "aliases": [
+        "U13"
+      ],
+      "source": "upstream",
+      "title": "研究包：page brief、asset map、inspection evidence",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "input": "目标页面",
+      "output": "可追溯研究资料",
+      "baselineAssessment": "partial",
+      "recommendation": "只保留必要证据，不强制大量文书"
+    },
+    {
+      "id": "upstream.u14",
+      "aliases": [
+        "U14"
+      ],
+      "source": "upstream",
+      "title": "先完整实现再配对修复",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "input": "观察样本 + 页面目标",
+      "output": "首轮实现 → 配对修正",
+      "baselineAssessment": "missing",
+      "recommendation": "作为流程选择，不固定 agent 数"
+    },
+    {
+      "id": "upstream.u15",
+      "aliases": [
+        "U15"
+      ],
+      "source": "upstream",
+      "title": "状态化共享组件契约",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "input": "多状态观察",
+      "output": "组件 props、状态和行为范围",
+      "baselineAssessment": "partial",
+      "recommendation": "将状态证据写入组件 brief"
+    },
+    {
+      "id": "upstream.u16",
+      "aliases": [
+        "U16"
+      ],
+      "source": "upstream",
+      "title": "真实 wheel、touch、keyboard、pointer 输入",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "input": "真实输入",
+      "output": "可验证交互状态",
+      "baselineAssessment": "partial",
+      "recommendation": "补充当前动作配方的缺口"
+    },
+    {
+      "id": "upstream.u17",
+      "aliases": [
+        "U17"
+      ],
+      "source": "upstream",
+      "title": "字体、currentSrc、SVG defs、视频素材健康",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "input": "资源引用与响应",
+      "output": "可用素材清单和异常",
+      "baselineAssessment": "missing",
+      "recommendation": "加入资源健康检查，不只看 HTTP 200"
+    },
+    {
+      "id": "upstream.u18",
+      "aliases": [
+        "U18"
+      ],
+      "source": "upstream",
+      "title": "动画、sticky、scroll reveal 与 pin 状态取证",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "input": "滚动/时间/状态",
+      "output": "动画行为样本",
+      "baselineAssessment": "missing",
+      "recommendation": "按页面需要启用，不能强加动画库"
+    },
+    {
+      "id": "upstream.u19",
+      "aliases": [
+        "U19"
+      ],
+      "source": "upstream",
+      "title": "完整共享基础与真实源文件优先",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "input": "字体、路由、素材、共享组件",
+      "output": "一致的应用基础",
+      "baselineAssessment": "partial",
+      "recommendation": "提升为跨页面前置检查"
+    },
+    {
+      "id": "upstream.u20",
+      "aliases": [
+        "U20"
+      ],
+      "source": "upstream",
+      "title": "路由实际验证与多页面覆盖",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "input": "页面清单",
+      "output": "可访问路由与覆盖报告",
+      "baselineAssessment": "missing",
+      "recommendation": "与页面/状态 manifest 合并"
+    },
+    {
+      "id": "upstream.u21",
+      "aliases": [
+        "U21"
+      ],
+      "source": "upstream",
+      "title": "模板工程 check 门禁与容器健康检查",
+      "sourceRef": "JCodesMore/ai-website-cloner-template@14085f8",
+      "input": "lint + typecheck + build + container",
+      "output": "工程门禁",
+      "baselineAssessment": "partial",
+      "recommendation": "只吸收通用门禁，不绑定 Next.js"
+    },
+    {
+      "id": "upstream.u22",
+      "aliases": [
+        "U22"
+      ],
+      "source": "upstream",
+      "title": "本地快照转换为可编辑工程",
+      "sourceRef": "kkkqkx123/web-clone@74c01e2",
+      "input": "现有 bundle",
+      "output": "组件、样式、框架草稿",
+      "baselineAssessment": "partial",
+      "recommendation": "保留转换入口，明确草稿不可直接验收"
+    },
+    {
+      "id": "mybilibili.m01",
+      "aliases": [
+        "M01"
+      ],
+      "source": "mybilibili",
+      "title": "canonical route 与旧路由 alias 守卫",
+      "carriers": [
+        "桌面/mybilibili/文档/mybilibili-本机路由与B站路由对比.md"
+      ],
+      "input": "真实路由清单 + 旧地址",
+      "output": "canonical map、残留检测",
+      "baselineAssessment": "selected-method",
+      "recommendation": "keep",
+      "note": "工程方法；不读取视觉资料"
+    },
+    {
+      "id": "mybilibili.m02",
+      "aliases": [
+        "M02"
+      ],
+      "source": "mybilibili",
+      "title": "按真实页面路由管理覆盖范围",
+      "carriers": [
+        "桌面/mybilibili/文档/mybilibili-B站全站页面路由清单.md"
+      ],
+      "input": "板块路由表",
+      "output": "页面/状态覆盖清单",
+      "baselineAssessment": "selected-method",
+      "recommendation": "keep",
+      "note": "页面级验收入口"
+    },
+    {
+      "id": "mybilibili.m03",
+      "aliases": [
+        "M03"
+      ],
+      "source": "mybilibili",
+      "title": "Playwright API 拦截的稳定状态测试",
+      "carriers": [
+        "桌面/mybilibili/文档/mybilibili-项目交接文档.md"
+      ],
+      "input": "page.route /api/*",
+      "output": "成功、空态、错误、重试样本",
+      "baselineAssessment": "selected-method",
+      "recommendation": "keep",
+      "note": "前端对齐优先 mock，不要求启动完整后端"
+    },
+    {
+      "id": "mybilibili.m04",
+      "aliases": [
+        "M04"
+      ],
+      "source": "mybilibili",
+      "title": "登录面板状态矩阵与无意请求检查",
+      "carriers": [
+        "桌面/mybilibili/登录面板-2026-12-05/README.md"
+      ],
+      "input": "模式/区号/关闭/提交",
+      "output": "状态断言和请求计数",
+      "baselineAssessment": "selected-method",
+      "recommendation": "keep",
+      "note": "只吸收交互测试方法"
+    },
+    {
+      "id": "mybilibili.m05",
+      "aliases": [
+        "M05"
+      ],
+      "source": "mybilibili",
+      "title": "独立登录态浏览器副本",
+      "carriers": [
+        "桌面/mybilibili/文档/mybilibili-项目交接文档.md"
+      ],
+      "input": "独立 CDP/登录态副本",
+      "output": "跨域页面观察",
+      "baselineAssessment": "selected-method",
+      "recommendation": "keep",
+      "note": "凭据和 storage state 不进源码"
+    },
+    {
+      "id": "mybilibili.m06",
+      "aliases": [
+        "M06"
+      ],
+      "source": "mybilibili",
+      "title": "真实 URL、接口模式和数据 schema 记录",
+      "carriers": [
+        "桌面/mybilibili/文档/mybilibili-B站全站页面路由清单.md"
+      ],
+      "input": "参考页面",
+      "output": "稳定 URL、接口、schema 记录",
+      "baselineAssessment": "selected-method",
+      "recommendation": "keep",
+      "note": "记录证据，不把抓取成功当实现完成"
+    },
+    {
+      "id": "mybilibili.m07",
+      "aliases": [
+        "M07"
+      ],
+      "source": "mybilibili",
+      "title": "mock-first 与全栈联调分层",
+      "carriers": [
+        "桌面/mybilibili/文档/mybilibili-项目交接文档.md"
+      ],
+      "input": "任务类型",
+      "output": "mock 浏览器验收或真实全栈联调",
+      "baselineAssessment": "selected-method",
+      "recommendation": "keep",
+      "note": "减少无关基础设施干扰"
+    },
+    {
+      "id": "mybilibili.m08",
+      "aliases": [
+        "M08"
+      ],
+      "source": "mybilibili",
+      "title": "实现、测试、未测、不可验证四态分离",
+      "carriers": [
+        "桌面/mybilibili/文档/mybilibili-未测清单与支付对接规划.md"
+      ],
+      "input": "工作结果",
+      "output": "证据等级、风险和下一步",
+      "baselineAssessment": "selected-method",
+      "recommendation": "keep",
+      "note": "禁止把配置存在写成运行通过"
+    },
+    {
+      "id": "mybilibili.m09",
+      "aliases": [
+        "M09"
+      ],
+      "source": "mybilibili",
+      "title": "Vitest、类型检查、构建和架构门禁组合",
+      "carriers": [
+        "桌面/mybilibili/文档/mybilibili-项目交接文档.md"
+      ],
+      "input": "代码变更",
+      "output": "测试/类型/构建/门禁证据",
+      "baselineAssessment": "selected-method",
+      "recommendation": "keep",
+      "note": "门禁按项目实际技术栈选择"
+    },
+    {
+      "id": "mybilibili.m10",
+      "aliases": [
+        "M10"
+      ],
+      "source": "mybilibili",
+      "title": "Compose 健康端点、构建日志和部署渲染核对",
+      "carriers": [
+        "桌面/mybilibili/文档/mybilibili-能力缺口盘点与补齐计划.md"
+      ],
+      "input": "Compose/Kustomize/health",
+      "output": "可复现运行证据",
+      "baselineAssessment": "selected-method",
+      "recommendation": "keep",
+      "note": "部署验证与页面验证分开"
+    },
+    {
+      "id": "mybilibili.m11",
+      "aliases": [
+        "M11"
+      ],
+      "source": "mybilibili",
+      "title": "真实数据与不可伪造边界",
+      "carriers": [
+        "桌面/mybilibili/文档/mybilibili-未测清单与支付对接规划.md"
+      ],
+      "input": "缺失后端能力",
+      "output": "空态/不可用状态和记录",
+      "baselineAssessment": "selected-method",
+      "recommendation": "keep",
+      "note": "不编造数量、权益、二维码或交易结果"
+    },
+    {
+      "id": "mybilibili.m12",
+      "aliases": [
+        "M12"
+      ],
+      "source": "mybilibili",
+      "title": "交接文档、基线 tag 与历史锚点",
+      "carriers": [
+        "桌面/mybilibili/文档/mybilibili-项目交接文档.md"
+      ],
+      "input": "提交/tag/环境",
+      "output": "可接手的状态快照",
+      "baselineAssessment": "selected-method",
+      "recommendation": "keep",
+      "note": "保留版本和验证边界"
+    },
+    {
+      "id": "mybilibili.m13",
+      "aliases": [
+        "M13"
+      ],
+      "source": "mybilibili",
+      "title": "真实环境未测项风险表",
+      "carriers": [
+        "桌面/mybilibili/文档/mybilibili-未测清单与支付对接规划.md"
+      ],
+      "input": "验证计划",
+      "output": "P0/P1/P2 风险与复现命令",
+      "baselineAssessment": "selected-method",
+      "recommendation": "keep",
+      "note": "测试等级与风险分开管理"
+    },
+    {
+      "id": "mybilibili.m14",
+      "aliases": [
+        "M14"
+      ],
+      "source": "mybilibili",
+      "title": "跨域/外部板块接入先做路由和数据边界",
+      "carriers": [
+        "桌面/mybilibili/文档/mybilibili-B站全站页面路由清单.md"
+      ],
+      "input": "外部板块",
+      "output": "route、接口和本地实现边界",
+      "baselineAssessment": "selected-method",
+      "recommendation": "keep",
+      "note": "不因官方链接存在就假设已实现"
+    }
+  ]
+}

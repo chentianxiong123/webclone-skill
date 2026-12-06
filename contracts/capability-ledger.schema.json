@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://webclone.local/contracts/capability-ledger.schema.json",
+  "title": "Web Clone Capability Verification Ledger",
+  "type": "object",
+  "required": ["schemaVersion", "verifiedAt", "results"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "verifiedAt": { "type": "string", "format": "date" },
+    "results": {
+      "type": "array",
+      "items": { "$ref": "capability-result.schema.json" }
+    }
+  }
+}

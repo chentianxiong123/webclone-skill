@@ -105,6 +105,7 @@ const noHydration = {
   reactHydrated: false,
   angularHydrated: false,
   sveltekitHydrated: false,
+  astroHydrated: false,
 };
 
 /** Post-wait hydration check: Nuxt hydrated */

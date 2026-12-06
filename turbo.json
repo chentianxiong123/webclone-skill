@@ -12,6 +12,7 @@
     },
     "test": {
       "dependsOn": ["^build"],
+      "env": ["CHROME_PATH"],
       "outputs": ["coverage/**"]
     },
     "test:coverage": {

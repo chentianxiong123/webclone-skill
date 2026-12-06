@@ -29,7 +29,11 @@ beforeAll(async () => {
   testServer = await startTestServer();
   console.log(`  Test server started at ${testServer.url}`);
   const { chromium } = await import('playwright');
-  browser = await chromium.launch({ headless: true, timeout: 15000 });
+  browser = await chromium.launch({
+    headless: true,
+    timeout: 15000,
+    ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
+  });
 }, 60000);
 
 afterAll(async () => {

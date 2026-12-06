@@ -12,15 +12,24 @@ export default defineConfig({
   shims: false,
   bundle: true,
   splitting: false,
-  // commander/ chalk 等 CLI 依赖应打包进单文件，
-  // 但 monorepo workspace 依赖需外部化，避免重复打包
+  // Bundle this repository's workspace code into the CLI artifact so the
+  // published command cannot resolve a different public package with the
+  // same version number. Browser engines remain optional runtime deps.
   external: [
-    '@web-clone/core',
-    '@web-clone/codegen',
-    '@web-clone/adapter-playwright',
-    '@web-clone/adapter-puppeteer',
-    // browser automation packages — optional deps, loaded dynamically at runtime
+    // Browser engines are optional and are only needed for browser adapters.
     'playwright',
     'puppeteer',
+    // Packages with runtime data files or dynamic CommonJS built-in loading
+    // must stay external for Node to resolve them in their package context.
+    'jsdom',
+    'css-tree',
+    'global-agent',
+    'http-proxy-agent',
+    'https-proxy-agent',
+    'node-fetch-native',
+    'postcss',
+    '@babel/parser',
+    '@babel/traverse',
+    '@babel/types',
   ],
 });

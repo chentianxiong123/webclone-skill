@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://webclone.local/contracts/capability-result.schema.json",
+  "title": "Web Clone Capability Verification Result",
+  "type": "object",
+  "required": ["id", "status", "entrypoint", "runtime", "command", "limits", "next"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^(?:(C|U|M)[0-9]{2}|DIST-[A-Z0-9-]+)$" },
+    "status": { "enum": ["REAL", "PARTIAL", "BLOCKED", "RETIRED", "UNVERIFIED"] },
+    "entrypoint": { "type": "string", "minLength": 1 },
+    "input": { "type": "string" },
+    "output": { "type": "string" },
+    "runtime": { "enum": ["node", "typescript", "python", "markdown", "mixed"] },
+    "command": { "type": "string", "minLength": 1 },
+    "evidence": { "type": "array", "items": { "type": "string" } },
+    "limits": { "type": "array", "items": { "type": "string" } },
+    "next": { "type": "string", "minLength": 1 },
+    "verifiedAt": { "type": "string", "format": "date" }
+  }
+}

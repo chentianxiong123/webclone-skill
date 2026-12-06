@@ -11,14 +11,14 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const args = process.argv.slice(2);
 if (args.length < 1) {
-  console.error('Usage: node scripts/wrappers/validate.mjs <OUTPUT_DIR> [--clean]');
+  console.error('Usage: node scripts/wrappers/validate.mjs <OUTPUT_DIR>');
   process.exit(1);
 }
 
-const child = spawn('pnpm', ['dev:cli', ...args, '--validate'], {
+const child = spawn('pnpm', ['dev:cli', 'validate', ...args], {
   cwd: dirname(__dirname),
   stdio: 'inherit',
-  shell: true,
+  shell: false,
 });
 
 child.on('close', (code) => process.exit(code));

@@ -1,0 +1,600 @@
+{
+  "$schema": "capability-ledger.schema.json",
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-06",
+  "results": [
+    {
+      "id": "DIST-CAPABILITY-CATALOG",
+      "status": "PARTIAL",
+      "entrypoint": "scripts/capabilities.mjs; scripts/lib/capability-catalog.mjs",
+      "input": "Capability catalog and verification ledger JSON",
+      "output": "Catalog validation, evidence coverage report, generated Markdown index",
+      "runtime": "node",
+      "command": "pnpm test:capabilities; pnpm capabilities:validate; pnpm capabilities:inventory -- --check",
+      "evidence": [
+        "5 catalog-specific tests passed, including duplicate and unknown ID rejection",
+        "108 catalog entries and 35 prior verification records validate; inventory generation is stable"
+      ],
+      "limits": [
+        "The catalog is an imported inventory, not evidence that each listed capability works",
+        "Structural checks cover the active fields but do not implement a general JSON Schema validator"
+      ],
+      "next": "Continue individual capability verification and update evidence only for the exercised contract"
+    },
+    {
+      "id": "DIST-NODE-CLI",
+      "status": "PARTIAL",
+      "entrypoint": "apps/cli/package.json; apps/cli/tsup.config.ts; apps/cli/src/cli.ts",
+      "input": "Built CLI package tarball",
+      "output": "Installed web-clone bin help output",
+      "runtime": "node",
+      "command": "pnpm --filter @kkkqkx123/web-clone-cli build; pnpm pack; npm install <tarball>; web-clone --help",
+      "evidence": [
+        "/tmp/webclone-skill-pack/kkkqkx123-web-clone-cli-1.0.4.tgz",
+        "/tmp/webclone-install-final5/node_modules/.bin/web-clone --help"
+      ],
+      "limits": [
+        "Local tarball was tested; no registry publish or public npx install was performed",
+        "Browser-enabled commands still depend on browser binaries"
+      ],
+      "next": "Keep registry publishing separate; migrate or retire remaining Python runtime tools"
+    },
+    {
+      "id": "C13",
+      "status": "PARTIAL",
+      "entrypoint": "packages/adapter-common/src/spa-detector.ts",
+      "input": "Page-like browser adapter and framework markers",
+      "output": "Framework, hydration boolean, signal tier, marker list",
+      "runtime": "typescript",
+      "command": "pnpm --filter @web-clone/adapter-common test",
+      "evidence": [
+        "39 tests passed across 2 files",
+        "Full workspace suite includes local-browser integration tests"
+      ],
+      "limits": [
+        "Most framework-specific branches use mocked page evaluations",
+        "Signals are heuristics and do not establish readiness for every site"
+      ],
+      "next": "Add browser fixtures for representative real SPA frameworks and false-positive cases"
+    },
+    {
+      "id": "C10",
+      "status": "PARTIAL",
+      "entrypoint": "packages/core/src/adapters/http-fetcher-adapter.ts",
+      "input": "URL and fetch options",
+      "output": "HTML/resource response and fetch metadata",
+      "runtime": "typescript",
+      "command": "pnpm test",
+      "evidence": [
+        "Core HTTP fetcher tests and local-server snapshot integration passed in the full workspace suite"
+      ],
+      "limits": [
+        "External-site anti-bot and authenticated session behavior were not tested"
+      ],
+      "next": "Add explicit status, redirect and auth-context fixtures for the HTTP adapter"
+    },
+    {
+      "id": "C11",
+      "status": "PARTIAL",
+      "entrypoint": "packages/adapter-playwright/src/adapter.ts",
+      "input": "Playwright Page/Context or browser launch options",
+      "output": "Rendered page fetch result preserving browser context",
+      "runtime": "typescript",
+      "command": "CHROME_PATH=/usr/bin/google-chrome pnpm test",
+      "evidence": [
+        "Playwright adapter package passed 60 tests including local-browser integration"
+      ],
+      "limits": [
+        "Acceptance used a local test site; authenticated real sites and non-Chromium engines remain untested"
+      ],
+      "next": "Add an isolated authenticated fixture without storing credentials in the repository"
+    },
+    {
+      "id": "C12",
+      "status": "PARTIAL",
+      "entrypoint": "packages/adapter-puppeteer/src/index.ts",
+      "input": "Puppeteer Page and browser options",
+      "output": "Rendered fetch result and adapter cleanup behavior",
+      "runtime": "typescript",
+      "command": "pnpm test",
+      "evidence": [
+        "Puppeteer adapter unit suite passed in the full workspace run"
+      ],
+      "limits": [
+        "Puppeteer browser executable is absent in this environment; browser-backed behavior was not established"
+      ],
+      "next": "Use the browser preflight and run the integration suite with an installed Puppeteer browser"
+    },
+    {
+      "id": "C14",
+      "status": "PARTIAL",
+      "entrypoint": "packages/core/src/parser and packages/core/src/discovery/recursive-scanner.ts",
+      "input": "HTML/CSS and optional recursively scanned JS/JSON resource references",
+      "output": "Discovered resource references and bounded scan results",
+      "runtime": "typescript",
+      "command": "pnpm test",
+      "evidence": [
+        "Parser and recursive-scanner suites passed; local integration fetched linked CSS, JS and image assets"
+      ],
+      "limits": [
+        "Dynamic runtime-generated URLs and arbitrary application data are not guaranteed to be discovered"
+      ],
+      "next": "Test recursion budgets and URL discovery against representative SPA fixtures"
+    },
+    {
+      "id": "C15",
+      "status": "PARTIAL",
+      "entrypoint": "packages/core/src/resource-filter.ts and packages/core/src/worker/pool.ts",
+      "input": "Resource preset, extension rules, size and concurrency options",
+      "output": "Download/filter decisions and bounded worker execution",
+      "runtime": "typescript",
+      "command": "pnpm test",
+      "evidence": [
+        "Resource-filter, resource-filter integration and worker-pool suites passed"
+      ],
+      "limits": [
+        "The test suite does not prove source asset completeness or visual fidelity"
+      ],
+      "next": "Add manifest-level assertions for skipped and included asset classes"
+    },
+    {
+      "id": "C16",
+      "status": "PARTIAL",
+      "entrypoint": "packages/core/src/assembler.ts and packages/core/src/adapters",
+      "input": "Fetch options, retry limits and optional browser adapter",
+      "output": "Fetched, failed and skipped asset results with issues",
+      "runtime": "typescript",
+      "command": "pnpm test",
+      "evidence": [
+        "HTTP adapter and local snapshot integration suites passed"
+      ],
+      "limits": [
+        "Hybrid authentication-domain transfer and external timeout distributions were not exercised end to end"
+      ],
+      "next": "Add deterministic retry and mixed-browser/HTTP integration cases"
+    },
+    {
+      "id": "C17",
+      "status": "PARTIAL",
+      "entrypoint": "packages/core/src/output/single-file.ts",
+      "input": "HTML and discovered assets in single-file mode",
+      "output": "Self-contained HTML with inline resources",
+      "runtime": "typescript",
+      "command": "pnpm test",
+      "evidence": [
+        "Core output tests and local snapshot integration passed for single-file mode"
+      ],
+      "limits": [
+        "Dynamic business behavior is not restored by inlining"
+      ],
+      "next": "Keep the output claim limited to captured static resources"
+    },
+    {
+      "id": "C18",
+      "status": "PARTIAL",
+      "entrypoint": "packages/core/src/output/bundle.ts",
+      "input": "HTML and fetched resources in bundle mode",
+      "output": "Bundle directory with local asset paths",
+      "runtime": "typescript",
+      "command": "CHROME_PATH=/usr/bin/google-chrome pnpm test",
+      "evidence": [
+        "Local Playwright snapshot integration verified asset files and rewritten CSS/JS/image paths"
+      ],
+      "limits": [
+        "Only the local fixture bundle was verified for functional rendering"
+      ],
+      "next": "Open and audit generated bundles for additional framework fixtures"
+    },
+    {
+      "id": "C19",
+      "status": "PARTIAL",
+      "entrypoint": "packages/core/src/framework",
+      "input": "Page markers and framework-specific asset paths",
+      "output": "Framework detection and post-snapshot path strategies",
+      "runtime": "typescript",
+      "command": "pnpm test",
+      "evidence": [
+        "Framework detector, path-rewrite and strategy suites passed"
+      ],
+      "limits": [
+        "Marker heuristics do not establish correctness for every framework version or deployed site"
+      ],
+      "next": "Keep per-framework confidence and add representative production fixtures"
+    },
+    {
+      "id": "C20",
+      "status": "PARTIAL",
+      "entrypoint": "packages/core/src/server",
+      "input": "Snapshot directory and server options",
+      "output": "Local static server and optional proxy process",
+      "runtime": "typescript",
+      "command": "pnpm --filter @web-clone/core exec vitest run src/server/__tests__/static-server.integration.test.ts",
+      "limits": [
+        "Generated standalone server and CLI lifecycle are not covered",
+        "HTTPS proxy, forwarded request bodies, and proxy timeout are not covered"
+      ],
+      "next": "Add an installed-CLI lifecycle test and generated-server integration fixture",
+      "evidence": [
+        "3 HTTP integration tests passed for static files, query handling, ETag 304, missing and malformed paths, traversal and symlink escape, OPTIONS, upstream 503, and invalid proxy target",
+        "Server returns its Server handle so callers and tests can close it"
+      ]
+    },
+    {
+      "id": "C21",
+      "status": "PARTIAL",
+      "entrypoint": "packages/core/src/validation/asset-validator.ts",
+      "input": "Snapshot directory and optional cleanup/redownload options",
+      "output": "Validation report and cleanup result",
+      "runtime": "typescript",
+      "command": "pnpm test",
+      "evidence": [
+        "22 asset-validator tests passed in the full workspace suite"
+      ],
+      "limits": [
+        "Filesystem fixture cases do not establish repair success for arbitrary downloaded sites"
+      ],
+      "next": "Exercise validation and cleanup through the installed CLI against a fixture bundle"
+    },
+    {
+      "id": "C22",
+      "status": "PARTIAL",
+      "entrypoint": "packages/core/src/config/load-config.ts",
+      "input": "Global, project and explicit JSON configuration layers",
+      "output": "Merged and normalized operation options",
+      "runtime": "typescript",
+      "command": "pnpm test",
+      "evidence": [
+        "12 configuration-loader tests passed"
+      ],
+      "limits": [
+        "The tests cover the config module, not every CLI flag combination"
+      ],
+      "next": "Add CLI-level tests for config precedence and invalid values"
+    },
+    {
+      "id": "C23",
+      "status": "PARTIAL",
+      "entrypoint": "packages/core/src/output/issues.ts and packages/core/src/output/emit.ts",
+      "input": "Snapshot or validation result",
+      "output": "Issue/log files and text/JSON summaries",
+      "runtime": "typescript",
+      "command": "pnpm test",
+      "evidence": [
+        "CLI integration generated issue and log artifacts during the full workspace run"
+      ],
+      "limits": [
+        "Failure exit-code semantics are not yet covered for every command"
+      ],
+      "next": "Test machine-readable output and exit codes from the installed CLI"
+    },
+    {
+      "id": "C24",
+      "status": "PARTIAL",
+      "entrypoint": "packages/core/src/query/html-query.ts inspect functions",
+      "input": "HTML or URL with outline, locate, count or markdown operation",
+      "output": "Structured page outline, text hits, counts or Markdown",
+      "runtime": "typescript",
+      "command": "pnpm test",
+      "evidence": [
+        "HTML query suite passed in the core test suite"
+      ],
+      "limits": [
+        "Static query results do not cover all client-rendered states"
+      ],
+      "next": "Verify inspect against a rendered local SPA state"
+    },
+    {
+      "id": "C25",
+      "status": "PARTIAL",
+      "entrypoint": "packages/core/src/query/html-query.ts toMarkdown",
+      "input": "Parsed HTML structure",
+      "output": "Markdown page view",
+      "runtime": "typescript",
+      "command": "pnpm test",
+      "evidence": [
+        "HTML query and Markdown-related assertions passed in core tests"
+      ],
+      "limits": [
+        "Formatting is a structural summary and not a full interaction transcript"
+      ],
+      "next": "Add representative nested and accessible-content fixtures"
+    },
+    {
+      "id": "C26",
+      "status": "PARTIAL",
+      "entrypoint": "packages/core/src/query/query-engine.ts",
+      "input": "CSS selector, row rules and output columns",
+      "output": "Text, attribute, table and aggregate results",
+      "runtime": "typescript",
+      "command": "pnpm test",
+      "evidence": [
+        "Query-engine and HTML-query suites passed"
+      ],
+      "limits": [
+        "Static HTML parsing does not represent post-interaction DOM changes"
+      ],
+      "next": "Run against a browser-captured state fixture"
+    },
+    {
+      "id": "C27",
+      "status": "PARTIAL",
+      "entrypoint": "packages/core/src/query/expr.ts and packages/core/src/query/emit.ts",
+      "input": "Rows, where expression and requested output format",
+      "output": "Filtered JSON, TSV or text records",
+      "runtime": "typescript",
+      "command": "pnpm test",
+      "evidence": [
+        "Expression and emit test suites passed"
+      ],
+      "limits": [
+        "Expression language is constrained and is not arbitrary script execution"
+      ],
+      "next": "Add CLI smoke cases for JSON and TSV output and invalid expressions"
+    },
+    {
+      "id": "C54",
+      "status": "PARTIAL",
+      "entrypoint": "scripts/audit/capture.mjs",
+      "input": "scripts/audit/example.json reference/clone URLs, cases, landmarks and states",
+      "output": "Paired JSON samples, PNG captures, report.json and index.html",
+      "runtime": "node",
+      "command": "CHROME_PATH=/usr/bin/google-chrome pnpm test:audit",
+      "evidence": [
+        "7 Node tests passed",
+        "/tmp/webclone-audit-mlN7Oy/good/report.json"
+      ],
+      "limits": [
+        "Only configured landmarks, states and viewports are measured"
+      ],
+      "next": "Validate route and state manifests against a real clone task"
+    },
+    {
+      "id": "C55",
+      "status": "PARTIAL",
+      "entrypoint": "scripts/audit/capture.mjs stateSteps",
+      "input": "Configured hover/focus/click/press state steps",
+      "output": "State-specific paired screenshots and measurements",
+      "runtime": "node",
+      "command": "CHROME_PATH=/usr/bin/google-chrome pnpm test:audit",
+      "evidence": [
+        "Real-browser hover fixture confirms the panel opens",
+        "/tmp/webclone-audit-mlN7Oy/good/compact-hover-clone.png"
+      ],
+      "limits": [
+        "Only configured actions execute; full keyboard/touch behavior is not enumerated"
+      ],
+      "next": "Add touch and keyboard-only recipes where the target task needs them"
+    },
+    {
+      "id": "C56",
+      "status": "PARTIAL",
+      "entrypoint": "scripts/audit/capture.mjs stateSteps",
+      "input": "Configured scroll position, waits and visibility assertions",
+      "output": "Scroll-state samples and assertion failures",
+      "runtime": "node",
+      "command": "CHROME_PATH=/usr/bin/google-chrome pnpm test:audit",
+      "evidence": [
+        "Desktop and compact scroll fixtures captured in the paired audit report"
+      ],
+      "limits": [
+        "Scroll action uses window.scrollTo and does not represent real wheel/touch scrolling"
+      ],
+      "next": "Add a real wheel-input action and verify smooth-scroll transitions"
+    },
+    {
+      "id": "C57",
+      "status": "PARTIAL",
+      "entrypoint": "scripts/audit/capture.mjs external CDP mode",
+      "input": "Existing CDP endpoint and two exact-URL tabs",
+      "output": "Measurements without closing the attached browser",
+      "runtime": "node",
+      "command": "CHROME_PATH=/usr/bin/google-chrome pnpm test:audit",
+      "evidence": [
+        "External observation evidence: /tmp/webclone-observation-UYwSwL"
+      ],
+      "limits": [
+        "The test uses controlled local fixture tabs and one configured state"
+      ],
+      "next": "Document safe, repeatable capture of user-prepared authenticated tabs"
+    },
+    {
+      "id": "C58",
+      "status": "PARTIAL",
+      "entrypoint": "scripts/audit/compare.mjs",
+      "input": "Paired samples and explicit tolerances",
+      "output": "Environment, geometry, style and destination checks with raw failures",
+      "runtime": "node",
+      "command": "CHROME_PATH=/usr/bin/google-chrome pnpm test:audit",
+      "evidence": [
+        "Unit checks reject missing landmarks, DPR mismatch and wrong destinations",
+        "Browser fixture detects deliberate 12px drift and HTTP 503"
+      ],
+      "limits": [
+        "Only configured properties and landmarks are compared"
+      ],
+      "next": "Keep per-task landmark specs tied to their route/state manifest"
+    },
+    {
+      "id": "C59",
+      "status": "PARTIAL",
+      "entrypoint": "scripts/audit/compare.mjs relativeTo",
+      "input": "Landmark geometry and selected ancestor relationship",
+      "output": "Raw and relative errors as separate checks",
+      "runtime": "node",
+      "command": "CHROME_PATH=/usr/bin/google-chrome pnpm test:audit",
+      "evidence": [
+        "Unit test confirms relative coordinates pass while shared raw drift fails"
+      ],
+      "limits": [
+        "Ancestor selection must be declared in the audit spec"
+      ],
+      "next": "Use the actual common ancestor from the component brief"
+    },
+    {
+      "id": "C60",
+      "status": "PARTIAL",
+      "entrypoint": "scripts/audit/css-sources.mjs",
+      "input": "Measured page, semantic node and style failure",
+      "output": "Matched CSS rule candidates, stylesheet locations, inline/inherited/pseudo candidates",
+      "runtime": "node",
+      "command": "CHROME_PATH=/usr/bin/google-chrome pnpm test:audit:advanced",
+      "evidence": [
+        "4 advanced audit tests passed",
+        "/tmp/css-source-audit-mhaSnt/report.json"
+      ],
+      "limits": [
+        "Candidates do not resolve the final cascade winner or source maps"
+      ],
+      "next": "Preserve candidate wording and do not report a definitive winner"
+    },
+    {
+      "id": "C61",
+      "status": "PARTIAL",
+      "entrypoint": "scripts/audit/native-zoom.mjs",
+      "input": "X11 Chrome audit spec and configured native zoom levels",
+      "output": "Browser menu frames, viewport/DPR verification and restored baseline",
+      "runtime": "node",
+      "command": "CHROME_PATH=/usr/bin/google-chrome pnpm test:audit:advanced",
+      "evidence": [
+        "PASS across 13 native zoom levels",
+        "/tmp/native-zoom-audit-t3DTFc/native-report.json"
+      ],
+      "limits": [
+        "Requires Linux/X11 and tests only the supplied levels and configured pages"
+      ],
+      "next": "Run only on supported X11 hosts and retain NOT_RUN elsewhere"
+    },
+    {
+      "id": "C62",
+      "status": "PARTIAL",
+      "entrypoint": "scripts/python/pixel-diff.py",
+      "input": "Paired PNG/JPEG files or paired crop directories",
+      "output": "Grid match score, pixel difference, heatmap and directory summary",
+      "runtime": "python",
+      "command": "pnpm test:audit:pixel",
+      "evidence": [
+        "4 Python fixture tests passed"
+      ],
+      "limits": [
+        "Only fixture semantics were verified; tool has not been ported to the chosen Node runtime"
+      ],
+      "next": "Port with matching fixtures before removing Python"
+    },
+    {
+      "id": "C63",
+      "status": "UNVERIFIED",
+      "entrypoint": "scripts/pixel-diff.py",
+      "input": "Two images",
+      "output": "Legacy comparison metrics and heatmap",
+      "runtime": "python",
+      "command": "Not run in this verification pass",
+      "limits": [
+        "Separate legacy implementation may disagree with C62"
+      ],
+      "next": "Compare against the same fixtures as C62, then migrate or retire"
+    },
+    {
+      "id": "C64",
+      "status": "PARTIAL",
+      "entrypoint": "scripts/audit/visual_board.py",
+      "input": "Paired audit report and image evidence",
+      "output": "Review HTML, overview, 1:1 crops and visual-review.json template",
+      "runtime": "python",
+      "command": "python3 scripts/audit/visual_board.py --report /tmp/webclone-audit-mlN7Oy/good/report.json --out /tmp/webclone-visual-board-2026-12-06",
+      "evidence": [
+        "Generated a worksheet for 6 paired samples",
+        "visualReview remains NOT_RUN"
+      ],
+      "limits": [
+        "Generating a board does not perform visual review"
+      ],
+      "next": "Port the worksheet generator to Node and keep the actual review step explicit"
+    },
+    {
+      "id": "C65",
+      "status": "UNVERIFIED",
+      "entrypoint": "references/visual-review.md",
+      "input": "Actual paired images and reviewer observation notes",
+      "output": "Visual findings, hypotheses and review status",
+      "runtime": "markdown",
+      "command": "Not run; no visual judgement was recorded in this verification pass",
+      "evidence": [
+        "/tmp/webclone-visual-board-2026-12-06/visual-review.json remains NOT_RUN"
+      ],
+      "limits": [
+        "Numeric and image generation tests cannot certify visual judgement"
+      ],
+      "next": "Perform an explicit image inspection and record findings when the workflow requires it"
+    },
+    {
+      "id": "C71",
+      "status": "PARTIAL",
+      "entrypoint": "package scripts, Turbo tasks and workspace test suites",
+      "input": "Current source and declared fixtures",
+      "output": "Build, typecheck and package test results",
+      "runtime": "mixed",
+      "command": "pnpm build; pnpm typecheck; CHROME_PATH=/usr/bin/google-chrome pnpm test",
+      "evidence": [
+        "All 7 workspace builds succeeded",
+        "All 8 typecheck tasks succeeded",
+        "Current full-workspace run passed: CHROME_PATH=/usr/bin/google-chrome pnpm test completed with 10 successful Turbo tasks; core package reported 24 files and 488 tests; pnpm typecheck passed 8 tasks",
+        "pnpm test:capabilities passed 9 Node tests for extraction validation, CLI wrapper routing, and retired synchronizer behavior"
+      ],
+      "limits": [
+        "Passing tool tests do not prove every capability or a complete clone workflow"
+      ],
+      "next": "Continue the ordered capability audit and add per-capability fixtures"
+    },
+    {
+      "id": "C39",
+      "status": "PARTIAL",
+      "entrypoint": "scripts/js/validate-extraction.js",
+      "input": "JSON structure emitted by extract-structure-v2.js",
+      "output": "Validation report with errors, warnings, and nonzero exit status for invalid input",
+      "runtime": "node",
+      "command": "node --test scripts/js/validate-extraction.test.mjs",
+      "evidence": [
+        "4 tests passed for valid structure, empty/array/null roots, malformed nested nodes, zero-size warnings, and CLI exit codes"
+      ],
+      "limits": [
+        "Validates recursive DOM structure only; does not validate CSSOM, links, screenshots, or semantic completeness"
+      ],
+      "next": "Add a versioned structure schema and validate it against browser-generated fixtures"
+    },
+    {
+      "id": "C68",
+      "status": "PARTIAL",
+      "entrypoint": "scripts/wrappers/{snapshot,inspect,query,codegen,serve,validate}.mjs",
+      "input": "CLI arguments for each wrapper",
+      "output": "Forwarded calls to the matching web-clone CLI command",
+      "runtime": "node",
+      "command": "pnpm test:capabilities",
+      "evidence": [
+        "Wrapper smoke tests confirm expected CLI help/command routing for snapshot, inspect, query, codegen, serve and validate",
+        "Fixed URL-only snapshot invocation, codegen option naming and required framework selection, serve usage and validate subcommand; direct argument passing no longer uses a shell"
+      ],
+      "limits": [
+        "Help routing does not prove a real page workflow through every wrapper",
+        "Windows process launch behavior was not tested"
+      ],
+      "next": "Run snapshot, inspect, query and validate against a local fixture through the wrappers"
+    },
+    {
+      "id": "C69",
+      "status": "RETIRED",
+      "entrypoint": "scripts/wrappers/sync-skills.mjs and sync-agent-rules.sh",
+      "input": "Legacy platform-copy invocation",
+      "output": "Explicit retired message and exit code 2; no generated files",
+      "runtime": "mixed",
+      "command": "node --test scripts/wrappers/wrappers.test.mjs",
+      "evidence": [
+        "Both original synchronizers fail because their configured source paths do not exist",
+        "Retired entrypoints now fail closed and the regression test checks both exit codes"
+      ],
+      "limits": [
+        "Platform-specific generation remains unavailable until target formats and a source workflow are validated"
+      ],
+      "next": "Keep root SKILL.md canonical; add a platform generator only with verified target requirements"
+    }
+  ]
+}

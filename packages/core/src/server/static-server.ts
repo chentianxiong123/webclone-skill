@@ -8,9 +8,9 @@
  * - Optional reverse proxy for runtime API requests (--proxy mode)
  */
 
-import { createReadStream, statSync } from 'node:fs';
-import { join } from 'node:path';
-import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { createReadStream, realpathSync, statSync } from 'node:fs';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { request as httpRequest } from 'node:http';
 import { request as httpsRequest } from 'node:https';
 
@@ -135,8 +135,9 @@ function proxyRequest(
  * headers. When `proxy` is enabled and `originUrl` is provided, requests that
  * don't match a static file are reverse-proxied to the original server.
  */
-export function startSnapshotServer(rootDir: string, options: SnapshotServerOptions): void {
+export function startSnapshotServer(rootDir: string, options: SnapshotServerOptions): Server {
   const { port, originUrl, proxy } = options;
+  const resolvedRoot = realpathSync(rootDir);
 
   const server = createServer((req: IncomingMessage, res: ServerResponse) => {
     // ── CORS preflight ────────────────────────────────────────────────
@@ -151,22 +152,41 @@ export function startSnapshotServer(rootDir: string, options: SnapshotServerOpti
       return;
     }
 
-    let urlPath = req.url || '/';
-    // Strip query string for file lookup
-    const queryIdx = urlPath.indexOf('?');
-    if (queryIdx !== -1) urlPath = urlPath.substring(0, queryIdx);
+    const requestTarget = req.url || '/';
+    const queryIdx = requestTarget.indexOf('?');
+    const rawPath = queryIdx === -1 ? requestTarget : requestTarget.substring(0, queryIdx);
+    let urlPath: string;
+    try {
+      urlPath = decodeURIComponent(rawPath);
+    } catch {
+      res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Malformed URL path');
+      return;
+    }
 
-    // Normalize: default to index.html for directories
-    const filePath = urlPath.endsWith('/')
-      ? join(rootDir, urlPath, 'index.html')
-      : join(rootDir, urlPath);
-
-    const ext = filePath.substring(filePath.lastIndexOf('.')).toLowerCase();
-    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    const candidatePath = resolve(resolvedRoot, '.' + urlPath);
+    const relativePath = relative(resolvedRoot, candidatePath);
+    if (relativePath === '..' || relativePath.startsWith('..' + sep) || isAbsolute(relativePath)) {
+      res.writeHead(404, {
+        'Content-Type': 'text/plain',
+        'access-control-allow-origin': '*',
+      });
+      res.end('Not Found');
+      return;
+    }
+    const candidateFile = urlPath.endsWith('/') ? join(candidatePath, 'index.html') : candidatePath;
 
     // ── Try static file ───────────────────────────────────────────────
     try {
+      const filePath = realpathSync(candidateFile);
+      const realRelativePath = relative(resolvedRoot, filePath);
+      if (realRelativePath === '..' || realRelativePath.startsWith('..' + sep) || isAbsolute(realRelativePath)) {
+        throw new Error('Resolved path is outside the snapshot root');
+      }
       const stats = statSync(filePath);
+      if (!stats.isFile()) throw new Error('Requested path is not a file');
+      const ext = filePath.substring(filePath.lastIndexOf('.')).toLowerCase();
+      const contentType = MIME_TYPES[ext] || 'application/octet-stream';
       const mtime = stats.mtime.toUTCString();
       const etag = `"${stats.size}-${stats.mtimeMs.toString(16)}"`;
 
@@ -227,10 +247,13 @@ export function startSnapshotServer(rootDir: string, options: SnapshotServerOpti
   });
 
   server.listen(port, () => {
-    process.stdout.write(`\n  Snapshot served at: http://localhost:${port}\n`);
+    const address = server.address();
+    const actualPort = address && typeof address === 'object' ? address.port : port;
+    process.stdout.write('\n  Snapshot served at: http://localhost:' + actualPort + '\n');
     if (proxy && originUrl) {
       process.stdout.write(`  Proxy origin: ${originUrl}\n`);
     }
     process.stdout.write(`  Press Ctrl+C to stop.\n\n`);
   });
+  return server;
 }

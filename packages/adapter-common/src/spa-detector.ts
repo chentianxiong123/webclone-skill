@@ -487,14 +487,15 @@ export async function waitForSpaHydration(
       };
     });
 
-    isHydrated =
+    isHydrated = Boolean(
       hydrationCheck.nuxtHydrated ||
       hydrationCheck.nextHydrated ||
       hydrationCheck.vueHydrated ||
       hydrationCheck.reactHydrated ||
       hydrationCheck.angularHydrated ||
       hydrationCheck.sveltekitHydrated ||
-      hydrationCheck.astroHydrated;
+      hydrationCheck.astroHydrated
+    );
 
     if (isHydrated) {
       markers.push('hydration-confirmed');

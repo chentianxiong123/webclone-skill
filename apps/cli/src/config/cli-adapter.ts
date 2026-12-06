@@ -18,6 +18,7 @@ function envFallback(name: string, cliValue: number): number {
 
 /** Raw key-value pairs produced by Commander (all strings). */
 export interface CommanderOpts {
+  verbose?: boolean;
   output: string;
   mode: string;
   maxAssets: string;
