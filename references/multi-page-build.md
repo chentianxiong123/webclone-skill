@@ -2,6 +2,8 @@
 
 Use this workflow when a task covers several routes or when a consequential visual/interaction choice has multiple plausible implementations. It turns the request into explicit route coverage, source states, file ownership, shared contracts, and observable acceptance checks.
 
+This is an optional implementation method and static plan validator. Build units, owners and waves describe dependencies for a human or external workflow; they do not create agents, run jobs, allocate models or authorize delegation. One agent can execute the same plan. The current schema describes browser pages with source URLs; do not force phone/desktop evidence into invented URLs. Use the brief in [application reproduction](application-reproduction.md) for those directions.
+
 ## Plan the work
 
 Copy `references/clone-plan.example.json` to a temporary task workspace and replace the sample data. Each page records its reference URL, canonical local pathname, observed states, exact owned files, shared components, and one build-unit owner. Query strings and fragments that only select a state belong in `states`; genuinely distinct pages need distinct local routes.
@@ -24,7 +26,7 @@ Build against working frontend states without making complete offline operation 
 
 ## Build complete routes
 
-Establish the shared foundation and observed component states first. Implement every requested route as a coherent first pass using the real project router, data, assets, and local navigation. Keep the canonical route, state list, viewport evidence, and destination files attached to each page brief. Then run the same build and route smoke checks across the complete route set before visual repair.
+Establish the outer layout rules and observed states first. Implement with the real project router, data, assets and local navigation. A route may be completed region by region; verify each region in the assembled page rather than waiting for a whole-site pass. Extract reusable components where they help the task, without making a component library a prerequisite. Keep the canonical route, state list, viewport evidence and destination files attached to each page brief. Run the relevant build and route checks after integration.
 
 ## Compare alternative implementations
 

@@ -1,14 +1,20 @@
 # 全部能力、边界与建设顺序
 
-2026-12-05 根据源码、CLI 帮助、构建和指定测试盘点。根 SKILL.md 是执行入口；历史实践见 [toolkit-review.md](toolkit-review.md)。
+2026-12-05 根据源码、CLI 帮助、构建和指定测试盘点；2026-12-08 更新项目职责和输出方向，未据此升级运行能力状态。根 SKILL.md 是执行入口；历史实践见 [toolkit-review.md](toolkit-review.md)。
 
 历史能力平铺和当前汇总见[能力清单](capability-inventory.md)、[基线逐文件索引](capability-files.md)及[上游核对/语言选择](upstream-review-2026-12-05.md)。当前 canonical workflow 已加入可执行的多页面规划，以及按相同证据构建和比选候选实现；它仍需在真实多页面任务中完成端到端验收。
 
 ## 目标与闭环
 
-服务两类任务：从可信参考创建前端；在已有前端修正视觉与交互。闭环为：参考/范围 → 真站观察 → 单页本地参考（快照/静态反代）→ 同状态取样与识图 → 语义节点映射 → 布局规则假设 → 实现 → 配对测量与实际看图 → 真站证据复核与功能回归 → 证据交接与实例释放。
+当前优先建设[第一手材料采集](materials.md)：结构树、区域身份、声明关系、计算样式/CSSOM、截图、资源及操作前后状态。实现阶段保留方法，暂不推进目标工程生成；仅采集任务交付材料与缺口即可结束。
 
-新克隆流程接入[逐页本地参考](snapshot.md#local-reference-static-serving-and-reverse-proxy)，已有页面小修可直接使用真站证据。前端可用性按任务状态判断，完整离线命中率不是必需门槛；缺图和远端数据状态单独记录。全量 DOM、视觉 API 和代码生成器按需使用。已有应用沿用自己的路由、数据、素材与运行环境。自动化负责测量，模型负责推理、实现与图像判断。当前没有自动完成任意网站克隆的总调度器。
+定位为界面与应用复现的工具包和说明书，提供工具、脚本、skill 方法、开发流程、测试手段与经验。当前落地主要是浏览器参考的新建/对齐；支持范围延伸到目标工程的后端接入及单应用交付方法。手机/桌面参考与 Web 封装交付是未来方向，原生采集、打包和系统集成尚未验收。具体职责与交接见[应用复现](application-reproduction.md)。
+
+浏览器闭环为：参考/范围 → 真站观察 → 单页本地参考（快照/静态反代）→ 同状态取样与识图 → 区域映射与布局规则 → 逐区域实现并放回整页 → 所需业务接入 → 配对测量与实际看图 → 真站证据复核与功能回归 → 证据交接与实例释放。外观、响应式、行为、源码和运行结果是目标；不要求跟随参考技术栈或先建设组件体系。
+
+新克隆流程接入[逐页本地参考](snapshot.md#local-reference-static-serving-and-reverse-proxy)，已有页面小修可直接使用真站证据。前端可用性按任务状态判断，完整离线命中率不是必需门槛；缺图和远端数据状态单独记录。全量 DOM、视觉 API 和代码生成器按需使用。已有应用沿用自己的路由、数据、素材与运行环境。工具执行采集和测量，调用方负责推理、实现与图像判断。agent 调度、模型分配、任务队列和工作流引擎属于外部项目；本工具包提供静态规划检查与有界执行工具。
+
+输出重点维护 Vue 3、React；其他现有框架冻结扩展。[HTMX + Alpine](htmx-alpine.md)探索界面预开发、服务端 HTML 片段接入及单应用交付，目前只有设计方法，没有生成器或完整实例通过的证据。
 
 ## 当前全部能力
 
@@ -23,9 +29,10 @@
 | 校验/清理/转换  | CLI validate、clean、--convert-local：资源完整性、清理、可选重下载、本地生成                                                | 帮助与源码已核；清理不自动执行                          |
 | 快照服务/代理   | core/server、--serve --run：逐页本地参考，接入提取、构建与配对审计；也可复用生成的 server.js                                  | 流程已接入；按可用状态使用，本次未新增运行验收          |
 | 结构观察/查询   | inspect/query：outline、定位、计数、Markdown、选择器、行、表格、表达式、输出格式                                            | parser/query 5 文件 145 项单测过；非全状态渲染审计      |
-| 组件分析/生成   | core/transform、codegen：DOM/CSS/JS 分析，Vue/React/Angular/Svelte/jQuery，草稿与共享逻辑                                   | 7 文件 102 项单测过；站点构建/业务另验                  |
+| 组件分析/生成   | core/transform、codegen：DOM/CSS/JS 分析、草稿与共享逻辑；Vue 3/React 维护，其余现有框架冻结                                   | 7 文件 102 项单测过；站点构建/业务另验                  |
 | 独立 Node 提取  | scripts/js：结构、CSSOM、视觉清单、链接、shadow、懒加载、截图                                                               | 有实现；字段/参数不统一，不可直接注入 page.evaluate     |
 | Node 页面提取    | scripts/js/extract-page.mjs：DOM/选定样式/矩形、截图、多视口、storage state 或复用现有 Page                         | 部分验收；不含 CSSOM、CDP、资源采集、懒加载及交互状态    |
+| 第一手材料采集 | scripts/materials/capture.mjs：单侧主文档材料包、声明身份/关系、连续动作前后样本、样式/CSSOM、资源字节归档 | 本地浏览器 fixture 验证；真实站点与跨上下文完整性未验，非源码生成 |
 | 多模态识别      | identify-boundaries、component-boundary-pipeline：API 边界候选、DOM映射、裁图、mock                                         | 实验；真实 API 未验；pipeline 映射有脚本兼容阻断        |
 | 提取交接/骨架   | component_package、placeholder-skeleton-generator：manifest、tokens、文字/截图、Vue骨架                                     | 有实现，依赖旧字段；骨架非页面完成                      |
 | 配对审计        | audit/capture、compare：多视口；hover/focus/click/press/scroll/wait；节点/可见性/样式/href、原始误差、祖先诊断、已有CDP标签 | 已验证；仅配置范围，不自动遍历全站                      |

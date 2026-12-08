@@ -1,8 +1,14 @@
 # webclone-skill
 
+The current priority is **first-hand interface materials**, before target-source generation. [Material capture](references/materials.md) records structure, styles, screenshots, resources and action-linked states in a portable file bundle. Run `node scripts/materials/capture.mjs --config recipe.json --out /tmp/materials-run` from the source workspace. Agent scheduling remains external.
+
 See the [capability map and roadmap](references/capability-map.md) for features, verification boundaries and unfinished work. The active alignment workflow uses Node; retired Python aggregation and platform-sync entrypoints are not part of its runtime.
 
-Pi Agent Skill for AI-driven website cloning.
+Output maintenance focuses on **Vue 3 and React**. Other existing framework generators are frozen and retained. **HTMX + Alpine.js** is the experimental focus; see [target status](references/codegen.md#output-targets-and-maintenance-scope) and [the proposed implementation model](references/htmx-alpine.md). No HTMX generator is implemented yet.
+
+A toolkit and skill manual for reproducing interfaces and applications with Web technology: tools, scripts, development methods, testing techniques and evidence-backed findings. External agents and workflow systems call the toolkit and own scheduling. Backend integration and single-application delivery are part of the toolkit's methods and extension scope.
+
+The reference implementation does not dictate the output stack. Browser capture/alignment is the current executable core; phone/desktop reference capture and packaged delivery remain future extensions. See [scope, fragment-by-fragment implementation and handoff](references/application-reproduction.md). The existing repository and skill names remain stable.
 
 **Measure states, extract evidence, then generate or align code.** Snapshots support repeatable local inspection after their fidelity is checked; they do not recover unavailable authentication, blocked APIs, or unrecorded interactions.
 
@@ -43,29 +49,19 @@ cp -r webclone-skill ~/.pi/agent/skills/clone-website
 ## Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                        webclone-skill                            │
-│                                                                   │
-│  ┌──────────────┐   ┌──────────────┐   ┌─────────────────────┐  │
-│  │  web-clone   │   │ Extraction   │   │  AI Code Generation │  │
-│  │   engine     │──▶│   scripts    │──▶│                     │  │
-│  │              │   │  (13 scripts)│   │  HTML / Vue / Next  │  │
-│  │ Snapshot +   │   │              │   │                     │  │
-│  │ API proxy    │   │ DOM · CSS    │   │  ← SKILL.md drives │  │
-│  └──────────────┘   │ Interactions │   │  AI agent dispatch  │  │
-│         │           │ States       │   └─────────────────────┘  │
-│         ▼           └──────────────┘              │              │
-│  ┌──────────────┐                                ▼              │
-│  │ ./snapshot/  │                          ┌─────────────┐      │
-│  │ index.html   │                          │ ./output/   │      │
-│  │ assets/      │                          │ index.html  │      │
-│  │ server.js    │                          │ server.js   │      │
-│  └──────────────┘                          └─────────────┘      │
-│                                                                   │
-│  ┌─────────────────────────────────────────────────────────────┐│
-│  │  Verification: paired audit + visual review         ││
-│  └─────────────────────────────────────────────────────────────┘│
-└─────────────────────────────────────────────────────────────────┘
+External caller: human / agent / workflow system
+    | task scope, reference evidence, target project
+    v
+webclone-skill: tools + scripts + instructions
+    |-- Observe: browser capture, snapshots, DOM/CSS inspection
+    |-- Implement: source-generation tools, templates and methods
+    |-- Verify: paired audit, image review, behavior checks
+    |-- Handoff: artifacts, reports, limits and cleanup ownership
+    v
+Target application: editable Web source + requested backend
+    | browser delivery; packaged desktop/mobile is a future extension
+    v
+Results and evidence returned to caller
 ```
 
 ---
@@ -82,7 +78,7 @@ webclone-skill/
 │
 ├─ packages/                   ← web-clone TypeScript monorepo
 │  ├─ core/        ← Snapshot core (fetch, parse, assemble, convert)
-│  ├─ codegen/     ← Framework code generators (Vue/React/Angular/Svelte)
+│  ├─ codegen/     ← Vue/React generators + frozen legacy targets
 │  ├─ adapter-playwright/  ← Playwright browser adapter
 │  ├─ adapter-puppeteer/   ← Puppeteer browser adapter
 │  └─ adapter-common/      ← Shared adapter utilities
@@ -123,22 +119,26 @@ webclone-skill/
 | Step      | New clone                                                          | Existing frontend alignment                 |
 | --------- | ------------------------------------------------------------------ | ------------------------------------------- |
 | Reference | Snapshot and verify fidelity, or use authorized live page          | Verify the supplied reference state         |
-| Extract   | Select useful DOM/CSS inventory                                    | Map equivalent semantic landmarks           |
+| Extract   | Capture a portable material bundle with action-linked states       | Capture relevant evidence and semantic landmarks |
 | Contract  | Record measured/inferred/unknown values and states                 | Same; trace actual route/source entry       |
 | Implement | Generate or write components                                       | Modify existing layout rules and data flows |
 | Verify    | Paired state audit, regional pixel diagnostics, behavior and build | Same; retain raw errors and untested scope  |
 
 Native zoom and account acceptance are separate experiments. The number of extraction files is not an acceptance criterion.
 
+Collection-only tasks end after the evidence bundle, coverage report and owned-instance cleanup. Implement/Verify against a target application belongs to a later requested task.
+
 ---
 
 ## Output Options
 
-| Option        | Output                            | Best For                   |
-| ------------- | --------------------------------- | -------------------------- |
-| A: Standalone | Single `index.html` + `server.js` | Fastest, zero dependencies |
-| B: Vue 3      | Vue 3 + TypeScript project        | Component-based apps       |
-| C: Next.js    | Next.js project from template     | Production full-stack      |
+| Path | Status |
+| ---- | ------ |
+| Standalone snapshot + local server | Reference capture/serving; separate from target application generation |
+| Vue 3 / React | Maintained component drafts; project integration and build acceptance still required |
+| Next.js starter | Retained React template; not evidence of a verified full-stack generator |
+| Angular / Svelte / jQuery / Vue 2 | Frozen existing implementations |
+| HTMX + Alpine.js | Experimental predevelopment, backend-fragment and single-application delivery methods; no generator target yet |
 
 ---
 

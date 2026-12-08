@@ -1,0 +1,77 @@
+# 第一手界面材料采集
+
+当前优先级：取到可追溯、可独立读取的结构、样式、资源、状态和操作证据；源码生成属于后续消费环节。本入口不生成页面、不调用模型、不调度 agent。
+
+## 入口与条件
+
+从源码工作区运行，需要仓库依赖和可启动的浏览器。沿用系统 Chrome 优先策略。当前脚本尚未纳入发布 CLI 的安装包，不把源码可执行误称为用户安装包已支持。
+
+```bash
+node scripts/materials/capture.mjs --config /tmp/recipe.json --out /tmp/materials-run
+```
+
+可加 `--executable /path/to/chrome`、`--storage-state /private/session.json`。输出目录必须为空，避免覆盖或混入旧材料。会话文件仅用来创建浏览器上下文，不复制 cookies、请求头、存储状态文件。页面文字、图片、CSS、URL 本身仍可能包含私人信息，材料按来源条件保管；不宣称自动脱敏。
+
+参考配置为 [example.json](../scripts/materials/example.json)，选择器对应仓库的 [测试页](../fixtures/materials/reference.html)，不是任意网站的通用选择器。真实采集须先改成目标 URL、区域与动作。`node --test scripts/materials/materials.test.mjs` 会启动本地 fixture 服务、验证采集，再释放自己的服务和临时目录。
+
+## 输入约定
+
+`schemaVersion: 1`；`url` 为 HTTP(S) 地址。可指定 `viewport`、`ready`（唯一命中的主文档 CSS 选择器）、`authentication`、`dataCondition`。登录/数据标签是调用方声明，不是采集器自动证明的事实。
+
+- `entities`：`id`、`kind`、`selector`，可加逻辑 `parent`。ID 是材料清单中的身份；CSS 定位只对本次参考负责。可传空数组先采全页，之后再补区域身份；本版不自动识别全部组件。
+- `relations`：`from`、`type`、`to`，保存为 DECLARED，不因执行一次动作就自动升级为因果事实。
+- `actions`：按数组顺序在同一页面连续执行，独立 `id`；支持 hover、click、focus、fill、press、scroll。除全页 scroll 外必须给实体 `target`。fill 给 `value`，press 给 `key`，scroll 给 `y` 和可选 `x`。
+- `expect`：动作中可加“实体 ID → 可见性布尔值”映射。用于等待结果并检查；不提供时结果为 NOT_RUN，仍记录观察到的差异。
+- 超时与上限：默认 `timeoutMs=10000`、`settleMs=150`、`maxNodes=15000`、`maxDepth=80`、`maxTextLength=2000`、`maxCssBytes=1000000`；超限与无法采集的内容明确记录，不静默视为完整。
+
+动作 ID 与实体 ID 限字母开头的字母/数字/下划线/连字符，避免输出路径歧义。最多 200 个动作、5000 个实体。选择器需使用原生 CSS，不是 Playwright 扩展语法；主文档以外的内容不在本版定位范围。
+
+## 材料结构
+
+```text
+materials-run/
+  manifest.json               来源、会话类型、范围、索引、状态与缺口
+  entities.json               逻辑身份及定位声明
+  relations.json              带类型的声明关系
+  actions.jsonl               STARTED / FINISHED 操作事件
+  transitions.json            前后采集 ID、差异及预期检查结果
+  captures/
+    000-initial/
+      context.json            URL、视口/DPR、滚动、焦点、字体/图像状态
+      dom.json                根 ID、扁平节点表、父子引用、属性/文字/几何
+      styles.json             选定计算样式及 before/after，按样式内容复用
+      stylesheets.json        可访问的 CSSOM 规则、媒体条件、不可访问记录
+      observations.json       每个逻辑实体在此状态下的定位与观察
+      screenshot.png          当时的视口截图
+    001-open/ ...             每个动作后保存独立完整材料，不依赖差量还原
+  assets/
+    index.json                资源响应、各状态资源引用、未归档 URL 与限制
+    <sha256>                  浏览器实际取得的图片、样式表、字体字节
+```
+
+所有文件引用相对材料根目录；整体移动后仍可读取。DOM 节点 ID 只在单份采集中有效，逻辑实体通过 observations 关联本次节点。不要拿 n20 当跨状态身份。树负责结构，relations 负责逻辑关系，transitions 负责操作前后关联；无需图数据库。
+
+资源只归档页面自身已请求的 image/stylesheet/font 响应，不额外抓取 URL，不采视频。字节以 SHA-256 文件名去重，不依赖 URL 后缀；脚本仅记录外链引用，暂不保存脚本源码。单响应 4 MiB、累计处理字节 20 MiB、最多 150 个响应，超限保留状态。大小限制约束归档存储，不能保证浏览器网络下载量。复用已打开 Page 时，过去已加载资源可能无法取得响应字节，索引明确列为未归档，不偷偷重新请求。
+
+## 状态与结果语义
+
+manifest 的 COMPLETE 表示本配置的采集序列完成且已记录范围内没有已知材料缺口，不表示整站覆盖或视觉通过；PARTIAL 表示材料截断、跨上下文内容缺失、资源未归档或预期不满足；BLOCKED 表示无法完成采集/动作序列。CLI 分别退出 0 / 1 / 2。初始状态无法取得时仍尽量保存阻断说明。
+
+操作执行、观察变化和预期判断分开保存：
+
+- execution：COMPLETED / BLOCKED。重复匹配或目标缺失会阻断，不静默点击第一个；动作阻断后停止后续序列。
+- observation：CHANGE_OBSERVED / NO_CHANGE_OBSERVED / INCOMPLETE。比较结构、几何、选定样式、CSSOM、实体文字/值和相关页面条件；只代表前后样本差异，causality 始终标 UNPROVEN。
+- expectation：PASS / FAIL / BLOCKED / NOT_RUN。本版只支持显式可见性约定，且可见性是尺寸/样式/祖先透明度的启发式，不保证未被遮挡或能命中点击。
+
+发现变化不等于预期通过；没有发现变化也不等于没有交互。轮播、时钟和异步加载会自己变化，本版没有无操作对照与因果识别。截图保留供实际审阅，不自动做像素判断。
+
+## 本版边界
+
+- 主文档 light DOM；iframe、开放 Shadow Root 被发现后记录缺口，不进入其内部；无法承诺发现封闭 Shadow Root。
+- DOM 有筛选属性和文字上限；脚本/style/template 等节点不进入结构树，样式规则另存。密码、hidden、file 输入值不保存，普通输入值和可见文字仍是材料的一部分；actions 日志不保存 fill 的原文。
+- 采集选定计算样式而非全部属性；跨域 CSSOM 不可读、嵌套导入与资源缺失不能伪装成完整样式恢复。原始样式表响应可能帮助后续补充，但本版不做全资源离线重放。
+- 一次运行一种视口，连续状态共享同一会话；多视口分别运行、分别保存环境。传入已有 Page 时不导航、不调整其视口、不关闭它，但请求的交互仍会改变页面状态，不自动恢复。
+- DOM、截图和异步页面不是原子事务，记录采集时间窗口。截图保留动画和光标，避免截图工具隐藏光标时改写输入框属性；短暂中间状态、画布内部变化与动画过程需要后续专门采集。
+- 暂不自动生成组件语义、关系因果、原站事件处理源码、目标应用或后端。
+
+现有 `scripts/js/extract-page.mjs` 继续服务原有多视口提取格式；新材料入口不改写其旧格式。paired audit 比较参考与目标，材料入口采集单侧参考，两者用途不同。

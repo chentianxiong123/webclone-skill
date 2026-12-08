@@ -1,5 +1,15 @@
 # 目标目录与闭环结构
 
+## 项目职责
+
+本项目是供人、agent 和外部工作流使用的复刻工具包与说明书：维护工具、脚本、skill 方法、开发流程、测试手段和有证据的经验。目标是使用 Web 技术复现界面及所需业务行为，参考可扩展到网站、手机和桌面应用；当前可执行采集与审计以浏览器为主。完整边界与交接格式见[应用复现](application-reproduction.md)。
+
+后端模板、接口/片段约定、数据接入、单应用构建和部署验证属于目标工程支持范围；本仓库不运行用户业务的长期后台。agent 调度、模型路由、任务队列、重试调度和工作流引擎由外部项目负责。这里的闭环描述产物和验收关系，多页面依赖图用于静态检查，不另造执行器。
+
+生成效果以外观、响应式、可观察交互、可编辑源码和明确的运行方式验收；不要求复制参考的技术栈，也不把优雅分层或组件复用率作为完成门槛。生成物及其数据运行在目标工程；仓库只保留可复用模板、fixture 和方法。
+
+当前建设顺序先到[第一手材料包](materials.md)：把主文档结构、样式、资源、状态和操作证据交付完整，再讨论消费与源码生成。采集任务不需要先有目标应用，也不因没有生成源码而算未完成。
+
 ## 运行时和分发
 
 统一为 Node.js + TypeScript。仓库开发使用 pnpm workspace；用户分发走单一 Node CLI 包。浏览器可执行文件仍是目标机器上的运行依赖，不把它误称为 CLI 包已包含的能力。Python 代码属于待验证、待迁移或待退役的存量，不作为最终运行路径。
@@ -28,7 +38,7 @@
 
 每个机器能力绑定唯一正式入口、输入/输出契约、最小成功与失败 fixture、可重复命令及原始证据。没有本轮证据就保持 UNVERIFIED；只覆盖其中一段标 PARTIAL；环境或依赖阻断标 BLOCKED；确认退出的旧入口标 RETIRED。只有契约范围内成功与失败边界都通过，才可标 REAL。
 
-`contracts/capability-catalog.json` 是稳定能力定义，包含 108 个来自本地、上游和旧工作目录的条目；`references/capability-inventory.md` 由该目录生成。`contracts/verification-results-日期.json` 保存每轮证据快照。运行 `pnpm capabilities:validate`, `pnpm capabilities:report` 和 `pnpm capabilities:inventory` 校验、查看覆盖和更新索引。catalog 是迁移盘点，不代表能力已验真；本轮账本结果仍有 PARTIAL/UNVERIFIED 项，旧文件索引仍是待裁决的迁移资料。一次测试只更新它实际覆盖的编号，不因全仓测试通过而批量升级状态。
+`contracts/capability-catalog.json` 是稳定能力定义，收录来自本地、上游和旧工作目录的条目；`references/capability-inventory.md` 由该目录生成。当前工具读取 `contracts/verification-results-2026-12-06.json`，后续验证以条目的 `verifiedAt` 标明日期。运行 `pnpm capabilities:validate`, `pnpm capabilities:report` 和 `pnpm capabilities:inventory` 校验、查看覆盖和更新索引。catalog 是迁移盘点，不代表能力已验真；本轮账本结果仍有 PARTIAL/UNVERIFIED 项，旧文件索引仍是待裁决的迁移资料。一次测试只更新它实际覆盖的编号，不因全仓测试通过而批量升级状态。
 
 ## 串联工作流
 
@@ -38,7 +48,7 @@
 2. 生成 reference manifest，记录页面状态、视口、会话来源及截图/DOM/CSS/资源证据。
 3. 在同一浏览器会话或可证明等价的会话中取样；随后按[快照文档](snapshot.md#local-reference-static-serving-and-reverse-proxy)创建或复用逐页本地参考服务，记录真站 URL → 本地参考 URL → 目标路由、快照目录和可用状态。完整离线不作为前端参考的前提；缺失仅限制受影响的检查项。
 4. 从证据形成布局规则、组件边界和实现 brief；将观察事实与待验证假设分开。
-5. 在目标应用中实现；运行目标工程的类型检查、测试、构建和页面启动验证。
+5. 在目标应用中逐区域实现并放回整页验证；涉及后端时明确输入、响应、数据与状态归属。运行目标工程需要的类型检查、测试、构建和页面启动验证，分别记录 fixture 与真实业务验收。
 6. 使用对应页面、同视口、同状态生成 clone manifest，与本地 reference 做几何、样式、资源和交互比较；无法本地重现的状态使用真站证据或记录阻断。保留快照来源，最终结论与真站证据核对。
 7. 生成差异队列；对截图实际做整体和局部视觉检查，记录现象、推测原因及修复项。
 8. 修复后重采样并复测；只关闭有新证据支持的问题，保留仍未解决项和环境限制。

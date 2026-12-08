@@ -1117,15 +1117,37 @@
     },
     {
       "id": "local.c73",
-      "aliases": ["C73"],
+      "aliases": [
+        "C73"
+      ],
       "source": "local",
       "title": "多页面规划与候选实现比选",
-      "carriers": ["SKILL.md", "references/multi-page-build.md", "scripts/plan/validate.mjs"],
+      "carriers": [
+        "SKILL.md",
+        "references/multi-page-build.md",
+        "scripts/plan/validate.mjs"
+      ],
       "input": "参考 URL、规范路由、页面状态、源码归属和候选实现",
       "output": "可验证的构建波次与隔离候选工作区",
       "baselineAssessment": "规划器与方法已实现；候选生成和浏览器比选待真实任务验收",
       "recommendation": "keep",
       "note": "候选必须使用相同证据和验收条件；生成与渲染仍由实际克隆任务完成"
+    },
+    {
+      "id": "local.c74",
+      "aliases": [
+        "C74"
+      ],
+      "source": "local",
+      "title": "第一手界面材料与操作前后状态采集",
+      "carriers": [
+        "scripts/materials/capture.mjs",
+        "references/materials.md"
+      ],
+      "input": "HTTP(S) 参考页、逻辑区域与 CSS 定位、顺序操作及可选可见性预期",
+      "output": "DOM 树、计算样式/CSSOM、资源字节、截图、实体观察与状态转移资料包",
+      "baselineAssessment": "系统浏览器 fixture 验证通过；真实站点与发布 CLI 集成待验收",
+      "recommendation": "keep"
     },
     {
       "id": "upstream.u01",

@@ -1,16 +1,24 @@
 ---
 name: clone-website
-description: Measure and reproduce website layouts and interactions, or align an existing frontend against a reference. Uses DOM geometry, computed styles, state-driven browser captures and explicit evidence reports to reduce dependence on visual guessing.
+description: >-
+  Extract first-hand interface materials from browser pages: structure, styles, assets, geometry, screenshots and action-linked states. Also supplies methods for consuming that evidence to reproduce Web interfaces and verify fidelity. Agent scheduling is external; phone and desktop reference capture remain future extensions.
 ---
 
-# Clone Website
+# Interface Reproduction Toolkit
 
-Reproduce the layout rules and user-visible behavior of the requested reference. Work in the existing application when one is supplied; do not replace its router, data layer or development environment with a generated demo.
+Reproduce the requested appearance, responsive rules and observable behavior as editable Web source. The reference's own implementation stack does not dictate the output stack. Work in the existing application when one is supplied; preserve its router, data layer and development environment.
+
+This project supplies tools, scripts, skill instructions, development methods, testing techniques and reusable findings for external agents and workflows. Backend implementation and single-application delivery are in scope as tooling and guidance. Agent dispatch, model selection, queues and workflow execution belong to the caller. See [scope, handoff and fragment-by-fragment implementation](references/application-reproduction.md). Current executable capture/audit paths target browsers; phone and desktop references are extension directions, not verified native automation support.
+
+Prioritize extracted raw materials: structure, styles, assets, geometry, states and observed action outcomes. Identify meaningful regions and controls separately from their per-capture locators; record before/after evidence. The [region identity and interaction notes](references/application-reproduction.md) describe the proposed data model and current limits. A DOM mutation alone is not proof of interaction success, and some visible changes require no DOM mutation.
 
 ## Choose the path
 
+- **First-hand materials / dynamic states / data decomposition:** use [materials capture](references/materials.md), with `node scripts/materials/capture.mjs --config <recipe.json> --out <empty-directory>`. Collect a single reference and hand off its evidence bundle; target-source generation is a later task.
+- **Application scope / backend / phone or desktop reference:** read [application reproduction](references/application-reproduction.md) to separate source platform, Web implementation, delivery format and available evidence. Use its task brief for external handoff.
 - **Existing frontend / responsive mismatch / hover panels:** read [measurement workflow](references/measurement-workflow.md), then run the paired audit below. Snapshot/code generation is optional.
 - **New clone from a reachable page:** use [snapshot and local reference serving](references/snapshot.md) to establish a runnable single-page reference, then [extract](references/extract.md) and follow the measurement workflow. Generation options are in [codegen](references/codegen.md) and [Vue](references/build-vue.md).
+- **Choose an output stack:** maintain Vue 3 and React; other existing framework generators are frozen (retained, without feature expansion). HTMX + Alpine.js is the experimental focus; read [its design and first acceptance slice](references/htmx-alpine.md). It has no generator CLI target yet. Toolkit runtime remains Node.js + TypeScript.
 - **Reusable local page reference:** use the snapshot's static server and optional reverse proxy for DOM/CSS inspection, responsive exploration and client-side interactions. Reuse already observed working states; full offline coverage is not a prerequisite.
 - **Several requested routes or a consequential implementation choice:** create a plan from [clone-plan.example.json](references/clone-plan.example.json), validate with `pnpm plan:validate -- --plan <clone-plan.json>`, and follow [multi-page and candidate build](references/multi-page-build.md).
 - **Review or restructure this toolkit:** start with the [flat staging layer](flat-staging/README.md), its [machine manifest](flat-staging/flat-manifest.json), and the [upstream review and runtime proposal](references/upstream-review-2026-12-05.md). The [flat capability inventory](references/capability-inventory.md), [file index](references/capability-files.md), [earlier capability map](references/capability-map.md), and [pipeline investigation](references/pipeline-closure.md) record implementation boundaries, not an approved future architecture. Do not assume the older one-off scripts constitute a validated pipeline.
@@ -30,17 +38,18 @@ Reproduce the layout rules and user-visible behavior of the requested reference.
 9. Viewport resizing, device scale, CSS zoom, pinch zoom and native browser zoom are separate experiments. Never call a resize or body.style.zoom run a native zoom acceptance.
 10. Report PASS / FAIL / BLOCKED / NOT_RUN per scope, not a whole-site success inferred from a build or one screenshot.
 11. Use visual understanding as evidence: look at overall hierarchy, background boundaries, density, assets and typography, then inspect overlays and 1:1 crops. Record observations separately from hypotheses. If image understanding is unavailable, leave visualReview=NOT_RUN and hand off the relevant images rather than claiming a visual pass.
-12. For multi-route tasks, keep one route/state/file ownership plan, establish a single-owner shared foundation, then build pages in disjoint files and integrate after the first complete pass. For a material design or behavior uncertainty, generate isolated alternatives from the same measured inputs, then render and compare them before choosing.
+12. For multi-route tasks, keep one route/state/file ownership plan and explicit shared layout rules. Work a fragment or route at a time and verify it in the assembled page; reusable component architecture is optional. For a material design or behavior uncertainty, compare isolated alternatives against the same evidence. These are implementation methods, not instructions to spawn agents.
 
 ## End-to-end workflow
 
-1. Scope the source pages, target routes and required states; make a route/file plan for multi-page work.
-2. Observe the live page, then create or reuse a per-page snapshot with its local static/proxy service using [snapshot reference](references/snapshot.md). Record the live URL, actual served URL, snapshot directory and usable states in the task brief.
-3. Inspect the local reference's DOM, CSS, screenshots and working JS interactions; infer shared layout rules and implement the target application. Use the same reference baseline for competing implementations.
-4. Point the paired audit's reference.url at the local reference and clone.url at the target application for supported states. Review measurements and actual images, fix rules, and re-capture.
-5. Reconcile final results with live evidence, validate target navigation and behavior, report scope-specific results, then release owned services and temporary workspaces.
+1. Scope the reference platform, routes and required states; distinguish material collection from implementation. Use the application-reproduction brief when backend or non-Web references are involved.
+2. For browser references, observe the live page, then create or reuse a per-page snapshot with its local static/proxy service using [snapshot reference](references/snapshot.md). Record the live URL, actual served URL, snapshot directory and usable states. For supplied phone/desktop evidence, record its capture conditions and gaps; do not invent a source DOM or browser URL.
+3. Capture first-hand structure, styles, assets, screenshots and action-linked observations with the material collector. Review coverage, resource/locator gaps and state evidence. For collection-only tasks, hand off the bundle and release owned instances here; do not require a target application or generate source.
+4. When implementation is requested later, consume the evidence and implement editable target source. Take over one region at a time and verify it in context. Connect requested backend capabilities, separating fixtures from real behavior. Use the same reference baseline for competing implementations.
+5. For implementation acceptance, point the paired audit's reference.url at the local reference and clone.url at the target application for supported states. Review measurements and actual images, fix rules, and re-capture.
+6. Reconcile results with live evidence, report scope-specific findings and release owned services and temporary workspaces. Validate target navigation/business behavior only for an implementation task.
 
-Keep the live source, local reference and target application distinct. Reference links may retain official destinations; implement their intended local counterparts in the target. A retained script bundle does not prove API-dependent behavior works.
+Keep the live source, local reference and target application distinct. Reference links may retain official destinations; implement their intended local counterparts in the target. A retained script bundle does not prove API-dependent behavior works. DOM-based paired audit requires browser references; image-only phone/desktop evidence follows the visual-review path and does not receive a source-DOM pass.
 
 ## Paired audit: minimum repeatable loop
 

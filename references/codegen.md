@@ -30,16 +30,21 @@ pnpm dev:cli <URL> \
   --codegen-generate-drafts
 ```
 
-## All Supported Frameworks
+## Output targets and maintenance scope
 
-| Framework | Flag                  | Extra Options           |
-| --------- | --------------------- | ----------------------- |
-| Vue 3     | `vue`                 | —                       |
-| Vue 2     | `vue` (auto-detected) | —                       |
-| React     | `react`               | `--codegen-css-modules` |
-| Angular   | `angular`             | —                       |
-| Svelte    | `svelte`              | —                       |
-| jQuery    | `jquery`              | —                       |
+| Target | Existing flag | Maintenance |
+| ------ | ------------- | ----------- |
+| Vue 3 | `vue` | Active |
+| React | `react` | Active; optional `--codegen-css-modules` |
+| Vue 2 legacy path | `vue` (auto-detected) | Frozen |
+| Angular | `angular` | Frozen |
+| Svelte | `svelte` | Frozen |
+| jQuery | `jquery` | Frozen |
+| HTMX + Alpine.js | None | Experimental design; generator not implemented |
+
+Active means prioritized maintenance, not verified complete-project output. Frozen means retain sources, exports and existing flags, but stop adding features, new templates and framework-specific expansion. Shared infrastructure work may touch frozen paths when necessary; it does not expand their support promise. Do not choose frozen targets for new work unless explicitly requested. Vue 3 and React remain available while exploration focuses on [HTMX + Alpine.js](htmx-alpine.md).
+
+The toolkit's Node.js + TypeScript runtime is separate from generated application technology. HTMX + Alpine.js needs HTML templates, browser-local behavior and server fragment contracts; it is not another syntax mapping for the existing SPA component generator. Its server language is selected for the target project.
 
 ## Codegen Options
 

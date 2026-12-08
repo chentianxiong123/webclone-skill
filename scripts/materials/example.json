@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "url": "http://127.0.0.1:8080/",
+  "viewport": { "width": 1280, "height": 720 },
+  "ready": "#header",
+  "authentication": "anonymous",
+  "dataCondition": "controlled-fixture",
+  "entities": [
+    { "id": "header", "kind": "region", "selector": "#header" },
+    { "id": "hover-button", "kind": "button", "parent": "header", "selector": "#hover-target" },
+    { "id": "account-trigger", "kind": "button", "parent": "header", "selector": "#open-panel" },
+    { "id": "account-panel", "kind": "dialog", "selector": "#panel" },
+    { "id": "search", "kind": "input", "selector": "#search" },
+    { "id": "results", "kind": "region", "selector": "#result" }
+  ],
+  "relations": [
+    { "from": "account-trigger", "type": "opens", "to": "account-panel" }
+  ],
+  "actions": [
+    { "id": "hover", "action": "hover", "target": "hover-button" },
+    { "id": "open", "action": "click", "target": "account-trigger", "expect": { "account-panel": true } },
+    { "id": "close", "action": "press", "target": "account-trigger", "key": "Escape", "expect": { "account-panel": false } },
+    { "id": "search", "action": "fill", "target": "search", "value": "示例" }
+  ]
+}

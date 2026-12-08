@@ -675,6 +675,29 @@
       ],
       "next": "Use the plan on a real multi-page clone with one material implementation fork, render every candidate under identical conditions, and record the selected implementation and route coverage",
       "verifiedAt": "2026-12-06"
+    },
+    {
+      "id": "C74",
+      "status": "PARTIAL",
+      "entrypoint": "scripts/materials/capture.mjs",
+      "input": "Versioned recipe with reference URL, declared entity IDs/selectors and sequential actions; optional existing Page or storage state",
+      "output": "Portable JSON/JSONL and binary evidence bundle with independent captures, declared relations, transitions and explicit gaps",
+      "runtime": "node",
+      "command": "pnpm test:materials; node scripts/materials/capture.mjs --config <recipe.json> --out <empty-directory>",
+      "evidence": [
+        "11 Node tests passed including system-browser integration for CSS-only hover, body-appended dialog open/close, input, narrow viewport, strict targets, partial resources, HTTP failures and provided-session lifecycle",
+        "Actual CLI fixture run: COMPLETE, 5 captures, 4 actions, dialog visibility checks PASS and identical image bytes deduplicated",
+        "Reviewable local demonstration: /tmp/webclone-materials-demo-Hf2zht/summary.json and bundle/manifest.json; owned browser and fixture server closed"
+      ],
+      "limits": [
+        "Controlled local fixtures only; arbitrary external-site collection has not been accepted",
+        "Main-document light DOM and selected computed styles; iframe and open shadow content are reported as gaps, closed shadow roots cannot be reliably discovered",
+        "Images/stylesheets/fonts are archived only from observed responses within byte/count limits; no complete offline replay, original JavaScript capture or automatic component discovery",
+        "Changes are observations, not causal proof; screenshot comparison and visual acceptance remain NOT_RUN",
+        "Source-workspace entrypoint only; not yet included in the distributed CLI"
+      ],
+      "next": "Collect an authorized real page and its required interactive states, review the bundle coverage and then integrate the evidence contract into the distributed CLI",
+      "verifiedAt": "2026-12-08"
     }
   ]
 }

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>材料采集测试页</title>
+  <link rel="stylesheet" href="/fixture.css">
+  <style>
+    body { margin: 0; font: 16px sans-serif; background: #eee; }
+    header, main { padding: 24px; background: white; }
+    #hover-target { background: rgb(220, 220, 220); }
+    #hover-target:hover { background: rgb(255, 0, 0); }
+    #panel { position: fixed; top: 100px; right: 24px; width: 200px; padding: 20px; background: white; box-shadow: 0 2px 12px #888; }
+    .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    img { width: 80px; height: 45px; }
+    .ambiguous { display: inline-block; }
+  </style>
+</head>
+<body>
+  <header id="header">
+    <button id="hover-target">纯 CSS 悬浮</button>
+    <button id="open-panel" aria-haspopup="dialog">账号</button>
+    <span class="ambiguous">重复 A</span><span class="ambiguous">重复 B</span>
+  </header>
+  <main id="content">
+    <label>搜索<input id="search" type="search"></label><output id="result">尚未输入</output>
+    <input type="password" value="password-must-not-be-copied">
+    <input type="hidden" value="hidden-value-must-not-be-copied">
+    <div class="cards"><article><img src="/one.svg" alt="样例一">卡片一</article><article><img src="/two.svg" alt="样例二">卡片二</article></div>
+  </main>
+  <script>
+    document.querySelector('#open-panel').addEventListener('click', () => {
+      if (document.querySelector('#panel')) return;
+      const panel = document.createElement('section');
+      panel.id = 'panel'; panel.setAttribute('role', 'dialog');
+      panel.textContent = '账号面板：按 Escape 关闭';
+      document.body.append(panel);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') document.querySelector('#panel')?.remove();
+    });
+    document.querySelector('#search').addEventListener('input', (event) => {
+      document.querySelector('#result').textContent = '搜索：' + event.target.value;
+    });
+  </script>
+</body>
+</html>
