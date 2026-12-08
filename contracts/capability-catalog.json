@@ -1203,6 +1203,24 @@
       "recommendation": "keep-as-candidate"
     },
     {
+      "id": "local.c78",
+      "aliases": [
+        "C78"
+      ],
+      "source": "local",
+      "title": "显式区域 DOM/样式/资源子集与可搬动原材料包",
+      "carriers": [
+        "scripts/materials/subset.mjs",
+        "scripts/materials/regional-input.mjs",
+        "contracts/region-dom-binding.schema.json",
+        "references/region-subset.md"
+      ],
+      "input": "同一 capture 的资料包和切片交接；固定文件版本后显式选择实体/节点根",
+      "output": "所选子树、祖先上下文、计算样式、文档 CSS/字体、归档资源变体、图片及本地 handoff",
+      "baselineAssessment": "已实现；按用户要求未运行验证。绑定不等于视觉定位确认，资源关联不等于依赖闭包",
+      "recommendation": "keep-as-candidate"
+    },
+    {
       "id": "upstream.u01",
       "aliases": [
         "U01"

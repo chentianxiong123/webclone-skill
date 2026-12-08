@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Explicit regional DOM selection v1",
+  "description": "Declares roots in one saved capture; validity does not prove visual-to-DOM correspondence.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "operation", "anchor", "roots", "rationale"],
+  "properties": {
+    "schemaVersion": { "const": 1 }, "operation": { "const": "REGION_DOM_BINDING" },
+    "anchor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["bundle", "handoff", "handoffSha256", "manifestSha256", "sourceSha256", "captureId", "regionId", "fingerprints", "inputFiles"],
+      "properties": {
+        "bundle": { "$ref": "#/$defs/text" }, "handoff": { "$ref": "#/$defs/text" },
+        "handoffSha256": { "$ref": "#/$defs/hash" }, "manifestSha256": { "$ref": "#/$defs/hash" }, "sourceSha256": { "$ref": "#/$defs/hash" },
+        "captureId": { "$ref": "#/$defs/text" }, "regionId": { "$ref": "#/$defs/id" },
+        "fingerprints": {
+          "type": "object", "additionalProperties": false, "required": ["dom", "geometry", "styles", "stylesheets"],
+          "properties": { "dom": { "$ref": "#/$defs/hash" }, "geometry": { "$ref": "#/$defs/hash" }, "styles": { "$ref": "#/$defs/hash" }, "stylesheets": { "$ref": "#/$defs/hash" } }
+        },
+        "inputFiles": {
+          "type": "object", "additionalProperties": false, "required": ["bundle", "capture"],
+          "properties": { "bundle": { "$ref": "#/$defs/fileHashes" }, "capture": { "$ref": "#/$defs/fileHashes" } }
+        }
+      }
+    },
+    "roots": {
+      "type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": true,
+      "items": { "type": "object", "additionalProperties": false, "required": ["kind", "id"], "properties": { "kind": { "enum": ["ENTITY", "NODE"] }, "id": { "$ref": "#/$defs/id" } } }
+    },
+    "rationale": { "$ref": "#/$defs/text" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$" },
+    "hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "text": { "type": "string", "pattern": "\\S" },
+    "fileHashes": {
+      "type": "object", "minProperties": 1,
+      "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["file", "sha256"], "properties": { "file": { "$ref": "#/$defs/text" }, "sha256": { "$ref": "#/$defs/hash" } } }
+    }
+  }
+}

@@ -763,7 +763,28 @@
         "Notes and briefs retain relative references rather than copying materials; preserve the task directory layout when moving them",
         "One region/frame per interpretation; no cross-state aggregation, DOM mapping, model invocation, source-site requests or target code generation"
       ],
-      "next": "Exercise draft and brief exports on saved regional materials when verification is requested; implement downstream DOM/style subset export as a separate producer"
+      "next": "When verification is requested, exercise notes and brief exports against regional material subsets; C78 implements the separate subset producer but remains unverified"
+    },
+    {
+      "id": "C78",
+      "status": "UNVERIFIED",
+      "entrypoint": "scripts/materials/subset.mjs; scripts/materials/regional-input.mjs; contracts/region-dom-binding.schema.json; references/region-subset.md",
+      "input": "V1 material bundle and same-capture regional handoff; explicit entity/node roots with file/fingerprint anchors",
+      "output": "Independent regional material subset with DOM, ancestor context, styles, source images, archived resource variants and local interpretation handoff",
+      "runtime": "node",
+      "command": "pnpm materials:subset draft --bundle <directory> --handoff <region.json> --out <new-binding.json>; pnpm materials:subset export --binding <binding.json> --out <new-directory>",
+      "evidence": [],
+      "limits": [
+        "Runtime verification NOT_RUN at user request; no executed portability, selection or integration checks claimed",
+        "Source-workspace command only; not included in the distributed CLI",
+        "Selection is declared, not automatic visual-to-DOM mapping; existing capture gaps and non-atomic DOM/screenshot timing remain",
+        "Document CSSOM and archived stylesheets/fonts remain unfiltered context; no regional CSS cascade or dependency closure",
+        "Computed-style resource association uses literal matches against already recorded URLs; escaped, unknown and nested dependencies can be absent",
+        "Resource responses belong to the whole capture session; all saved variants are retained without asserting which belongs to the selected frame",
+        "Related action/transition records retain other capture IDs without copying those states; source JavaScript and runnable replay are not generated",
+        "Input binding and capture metadata retain original provenance paths; local image handoff and asset files are rewritten/copied for independent consumption"
+      ],
+      "next": "When verification is requested, exercise portal roots, ancestor boundaries, source version drift and moved subsets through interpretation; then extend cross-state material handoff independently"
     }
   ]
 }
