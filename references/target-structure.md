@@ -20,8 +20,9 @@
 
 目录先按“入口、契约、实现、证据、说明”分层，不按技术名词重复造目录。此结构是迁移目标，不要求现在一次性移动所有文件。
 
-- 根目录的 SKILL.md：唯一技能入口，只放触发范围、任务选择、关键步骤和下一步应读的文件。
-- references/：按需读取的操作说明和方法论。按任务组织，例如 snapshot、inspect、measurement-workflow、visual-review、codegen、capability verification。这里不再复制 schema、命令包装器或同一主题的第二份长文档。
+- 根目录的 SKILL.md：唯一技能入口，默认面向主 agent / 子 agent 协作，只放触发范围、角色路由、共享约定和按需阅读入口，不把全套工具手册注入每个执行者。
+- references/：按需读取的操作说明和方法论。主 agent 从 coordinator.md 读取全局范围、依赖、分工和收口；子 agent 从 worker.md 选取自己任务需要的说明。工具方法继续按 snapshot、inspect、measurement-workflow、visual-review、codegen、capability verification 等主题维护，角色文档不复制这些操作手册。
+- prompts/：可复制的工作单与按任务分类的执行提示词。工作单定义具体输入、写入归属、产物和完成边界，任务提示词定义本次职责；不按模型品牌复制多套提示词。这里只是说明书，不是任务队列、模型调用或自动调度配置。
 - contracts/：跨包 JSON Schema、能力定义和机器验收记录。能力定义说明承诺、入口、输入输出和最小验收；验收记录保存状态、命令、证据、限制和下一步。references/capability-inventory.md 应从机器能力定义生成，避免人工维护两套能力真相。
 - apps/cli/：唯一面向使用者的命令入口、参数和分发配置。包装命令不得各自复制业务逻辑。
 - packages/：按稳定职责拆领域库。逐步收敛到 browser、snapshot、inspect、audit、media、codegen、reports 等边界；只有出现可验证的共享接口后才建立包，不先创建空包。
