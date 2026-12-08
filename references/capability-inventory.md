@@ -84,6 +84,7 @@ Generated from `contracts/capability-catalog.json`. Baseline assessments are his
 | C78 | 显式区域 DOM/样式/资源子集与可搬动原材料包 | local | scripts/materials/subset.mjs, scripts/materials/regional-input.mjs, contracts/region-dom-binding.schema.json, references/region-subset.md | 同一 capture 的资料包和切片交接；固定文件版本后显式选择实体/节点根 | 所选子树、祖先上下文、计算样式、文档 CSS/字体、归档资源变体、图片及本地 handoff | 已实现；按用户要求未运行验证。绑定不等于视觉定位确认，资源关联不等于依赖闭包 |
 | C79 | 跨状态区域材料、原操作与声明实体字段变化交接 | local | scripts/materials/states.mjs, contracts/region-state-plan.schema.json, references/region-states.md | 同一 v1 资料包、带文件版本锚点的状态计划、可选同帧区域子包及声明实体 ID | 多帧原图/结构/观察、独立区域子包、原直接与边界操作、实体字段差异和静态前后图查阅页 | 已实现；按用户要求未运行验证。材料绑定、可见性观察、字段变化与视觉/交互/因果结论分开 |
 | C80 | 跨状态解读契约、审图范围与交互说明导出 | local | scripts/materials/state-interpretation.mjs, contracts/region-state-interpretation.schema.json, references/region-state-interpretation.md | 跨状态区域材料包；解读者按帧、原操作和固定证据填写的观察、记录事实、假设与问题 | 带版本锚点的解读草稿；保留原动作、逐帧审图覆盖和缺口的交互说明 JSON/Markdown | 已实现；按用户要求未运行验证。审图与事实均为外部声明，字段和文件检查不证明语义、因果或目标交互通过 |
+| C81 | 目标状态验收记录、显式双侧映射与未完成项交接 | local | scripts/materials/state-verification.mjs, contracts/region-state-verification.schema.json, references/region-state-verification.md | 带锚点的参考交互说明、目标多帧材料、显式帧/操作映射与外部验收结果 | 默认 NOT_RUN 的记录草稿；分类验收报告、双侧证据和未完成项清单 | 已实现；按用户要求未运行验证。工具检查文件、引用和声明约束，不重跑浏览器或自动裁决外部结论 |
 | U01 | 单包发行与统一 CLI | upstream | kkkqkx123/web-clone@74c01e2 | monorepo packages/apps | 单一 npm 包与 web-clone 命令 | partial |
 | U02 | 全局、项目、CLI 配置优先级 | upstream | kkkqkx123/web-clone@74c01e2 | 用户配置 + web-clone.config.json + CLI | 规范化选项 | partial |
 | U03 | 代理环境与显式代理适配 | upstream | kkkqkx123/web-clone@74c01e2 | HTTP_PROXY/HTTPS_PROXY 或 adapter.proxy | 浏览器/HTTP 请求 | partial |
@@ -123,7 +124,7 @@ Generated from `contracts/capability-catalog.json`. Baseline assessments are his
 
 ## Current evidence coverage
 
-Catalog entries: 116. Result entries: 47. Unassessed catalog entries: 71.
+Catalog entries: 117. Result entries: 48. Unassessed catalog entries: 71.
 
 | Verification status | Count |
 | --- | ---: |
@@ -131,4 +132,4 @@ Catalog entries: 116. Result entries: 47. Unassessed catalog entries: 71.
 | PARTIAL | 39 |
 | BLOCKED | 0 |
 | RETIRED | 1 |
-| UNVERIFIED | 7 |
+| UNVERIFIED | 8 |

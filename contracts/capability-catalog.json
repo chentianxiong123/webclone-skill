@@ -1255,6 +1255,23 @@
       "recommendation": "keep-as-candidate"
     },
     {
+      "id": "local.c81",
+      "aliases": [
+        "C81"
+      ],
+      "source": "local",
+      "title": "目标状态验收记录、显式双侧映射与未完成项交接",
+      "carriers": [
+        "scripts/materials/state-verification.mjs",
+        "contracts/region-state-verification.schema.json",
+        "references/region-state-verification.md"
+      ],
+      "input": "带锚点的参考交互说明、目标多帧材料、显式帧/操作映射与外部验收结果",
+      "output": "默认 NOT_RUN 的记录草稿；分类验收报告、双侧证据和未完成项清单",
+      "baselineAssessment": "已实现；按用户要求未运行验证。工具检查文件、引用和声明约束，不重跑浏览器或自动裁决外部结论",
+      "recommendation": "keep-as-candidate"
+    },
+    {
       "id": "upstream.u01",
       "aliases": [
         "U01"

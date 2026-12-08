@@ -52,7 +52,8 @@
     "audit:visual": "python3 scripts/audit/visual_board.py",
     "test:audit:advanced": "node --test scripts/audit/advanced.test.mjs",
     "test:audit:visual": "python3 -m unittest discover -s scripts/audit -p test_visual_board.py",
-    "flat:stage": "node scripts/flatten-staging.mjs"
+    "flat:stage": "node scripts/flatten-staging.mjs",
+    "materials:state-verify": "node scripts/materials/state-verification.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

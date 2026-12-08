@@ -15,3 +15,5 @@
 收到[跨状态材料](../references/region-states.md)时，按 manifest 的帧条件与 transitions 的实际边实现所需状态；每帧使用自己的结构，不用 nodeRef 匹配跨帧组件。未关联区域、未保存的状态和缺少的直接操作均保留缺口；归档变化不等于已经掌握原站状态机。
 
 收到[交互说明](../references/region-state-interpretation.md)时，读取 interaction-brief.json 的逐帧审图覆盖、原 actionEvents 与边、四类 findings 和 gaps。区分 OBSERVATION、RECORDED_FACT、HYPOTHESIS、QUESTION；原 execution/expectation 不当作目标验收，未确认规则先补采或按工作单明确实现，不默认为参考站行为。
+
+收到[验收未完成项](../references/region-state-verification.md)时，只处理工作单分配的 openChecks；从对应 report.json 读取实际判据与证据。先分清源码差异、条件不一致和未取样，再按证据修复或返回补采需求。交付新源码版本和必要取样入口，不修改旧验收记录来“消除”失败。

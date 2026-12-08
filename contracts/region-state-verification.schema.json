@@ -1,0 +1,442 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Regional target-state verification record v1",
+  "description": "Structural contract. Export checks source-derived scopes, exact fixed evidence, local hashes, explicit frame/edge mappings and result evidence requirements. Review conclusions remain externally authored; export success is not acceptance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "operation",
+    "anchor",
+    "reviewer",
+    "inspected",
+    "evidence",
+    "attachments",
+    "states",
+    "transitions",
+    "checks"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "operation": {
+      "const": "REGION_STATE_VERIFICATION"
+    },
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brief",
+        "briefSha256",
+        "target",
+        "targetManifestSha256"
+      ],
+      "properties": {
+        "brief": {
+          "$ref": "#/$defs/text"
+        },
+        "briefSha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "target": {
+          "$ref": "#/$defs/text"
+        },
+        "targetManifestSha256": {
+          "$ref": "#/$defs/hash"
+        }
+      }
+    },
+    "reviewer": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/reviewer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "inspected": {
+      "type": "array",
+      "maxItems": 3200,
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 3200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "file",
+          "sha256",
+          "states",
+          "transitions",
+          "locator",
+          "side"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "IMAGE",
+              "RECORD"
+            ]
+          },
+          "file": {
+            "$ref": "#/$defs/text"
+          },
+          "sha256": {
+            "$ref": "#/$defs/hash"
+          },
+          "states": {
+            "$ref": "#/$defs/stateIds"
+          },
+          "transitions": {
+            "$ref": "#/$defs/transitionIds"
+          },
+          "locator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "side": {
+            "enum": [
+              "REFERENCE",
+              "TARGET"
+            ]
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "kind": {
+                "const": "IMAGE"
+              },
+              "locator": {
+                "type": "null"
+              }
+            }
+          },
+          {
+            "properties": {
+              "kind": {
+                "const": "RECORD"
+              },
+              "locator": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "attachments": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "file",
+          "sha256",
+          "states",
+          "locator",
+          "conditions"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "kind": {
+            "const": "GEOMETRY"
+          },
+          "file": {
+            "$ref": "#/$defs/text"
+          },
+          "sha256": {
+            "$ref": "#/$defs/hash"
+          },
+          "states": {
+            "$ref": "#/$defs/stateIds"
+          },
+          "locator": {
+            "$ref": "#/$defs/text"
+          },
+          "conditions": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "states": {
+      "type": "array",
+      "maxItems": 201,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reference",
+          "target",
+          "comparability",
+          "reason"
+        ],
+        "properties": {
+          "reference": {
+            "$ref": "#/$defs/id"
+          },
+          "target": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "comparability": {
+            "enum": [
+              "UNKNOWN",
+              "EQUIVALENT",
+              "DIFFERENT"
+            ]
+          },
+          "reason": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "target": {
+                  "type": "null"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "comparability": {
+                  "const": "UNKNOWN"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1
+    },
+    "transitions": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reference",
+          "target",
+          "reason"
+        ],
+        "properties": {
+          "reference": {
+            "$ref": "#/$defs/id"
+          },
+          "target": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "maxItems": 602,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "states",
+          "transition",
+          "result"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "VISUAL",
+              "GEOMETRY",
+              "INTERACTION"
+            ]
+          },
+          "states": {
+            "$ref": "#/$defs/stateIds"
+          },
+          "transition": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "criterion",
+              "reason",
+              "evidence"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "BLOCKED",
+                  "NOT_RUN"
+                ]
+              },
+              "criterion": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/text"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "reason": {
+                "$ref": "#/$defs/text"
+              },
+              "evidence": {
+                "type": "array",
+                "maxItems": 3400,
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "uniqueItems": true
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "PASS",
+                        "FAIL"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "criterion": {
+                      "$ref": "#/$defs/text"
+                    },
+                    "evidence": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "NOT_RUN"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "evidence": {
+                      "maxItems": 0
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "reviewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "model"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "model": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "stateIds": {
+      "type": "array",
+      "maxItems": 201,
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "transitionIds": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "uniqueItems": true
+    }
+  }
+}

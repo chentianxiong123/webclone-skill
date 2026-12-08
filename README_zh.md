@@ -1,5 +1,7 @@
 # webclone-skill
 
+区域工作按[产物交接环节](references/region-workflow.md)独立进行：切片、DOM/样式子包、单帧/跨状态解读、实现简报和目标验收记录。新增 C76–C81 入口仍限源码工作区、运行未验证；它们提供材料与说明，不代替 agent 调度或自动宣布复刻通过。
+
 当前优先取得**第一手界面原材料**，目标源码生成放到后面。[材料采集](references/materials.md)将结构、样式、截图、资源及操作关联状态保存为可移动文件包。源码工作区执行 `node scripts/materials/capture.mjs --config recipe.json --out /tmp/materials-run`；agent 调度由外部系统负责。
 
 功能清单、验证边界和未完成工作见[能力地图](references/capability-map.md)。当前对齐主流程使用 Node；已退役的 Python 聚合入口和平台同步入口不属于运行链路。

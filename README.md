@@ -1,5 +1,7 @@
 # webclone-skill
 
+For independent regional work, see the [artifact handoff stages](references/region-workflow.md): slicing, DOM/style subsets, single-frame and cross-state interpretation, implementation briefs and target verification records. New C76–C81 source-workspace tools remain UNVERIFIED; they supply artifacts and instructions, not an agent executor or automatically accepted clone.
+
 The current priority is **first-hand interface materials**, before target-source generation. [Material capture](references/materials.md) records structure, styles, screenshots, resources and action-linked states in a portable file bundle. Run `node scripts/materials/capture.mjs --config recipe.json --out /tmp/materials-run` from the source workspace. Agent scheduling remains external.
 
 See the [capability map and roadmap](references/capability-map.md) for features, verification boundaries and unfinished work. The active alignment workflow uses Node; retired Python aggregation and platform-sync entrypoints are not part of its runtime.

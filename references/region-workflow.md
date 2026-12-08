@@ -50,6 +50,27 @@
 - 区域 DOM/样式：[materials:subset](region-subset.md)用显式根选择导出已保存子树、祖先上下文、样式和归档资源，支持单独选择浮层根；对应关系仍是声明，不自动从图片定位。
 - 跨状态材料：[materials:states](region-states.md)逐帧关联区域子包、不可见实体观察或未关联缺口，归集已有直接操作与指定实体字段差异。提供静态前后图查阅；不把原操作断言或字段变化升级为区域视觉、交互或因果结论。
 - 跨状态解读：[materials:state-interpret](region-state-interpretation.md)从多帧材料生成独立草稿，解读者填写按帧/操作关联的观察、记录事实、假设与问题，再导出交互说明。保留实际审图覆盖、原操作和缺口，不自动推断规则。
+- 目标验收交接：[materials:state-verify](region-state-verification.md)消费参考交互说明与目标多帧包，建立显式双侧帧/操作映射，记录执行者的分项检查并导出报告与未完成项。生成草稿、实际验收、报告导出彼此独立；文件检查不裁决外部结论。
 - 尚未实现：区域与 DOM 的自动映射、区域 CSS 依赖闭包、跨状态语义的自动推断及单帧解读的自动合并。模型调用仍由外部负责。
 
 这些环节可以由同一个人完成，也可以分开交接。方法上的解耦以输入输出和可追溯证据为准，不以增加 agent、目录层数或强制经过全部环节为准。
+
+## 本阶段交付范围与状态
+
+本阶段是区域材料、视觉解读及目标验收的解耦交接：保存第一手材料，按视觉区域降维，明确结构/状态证据，形成可交给实现者的说明，再把目标检查和未完成项交回。入口、契约与角色说明已写入，运行验收按用户要求未执行；不能把实现交付称为运行闭环通过。
+
+| 产物环节 | 源码工作区入口 | 交接文件/契约 | 消费者 |
+| --- | --- | --- | --- |
+| 原始材料 | materials:capture / validate / review | manifest、captures、entities、actions、transitions；格式见 [materials](materials.md) | 分区、取样、查阅者 |
+| 单帧切片 C76 | materials:regions | 原图、编号地图、裁图、每区域 handoff；输入由 [regions.mjs](../scripts/materials/regions.mjs) 检查 | 解读者或结构取样者 |
+| 单帧说明 C77 | materials:interpret draft / brief | [region-interpretation.schema.json](../contracts/region-interpretation.schema.json)，brief.json/md | 区域实现者 |
+| 显式结构子包 C78 | materials:subset draft / export | [region-dom-binding.schema.json](../contracts/region-dom-binding.schema.json)，独立 manifest 与本地 handoff | 解读者、实现者、多帧整理者 |
+| 多帧原材料 C79 | materials:states draft / export | [region-state-plan.schema.json](../contracts/region-state-plan.schema.json)，states、transitions、本地查阅页 | 跨状态解读者或验收者 |
+| 跨状态说明 C80 | materials:state-interpret draft / brief | [region-state-interpretation.schema.json](../contracts/region-state-interpretation.schema.json)，interaction-brief.json/md | 区域实现者、验收者 |
+| 目标验收交接 C81 | materials:state-verify draft / report | [region-state-verification.schema.json](../contracts/region-state-verification.schema.json)，report.json/md、issues.json | 主 agent、补采/修复执行者 |
+
+视觉分区、实际识图、目标源码实现、页面操作和验收判定仍由执行者分别完成；工作单及 partition/sample/interpret/implement/assemble/verify 提示词定义职责，不是自动执行器。已有材料可跳过不需要的生产环节；单帧任务也不必引入多帧工具。
+
+输入版本、原图坐标和 capture/state 身份贯穿交接。只有声明实体 ID 可跨帧比较，节点 ID 属于本帧；材料绑定不证明视觉映射，观察变化不证明操作因果，文件通过不证明视觉或业务通过。报告不删除参考不确定性，修复要新取样、新报告，不回写历史证据。
+
+C76–C81 均在能力账本保留 UNVERIFIED、evidence=[]，详见[生成的能力清单](capability-inventory.md)。后续运行验真、接入发行 CLI、自动图像/DOM 映射、CSS 依赖闭包、单帧 notes 自动合并、自动源码生成和原生手机/桌面采集不属于这次交接实现交付，也没有被标为完成。Python 图像工具的迁移等全仓维护项继续以[目标结构](target-structure.md)为准。

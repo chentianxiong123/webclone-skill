@@ -828,7 +828,30 @@
         "Original execution and visibility expectations retain source scope; causality remains UNPROVEN and target visual/interaction acceptance remains NOT_RUN",
         "Evidence and input paths are relative references, not copies; move the whole task layout and treat embedded original condition paths as provenance only"
       ],
-      "next": "Define a target-side state verification handoff that consumes these scoped findings without executing source scripts or mixing source observations with target acceptance; verify C76-C80 only when requested"
+      "next": "C81 adds target-side frame/edge mapping, externally authored result records and open-check handoff; runtime acceptance of C76-C81 remains NOT_RUN at user request"
+    },
+    {
+      "id": "C81",
+      "status": "UNVERIFIED",
+      "entrypoint": "scripts/materials/state-verification.mjs; contracts/region-state-verification.schema.json; references/region-state-verification.md",
+      "input": "Canonical C80 interaction brief with anchored notes/materials; target C79 materials; explicit source/target mappings and external verification record",
+      "output": "NOT_RUN draft; separate visual/geometry/interaction counts, evidence-linked report and open-check/source-uncertainty handoff",
+      "runtime": "node",
+      "command": "pnpm materials:state-verify draft --brief <interaction-brief.json> --target <target-state-materials> --out <new-record.json>; pnpm materials:state-verify report --record <record.json> --out <new-directory>",
+      "evidence": [],
+      "limits": [
+        "Runtime verification NOT_RUN at user request; no executed draft/report, input rejection, portability or browser checks claimed",
+        "Source-workspace command only; not integrated into the distributed CLI",
+        "External results are recorded, not reexecuted or semantically certified; export success never means target acceptance",
+        "Generated scopes remain fixed; frame and direct-edge mappings are explicitly declared and one-to-one; missing mappings remain unresolved",
+        "PASS/FAIL requires explicit equivalent frames, matching saved viewport/DPR/scroll, criterion and reviewer; other conditions remain reviewer declarations",
+        "Visual results require declared inspected images on both sides; geometry results require hash-anchored external measurements whose values are not interpreted",
+        "Interaction results require a mapped target direct transition and saved record; COMPLETED execution alone does not prove semantic success",
+        "Reports preserve source hypotheses/questions and gaps without upgrading them or claiming whole-site acceptance",
+        "Notes, reports, brief inputs and evidence retain relative links; move the whole task layout together",
+        "No browser actions, new screenshots, source script execution, automatic pixel judgment, issue scheduling or agent orchestration"
+      ],
+      "next": "Implementation handoff stage is documented; runtime verification and distributed-CLI integration remain explicitly separate work, not completed capabilities"
     }
   ]
 }

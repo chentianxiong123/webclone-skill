@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { digest } from './model.mjs';
-import { object, text, id, hash, fail, json, rel, localPath, loadJson, archiveBytes } from './regional-input.mjs';
+import { object, text, id, hash, fail, json, rel, localPath, bytes, loadJson, archiveBytes } from './regional-input.mjs';
 
 const kinds = ['OBSERVATION', 'RECORDED_FACT', 'HYPOTHESIS', 'QUESTION'];
 const aspects = ['APPEARANCE', 'BEHAVIOR', 'LAYOUT', 'RELATION'];
@@ -16,7 +16,7 @@ function list(value, limit, where, nonempty = false) {
 }
 
 // Read exported C79 materials, never chase original source/plan provenance paths.
-async function readMaterials(directory, base) {
+export async function readStateMaterials(directory, base) {
   const root = await realpath(resolve(directory));
   const manifestBytes = await archiveBytes(root, 'manifest.json'), manifest = JSON.parse(manifestBytes.toString('utf8'));
   if (!object(manifest) || manifest.schemaVersion !== 1 || manifest.operation !== 'REGION_STATE_MATERIALS' || !id(manifest.regionId) || !Array.isArray(manifest.files) || !Array.isArray(manifest.states) || !manifest.states.length || manifest.states.length > 201) fail('Expected v1 REGION_STATE_MATERIALS');
@@ -48,6 +48,7 @@ async function readMaterials(directory, base) {
     const prefix = 'states/' + state.id, screenshot = prefix + '/capture/screenshot.png', contextFile = prefix + '/capture/context.json';
     if (state.screenshot !== screenshot || state.context !== contextFile) fail('State paths do not match capture directory');
     const context = await read(contextFile);
+    if (!object(context) || !object(context.viewport) || !['width', 'height', 'dpr'].every((key) => Number.isFinite(context.viewport[key]) && context.viewport[key] > 0) || !object(context.scroll) || !['x', 'y'].every((key) => Number.isFinite(context.scroll[key]))) fail('Missing viewport/DPR/scroll conditions');
     for (const key of ['dom', 'styles', 'stylesheets', 'observations']) indexed(prefix + '/capture/' + key + '.json');
     add('IMAGE', screenshot, [state.id]);
     add('RECORD', prefix + '/capture/observations.json', [state.id], [], '');
@@ -143,7 +144,7 @@ export function validateStateInterpretation(notes) {
 }
 
 export async function createStateInterpretation(directory, output) {
-  const out = resolve(output), base = dirname(out), source = await readMaterials(directory, base);
+  const out = resolve(output), base = dirname(out), source = await readStateMaterials(directory, base);
   const notes = { schemaVersion: 1, operation: 'REGION_STATE_INTERPRETATION',
     anchor: { materials: rel(base, source.root), manifestSha256: source.manifestSha256, regionId: source.manifest.regionId },
     review: { status: 'NOT_RUN', reviewer: null, inspected: [], limitation: '尚未查看图片；由解读者填写实际审阅范围。' },
@@ -153,15 +154,21 @@ export async function createStateInterpretation(directory, output) {
   return { status: 'STATE_INTERPRETATION_DRAFT_CREATED', output: out, states: source.states.length, visualAcceptance: 'NOT_RUN' };
 }
 
-export async function compileStateInterpretation(notesFile, output) {
-  const path = resolve(notesFile), base = dirname(path), out = resolve(output), loaded = await loadJson(path);
-  const notes = validateStateInterpretation(loaded.value), source = await readMaterials(localPath(base, notes.anchor.materials), base);
+async function interpretationInput(notesFile) {
+  const path = resolve(notesFile), base = dirname(path), loaded = await loadJson(path);
+  const notes = validateStateInterpretation(loaded.value), source = await readStateMaterials(localPath(base, notes.anchor.materials), base);
   if (source.manifestSha256 !== notes.anchor.manifestSha256 || source.manifest.regionId !== notes.anchor.regionId || !isDeepStrictEqual(notes.evidence, source.evidence)) fail('Materials/evidence version changed; create and review a new draft');
   const states = new Set(source.states.map((state) => state.id)), edges = new Map(source.records.transitions.map((edge) => [edge.id, edge]));
   for (const item of [...notes.findings, ...notes.gaps]) {
     if (item.states.some((key) => !states.has(key)) || item.transitions.some((key) => !edges.has(key))) fail('Unknown state or non-internal transition');
     if (item.transitions.some((key) => ![edges.get(key).beforeState, edges.get(key).afterState].every((state) => item.states.includes(state)))) fail('Transition findings/gaps must include both endpoint states');
   }
+  return { path, base, loaded, notes, source };
+}
+
+function interactionBrief(input, out) {
+  const { path, base, loaded, notes, source } = input;
+  const edges = source.records.transitions;
   const evidence = source.evidence.map((item) => ({ ...item, file: rel(out, localPath(base, item.file)) }));
   const scopedStates = source.states.map((state) => ({ ...state, context: rel(out, localPath(base, state.context)), screenshot: rel(out, localPath(base, state.screenshot)),
     region: { ...state.region, subset: state.region.subset ? rel(out, localPath(base, state.region.subset)) : null },
@@ -173,9 +180,24 @@ export async function compileStateInterpretation(notesFile, output) {
     coverage: { states: scopedStates.length, statesWithInspectedImages: scopedStates.filter((state) => state.inspected.length).length,
       statesWithObservations: scopedStates.filter((state) => notes.findings.some((finding) => finding.kind === 'OBSERVATION' && finding.states.includes(state.id))).length,
       unresolvedRegions: scopedStates.filter((state) => state.region.status === 'UNRESOLVED').map((state) => state.id),
-      internalTransitions: edges.size, boundaryTransitions: source.records.externalTransitions.length },
+      internalTransitions: edges.length, boundaryTransitions: source.records.externalTransitions.length },
     checks: { files: 'HASHES_MATCH', references: 'CHECKED', sourceAuthenticity: 'NOT_PROVEN', meaning: 'NOT_VERIFIED', mapping: 'DECLARED_NOT_VERIFIED',
       review: 'SELF_REPORTED', causality: 'UNPROVEN', visualAcceptance: 'NOT_RUN', interactionAcceptance: 'NOT_RUN' } };
+  return brief;
+}
+
+// Rebuild the brief from its anchored notes and materials before downstream use.
+export async function loadInteractionBrief(briefFile) {
+  const path = resolve(briefFile), content = await bytes(path), loaded = { value: JSON.parse(content.toString('utf8')), sha256: digest(content) }, brief = loaded.value;
+  if (!object(brief) || brief.schemaVersion !== 1 || brief.operation !== 'REGION_INTERACTION_BRIEF' || !object(brief.input)) fail('Expected v1 REGION_INTERACTION_BRIEF');
+  const input = await interpretationInput(localPath(dirname(path), brief.input.notes));
+  if (input.loaded.sha256 !== brief.input.notesSha256 || !isDeepStrictEqual(brief, interactionBrief(input, dirname(path)))) fail('Interaction brief differs from its anchored notes/materials');
+  return { path, sha256: loaded.sha256, brief, source: input.source };
+}
+
+export async function compileStateInterpretation(notesFile, output) {
+  const out = resolve(output), input = await interpretationInput(notesFile), { notes } = input;
+  const brief = interactionBrief(input, out), { evidence, states: scopedStates } = brief;
   const md = ['# 区域交互说明', '', '区域：' + brief.regionId, '',
     '只整理保存证据与外部解读，不推断完整状态机。审图声明 ' + notes.review.status + '；目标视觉/交互验收 NOT_RUN，因果 UNPROVEN。', '',
     '审阅者：' + JSON.stringify(notes.review.reviewer) + '；识图限制：' + JSON.stringify(notes.review.limitation), '',

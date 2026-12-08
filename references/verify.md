@@ -2,6 +2,8 @@
 
 Use [measurement-workflow.md](measurement-workflow.md) for the paired browser audit and native zoom procedure. Keep build, geometry, pixels, behavior and real-account results separate.
 
+For a saved regional interaction brief and target state materials, use the optional [state verification handoff](region-state-verification.md) to record explicit frame/action mappings and externally performed checks. It exports reports and open issues; it does not run the checks below.
+
 ## Geometry and states
 
 ```bash
