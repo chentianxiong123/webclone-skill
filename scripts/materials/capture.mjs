@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { launchWithSystemBrowser } from '../../packages/adapter-common/src/browser-runtime.js';
 import { collectDocument } from './browser.mjs';
-import { validateConfig, declaredRelations, checkExpectations, compareCaptures, digest } from './model.mjs';
+import { validateConfig, declaredRelations, checkExpectations, compareCaptures, captureFingerprints, digest } from './model.mjs';
 
 const json = (file, value) => writeFile(file, JSON.stringify(value, null, 2) + '\n');
 const errorText = (error) => error instanceof Error ? error.message : String(error);
@@ -152,11 +152,7 @@ export async function captureMaterials(config, output, options = {}) {
     const badSelectors = Object.entries(data.observations).filter(([, value]) => value.error || value.count > 1);
     const incomplete = limits || data.dom.gaps.length > 0 || badSelectors.length > 0 || data.stylesheets.some((s) => s.status !== 'CAPTURED');
     // Separate structural changes from style-table IDs and measured geometry.
-    const fingerprints = {
-      dom: digest({ root: data.dom.root, nodes: data.dom.nodes.map(({ rect, style, ...node }) => node) }),
-      geometry: digest(data.dom.nodes.filter((n) => n.rect).map((n) => ({ node: n.id, rect: n.rect }))),
-      styles: digest(data.styles), stylesheets: digest(data.stylesheets),
-    };
+    const fingerprints = captureFingerprints(data);
     const snapshot = { id, context: data.context, observations: data.observations, fingerprints, incomplete };
     const files = {};
     for (const key of ['context', 'dom', 'styles', 'observations', 'stylesheets']) {

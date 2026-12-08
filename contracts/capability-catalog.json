@@ -1151,6 +1151,24 @@
       "recommendation": "keep"
     },
     {
+      "id": "local.c75",
+      "aliases": [
+        "C75"
+      ],
+      "source": "local",
+      "title": "资料包引用/内容校验与离线证据查阅",
+      "carriers": [
+        "scripts/materials/bundle.mjs",
+        "scripts/materials/validate.mjs",
+        "scripts/materials/review.mjs",
+        "references/materials.md"
+      ],
+      "input": "schemaVersion 1 资料目录；无需访问原站",
+      "output": "只读 JSON 校验报告；按状态/区域/操作查看的本地 review.html",
+      "baselineAssessment": "独立资料和采集器输出已校验；file:// 查阅支持搬移与源码文字隔离；文件完整性不升级采集状态，尚未纳入发布 CLI",
+      "recommendation": "keep"
+    },
+    {
       "id": "upstream.u01",
       "aliases": [
         "U01"

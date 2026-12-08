@@ -699,7 +699,33 @@
         "Changes are observations, not causal proof; screenshot comparison and visual acceptance remain NOT_RUN",
         "Source-workspace entrypoint only; not yet included in the distributed CLI"
       ],
-      "next": "Make saved materials independently reviewable and validate their references/content integrity, then expose collection through the distributed CLI; keep target application generation downstream",
+      "next": "Expose material collection, validation and review through the distributed CLI; keep target application generation downstream",
+      "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "C75",
+      "status": "PARTIAL",
+      "entrypoint": "scripts/materials/validate.mjs; scripts/materials/review.mjs",
+      "input": "Portable v1 material bundle directory; no source-site connection",
+      "output": "Read-only validation report and generated review.html using local screenshots and embedded evidence",
+      "runtime": "node",
+      "command": "pnpm test:materials; pnpm materials:validate --bundle <directory>; pnpm materials:review --bundle <directory>",
+      "evidence": [
+        "Final pnpm test:capabilities run: 77 tests passed, including 40 material capture/validation/review tests; capability catalog and Skill metadata validators passed",
+        "Independent synthetic bundle checks cover asset SHA-256/bytes, capture fingerprints, DOM/style/observation links, action pairing/order, recomputed transitions/expectations, malformed JSON/JSONL and path/symlink escapes",
+        "Collector fixture output, partial resources and zero-capture HTTP 503 blocked output validate without upgrading source capture status",
+        "System-browser file:// test verifies moved bundle, before/after screenshots, region overlay, DOM/relations, hash selection reload and script-closing source text isolation; zero HTTP(S) requests and zero page errors",
+        "Both live Bilibili bundles (1440x900 and 1920x1080) validate PASS with source PARTIAL: 66 files, 30 saved asset hashes, 20 capture fingerprints and 5 PNG headers each",
+        "Generated live review pages opened via file:// and switched to search/focus-search: two decoded screenshots and two overlays each, zero HTTP(S) requests and page errors; 1440x900 review screenshot visually inspected",
+        "Live review evidence: /tmp/webclone-live-materials-gpFLYz/review-acceptance.json and per-viewport review.html; owned browsers closed"
+      ],
+      "limits": [
+        "Source-workspace commands only; not included in the published CLI",
+        "Validation covers implemented structural/cross-reference constraints, not every possible schema field; authenticity is not proven and self-consistent changes can evade detection",
+        "No independent hashes for manifest/context/observations/actions/relations/transitions/screenshot pixels; PNG validation checks only header/dimensions, not decoding/CRC",
+        "Viewer is an evidence reader, not source-script execution, offline site replay, visual acceptance or proof of causal interaction"
+      ],
+      "next": "Integrate capture/validate/review into the distributed CLI and verify installed-package operation outside the source workspace",
       "verifiedAt": "2026-12-08"
     }
   ]

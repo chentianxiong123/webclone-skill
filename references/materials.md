@@ -76,6 +76,27 @@ manifest 的 COMPLETE 表示本配置的采集序列完成且已记录范围内�
 
 现有 `scripts/js/extract-page.mjs` 继续服务原有多视口提取格式；新材料入口不改写其旧格式。paired audit 比较参考与目标，材料入口采集单侧参考，两者用途不同。
 
+## 资料包校验与离线查阅
+
+从源码工作区运行：
+
+    pnpm materials:validate --bundle /tmp/materials-run
+    pnpm materials:review --bundle /tmp/materials-run
+
+采集后先运行只读的 materials:validate。它输出 JSON 报告，不写回材料：退出 0 表示文件/关联校验 PASS，1 表示发现损坏或矛盾，2 表示参数或资料目录无法访问。即使采集状态为 PARTIAL/BLOCKED，合法保存的材料仍可得到文件校验 PASS；两个状态分开显示。
+
+校验范围：相对路径和符号链接不得越出根目录，文件存在且可解析；实体身份、父级和声明关系；DOM 树可达性与父子对应、样式和观察节点引用；操作事件配对/顺序、状态转移链与 manifest 索引；重算观察差异及显式可见性预期；资源 SHA-256、字节数、资源引用覆盖；DOM/几何/样式/CSSOM 四类采集指纹；PNG 文件头和视口×DPR 尺寸。单文件读取上限为 128 MiB，最多 201 份状态样本。
+
+这不是资料真实性认证，也不是完整 schema 审计。当前格式没有对 manifest、context、observations、actions、relations、transitions 和截图像素保存独立校验和；只能检查它们已实现的结构与交叉约束，不能检测所有自洽修改。PNG 只验文件头和尺寸，不解码像素、不验 CRC；图像可读取性在浏览器查阅测试中另验。校验不证明交互因果、视觉一致或采集已覆盖全部状态。
+
+materials:review 先做同样的校验，通过后在资料根目录新建 review.html，拒绝覆盖同名文件或损坏的输入包。用浏览器直接打开该 HTML，无须启动服务；整包搬动后，相对截图和原始文件链接仍有效。已有查阅页需要更新时，先自行删除生成的 review.html，再重新生成；采集原文件不受影响。
+
+查阅页可按状态、逻辑区域、操作选择，显示操作前后截图与 CSS 几何标框、实体定位/样式观察/声明关系、DOM 子树、环境与缺口、预期结果和资源索引。结构预览最多 120 节点，完整 JSON 可从原始文件链接下载。地址 hash 可保留 state/entity/action 选择。原站 DOM 与脚本文字只作为数据展示，不插入为页面源码；仅加载本地 PNG 和查阅器自身代码，禁止外部脚本和网络连接。它是证据查阅器，不是原站离线重放或目标应用生成器。
+
+执行 pnpm test:materials 同时验证采集器、独立构造的资料包、损坏/断链输入、CLI 退出码，以及系统浏览器中搬动后的 file:// 查阅、区域/操作切换、源码注入隔离和无 HTTP(S) 请求。测试自建目录和浏览器在 finally 中释放。
+
+2026-12-08 验证：整体能力回归 77 项通过，其中资料链路 40 项。两份真实 B 站材料文件校验均 PASS、采集仍 PARTIAL；已生成各自的 review.html，浏览器离线打开并查看搜索聚焦前后截图与标框，无 HTTP(S) 请求、无页面异常。查阅记录保留在 /tmp/webclone-live-materials-gpFLYz/review-acceptance.json；抽看 1440×900 查阅页截图确认截图与标框可读，不作为目标复刻验收。
+
 ## 真实页面采集记录（2026-12-08）
 
 使用系统 Google Chrome、新建匿名上下文直接采集 `https://www.bilibili.com/`。可复用配置为 [bilibili-home.example.json](../scripts/materials/bilibili-home.example.json)，选择器以本次页面为准，运行前核对命中。将配置复制到 `/tmp`，调整 `viewport` 后分别输出到空目录；不把两种尺寸混进同一资料包。

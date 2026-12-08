@@ -1,6 +1,13 @@
 import { createHash } from 'node:crypto';
 
 export const digest = (value) => createHash('sha256').update(typeof value === 'string' || Buffer.isBuffer(value) ? value : JSON.stringify(value)).digest('hex');
+export function captureFingerprints(data) {
+  return {
+    dom: digest({ root: data.dom.root, nodes: data.dom.nodes.map(({ rect, style, ...node }) => node) }),
+    geometry: digest(data.dom.nodes.filter((n) => n.rect).map((n) => ({ node: n.id, rect: n.rect }))),
+    styles: digest(data.styles), stylesheets: digest(data.stylesheets),
+  };
+}
 const ID = /^[a-zA-Z][a-zA-Z0-9_-]{0,79}$/;
 const ACTIONS = new Set(['hover', 'click', 'focus', 'fill', 'press', 'scroll']);
 const fail = (message) => { throw new Error(message); };

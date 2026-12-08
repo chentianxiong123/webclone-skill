@@ -8,6 +8,9 @@ import { chromium } from 'playwright';
 import { launchWithSystemBrowser } from '../../packages/adapter-common/src/browser-runtime.js';
 import { captureMaterials, main } from './capture.mjs';
 import { validateConfig, checkExpectations, compareCaptures, digest } from './model.mjs';
+import { inspectBundle } from './bundle.mjs';
+import { generateReview } from './review.mjs';
+import { pathToFileURL } from 'node:url';
 
 const base = () => ({ schemaVersion: 1, url: 'http://example.test/', entities: [{ id: 'button', kind: 'button', selector: '#button' }], actions: [] });
 const readJson = async (file) => JSON.parse(await readFile(file, 'utf8'));
@@ -68,6 +71,8 @@ test('material collection browser integration', async (t) => {
       // This run owns its browser, so responses are observed before navigation.
       const report = await captureMaterials(config, out);
       assert.equal(report.status, 'COMPLETE', JSON.stringify(report));
+      const inspected = await inspectBundle(out);
+      assert.equal(inspected.report.status, 'PASS', JSON.stringify(inspected.report.errors));
       assert.equal(report.captures.length, 5);
       const transitions = await readJson(join(out, 'transitions.json'));
       assert.equal(transitions[0].observation.status, 'CHANGE_OBSERVED');
@@ -103,9 +108,39 @@ test('material collection browser integration', async (t) => {
       const events = (await readFile(join(out, 'actions.jsonl'), 'utf8')).trim().split('\n').map(JSON.parse);
       assert.equal(events.length, 8);
       assert.ok(events.every((e) => !('value' in e)));
+      // Source-controlled text must stay data, even when it closes a script tag.
+      const hostile = '</script><script>globalThis.__evidenceExecuted=true</script><img src="https://invalid.test/leak">';
+      const entities = await readJson(join(out, 'entities.json'));
+      entities[0].kind = hostile;
+      await writeFile(join(out, 'entities.json'), JSON.stringify(entities));
+      const generated = await generateReview(out);
+      assert.equal(generated.report.status, 'PASS');
+      await assert.rejects(() => generateReview(out), /EEXIST/);
       const moved = join(dir, 'moved');
       const { rename } = await import('node:fs/promises'); await rename(out, moved);
       for (const capture of report.captures) for (const file of Object.values(capture.files)) assert.ok((await readFile(join(moved, file))).length);
+      const reviewPage = await browser.newPage();
+      try {
+        const requests = [], errors = [];
+        reviewPage.on('request', (req) => { if (/^https?:/.test(req.url())) requests.push(req.url()); });
+        reviewPage.on('pageerror', (error) => errors.push(error.message));
+        await reviewPage.goto(pathToFileURL(join(moved, 'review.html')).href);
+        assert.equal(await reviewPage.title(), '界面材料查阅');
+        assert.equal(await reviewPage.evaluate(() => globalThis.__evidenceExecuted), undefined);
+        assert.ok((await reviewPage.locator('#entity').textContent()).includes(hostile));
+        await reviewPage.selectOption('#entity', 'account-panel');
+        await reviewPage.selectOption('#action', example.actions[1].id);
+        assert.equal(await reviewPage.locator('#screenshots img').count(), 2);
+        assert.equal(await reviewPage.locator('.region-box').count(), 1);
+        assert.match(await reviewPage.locator('#dom').textContent(), /账号面板/);
+        assert.equal(await reviewPage.locator('#screenshots img').evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth === 1280)), true);
+        assert.ok((await reviewPage.locator('#entity-data').textContent()).includes('DECLARED'));
+        await reviewPage.reload();
+        assert.equal(await reviewPage.locator('#action').inputValue(), example.actions[1].id);
+        assert.equal(await reviewPage.locator('#screenshots img').count(), 2);
+        assert.deepEqual(errors, []);
+        assert.deepEqual(requests, []);
+      } finally { await reviewPage.close(); }
       await assert.rejects(() => captureMaterials(config, moved), /empty/);
     });
 
@@ -185,6 +220,10 @@ test('material collection browser integration', async (t) => {
       assert.equal(unavailable.captures.length, 0);
       assert.match(unavailable.issues[0].message, /HTTP 503/);
       assert.equal((await readJson(join(dir, 'unavailable/manifest.json'))).status, 'BLOCKED');
+      for (const name of ['broken', 'unavailable']) {
+        const validated = await inspectBundle(join(dir, name));
+        assert.equal(validated.report.status, 'PASS', JSON.stringify(validated.report.errors));
+      }
     });
   } finally {
     if (browser) await browser.close();
