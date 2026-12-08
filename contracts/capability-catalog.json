@@ -1238,6 +1238,23 @@
       "recommendation": "keep-as-candidate"
     },
     {
+      "id": "local.c80",
+      "aliases": [
+        "C80"
+      ],
+      "source": "local",
+      "title": "跨状态解读契约、审图范围与交互说明导出",
+      "carriers": [
+        "scripts/materials/state-interpretation.mjs",
+        "contracts/region-state-interpretation.schema.json",
+        "references/region-state-interpretation.md"
+      ],
+      "input": "跨状态区域材料包；解读者按帧、原操作和固定证据填写的观察、记录事实、假设与问题",
+      "output": "带版本锚点的解读草稿；保留原动作、逐帧审图覆盖和缺口的交互说明 JSON/Markdown",
+      "baselineAssessment": "已实现；按用户要求未运行验证。审图与事实均为外部声明，字段和文件检查不证明语义、因果或目标交互通过",
+      "recommendation": "keep-as-candidate"
+    },
+    {
       "id": "upstream.u01",
       "aliases": [
         "U01"

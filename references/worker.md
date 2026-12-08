@@ -13,7 +13,7 @@
 | 整体拼装 | [assemble](../prompts/assemble.md) | [区域关系](region-workflow.md)；[测量](measurement-workflow.md)；多路由任务才读[multi-page](multi-page-build.md) |
 | 视觉/几何/交互验收 | [verify](../prompts/verify.md) | 指定检查类型对应的[视觉](visual-review.md)、[浏览器检查](evidence-contract.md)、[verify](verify.md) |
 
-已有多帧区域材料时，取样、解读或实现任务可按需读[跨状态交接](region-states.md)；单帧任务无需加载。
+已有多帧区域材料时，取样任务按需读[跨状态交接](region-states.md)，解读或消费交互说明时读[跨状态解读](region-state-interpretation.md)；单帧任务无需加载。
 
 同一执行者可以先后领取不同任务；每次以明确输入和交付范围为准，不自动接管后续任务。视觉分区和局部解读有不同输出，整体拼装和整体验收也分开；不把它们合成一个“看图直到做完网站”的提示词。
 

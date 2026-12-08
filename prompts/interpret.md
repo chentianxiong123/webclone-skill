@@ -12,4 +12,4 @@
 
 完成点：后续实现者能依据说明与原材料理解区域外观和限制。材料解读完成不是目标视觉验收，不要为不存在的目标给 PASS。
 
-收到[跨状态材料](../references/region-states.md)时，先核对各帧的区域状态和原操作范围；UNRESOLVED 不表示隐藏，NOT_VISIBLE 只表示保存的实体观察。对 BOUND 帧分别用 region/handoff.json 建立说明，前后关系引用 transitions.json 的原边；字段差异不替代看图，也不证明操作因果。当前解读工具仍按单区域单帧交付，没有自动跨帧语义合并。
+收到[跨状态材料](../references/region-states.md)时，先核对各帧的区域状态和原操作范围；UNRESOLVED 不表示隐藏，NOT_VISIBLE 只表示保存的实体观察。用[跨状态解读工具](../references/region-state-interpretation.md)建立独立草稿，填写按帧/原边关联的观察、记录事实、假设与问题并导出交互说明；视觉观察须引用每帧实际看过的图。单帧精细外观仍可分别用 region/handoff.json 建立说明；不自动合并已有单帧 notes，不从字段差异推定操作因果。

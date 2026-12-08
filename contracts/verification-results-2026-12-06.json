@@ -806,7 +806,29 @@
         "Subset hash/source-anchor checks do not establish full DOM semantics or source authenticity; captured DOM and screenshot timing remain non-atomic",
         "Resources are copied only with regional subsets; original source and plan paths remain provenance, without source JavaScript, full offline replay or automatic semantic interpretation aggregation"
       ],
-      "next": "Independently define cross-state interpretation handoff; when verification is requested, exercise hidden/unresolved/bound states, skipped frames, changed anchors and moved outputs"
+      "next": "C80 adds an independent authored cross-state interpretation handoff but remains unverified; when verification is requested, exercise hidden/unresolved/bound states, skipped frames, changed anchors and moved outputs"
+    },
+    {
+      "id": "C80",
+      "status": "UNVERIFIED",
+      "entrypoint": "scripts/materials/state-interpretation.mjs; contracts/region-state-interpretation.schema.json; references/region-state-interpretation.md",
+      "input": "Exported v1 regional state materials and externally authored per-state/per-direct-transition interpretation",
+      "output": "Version-anchored draft and interaction brief JSON/Markdown with fixed evidence, original action events, scoped findings and per-frame review coverage",
+      "runtime": "node",
+      "command": "pnpm materials:state-interpret draft --materials <state-materials> --out <new-notes.json>; pnpm materials:state-interpret brief --notes <notes.json> --out <new-directory>",
+      "evidence": [],
+      "limits": [
+        "Runtime verification NOT_RUN at user request; no executed draft/export, malformed-input, portability or integration acceptance evidence",
+        "Source-workspace command only; not integrated into the distributed CLI",
+        "Consumes one C79 export; does not merge single-frame notes, infer semantic rules, call models, generate code or operate browsers",
+        "File/hash checks and implemented identity/reference checks do not constitute complete material semantic validation or source authenticity",
+        "Image inspection is self-reported; OBSERVATION requires declared inspected images for all scoped states but truth and reviewer ability are not verified",
+        "RECORDED_FACT references saved JSON/JSONL records without extracting natural-language claim values or validating their interpretation",
+        "Only recorded internal transitions can scope findings; boundary records remain explicit and missing actions cannot become fabricated direct edges",
+        "Original execution and visibility expectations retain source scope; causality remains UNPROVEN and target visual/interaction acceptance remains NOT_RUN",
+        "Evidence and input paths are relative references, not copies; move the whole task layout and treat embedded original condition paths as provenance only"
+      ],
+      "next": "Define a target-side state verification handoff that consumes these scoped findings without executing source scripts or mixing source observations with target acceptance; verify C76-C80 only when requested"
     }
   ]
 }

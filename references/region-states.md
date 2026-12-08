@@ -79,4 +79,4 @@ BOUND 帧的 region/handoff.json 可以独立交给 [materials:interpret](region
 - entityChanges 按 track 比较 count、visible、rect、styles、pseudo、text、attrs、value、checked、selectedIndex；缺失/错误/多匹配为 INCOMPLETE。字段的 beforePresent/afterPresent 区分未记录与显式 null；差异也可能来自其他页面活动。
 - visualChange 与 interactionAcceptance 为 NOT_RUN，causality 为 UNPROVEN。字段差异不等于图片差异或操作因果；无字段差异也不表示画面未变。
 
-交接者按状态列出已绑定、不可见观察和未关联缺口；解读者逐帧看图后保存各自说明；实现者根据原操作和明确观察实现所需状态。跨状态解读的自动汇总、状态规则推断与模型调用尚未实现，当前只提供独立的多帧材料交接。
+交接者按状态列出已绑定、不可见观察和未关联缺口；解读者可用独立的 [materials:state-interpret](region-state-interpretation.md) 填写跨状态观察、记录事实、假设和问题，导出交互说明。实现者消费原操作、说明及原图。跨状态语义的自动推断、单帧解读的自动合并与模型调用尚未实现。

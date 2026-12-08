@@ -1,0 +1,352 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Regional cross-state interpretation v1",
+  "description": "Structural contract. Export checks immutable source evidence, scoped references and declared image review. It does not validate interpretation meaning, causality or target behavior.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "operation",
+    "anchor",
+    "review",
+    "evidence",
+    "findings",
+    "gaps"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "operation": {
+      "const": "REGION_STATE_INTERPRETATION"
+    },
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "materials",
+        "manifestSha256",
+        "regionId"
+      ],
+      "properties": {
+        "materials": {
+          "$ref": "#/$defs/text"
+        },
+        "manifestSha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "regionId": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reviewer",
+        "inspected",
+        "limitation"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "NOT_RUN",
+            "RECORDED"
+          ]
+        },
+        "reviewer": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/reviewer"
+            }
+          ]
+        },
+        "inspected": {
+          "$ref": "#/$defs/evidenceIds"
+        },
+        "limitation": {
+          "type": "string"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "status": {
+              "const": "NOT_RUN"
+            },
+            "reviewer": {
+              "type": "null"
+            },
+            "inspected": {
+              "maxItems": 0
+            },
+            "limitation": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {
+              "const": "RECORDED"
+            },
+            "reviewer": {
+              "$ref": "#/$defs/reviewer"
+            },
+            "inspected": {
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 1600,
+      "description": "Generated immutable evidence list; IDs, paths, hashes, order and scope must match the anchored materials.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "file",
+          "sha256",
+          "states",
+          "transitions",
+          "locator"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "IMAGE",
+              "RECORD"
+            ]
+          },
+          "file": {
+            "$ref": "#/$defs/text"
+          },
+          "sha256": {
+            "$ref": "#/$defs/hash"
+          },
+          "states": {
+            "$ref": "#/$defs/states"
+          },
+          "transitions": {
+            "$ref": "#/$defs/transitions"
+          },
+          "locator": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "kind": {
+                "const": "IMAGE"
+              },
+              "locator": {
+                "type": "null"
+              }
+            }
+          },
+          {
+            "properties": {
+              "kind": {
+                "const": "RECORD"
+              },
+              "locator": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "aspect",
+          "text",
+          "states",
+          "transitions",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "OBSERVATION",
+              "RECORDED_FACT",
+              "HYPOTHESIS",
+              "QUESTION"
+            ]
+          },
+          "aspect": {
+            "enum": [
+              "APPEARANCE",
+              "BEHAVIOR",
+              "LAYOUT",
+              "RELATION"
+            ]
+          },
+          "text": {
+            "$ref": "#/$defs/text"
+          },
+          "states": {
+            "$ref": "#/$defs/states"
+          },
+          "transitions": {
+            "$ref": "#/$defs/transitions"
+          },
+          "evidence": {
+            "$ref": "#/$defs/evidenceIds"
+          },
+          "next": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "HYPOTHESIS",
+                    "QUESTION"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "next"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "OBSERVATION",
+                    "RECORDED_FACT"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "states",
+          "transitions",
+          "text",
+          "next"
+        ],
+        "properties": {
+          "states": {
+            "$ref": "#/$defs/states"
+          },
+          "transitions": {
+            "$ref": "#/$defs/transitions"
+          },
+          "text": {
+            "$ref": "#/$defs/text"
+          },
+          "next": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 201,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "maxItems": 200,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "evidenceIds": {
+      "type": "array",
+      "maxItems": 1600,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "reviewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "model"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/text"
+        },
+        "model": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    }
+  }
+}

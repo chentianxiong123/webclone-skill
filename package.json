@@ -38,6 +38,7 @@
     "materials:interpret": "node scripts/materials/interpretation.mjs",
     "materials:subset": "node scripts/materials/subset.mjs",
     "materials:states": "node scripts/materials/states.mjs",
+    "materials:state-interpret": "node scripts/materials/state-interpretation.mjs",
     "test:materials": "node --test scripts/materials/materials.test.mjs scripts/materials/bundle.test.mjs",
     "plan:validate": "node scripts/plan/validate.mjs",
     "test:plan": "node --test scripts/plan/validate.test.mjs",

@@ -70,4 +70,4 @@ OBSERVATION 必须引用 review.inspected 中的图片，不接受仅有测量�
 
 实现者读 brief.json、所引裁图与整图、目标工程工作单。观察描述外观，测量只在其原条件有效，假设需确认，问题和 gaps 交回补采；单图不外推响应式规则。共享背景/容器的改动按工作单归属处理，简报不能授权覆盖路由、真实接口或文件所有权。
 
-本工具解决“解读结果怎样交接”；目标源码生成、区域与 DOM 自动映射、跨状态汇总、独立视觉验收仍在后续环节。方法见[解读提示词](../prompts/interpret.md)、[实现提示词](../prompts/implement.md)和[区域工作法](region-workflow.md)。
+本工具解决“单帧解读结果怎样交接”；多帧关联说明使用独立的[跨状态解读](region-state-interpretation.md)，不自动导入或合并本工具的 notes。目标源码生成、区域与 DOM 自动映射、独立视觉验收仍在后续环节。方法见[解读提示词](../prompts/interpret.md)、[实现提示词](../prompts/implement.md)和[区域工作法](region-workflow.md)。
