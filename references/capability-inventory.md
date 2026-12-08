@@ -82,6 +82,7 @@ Generated from `contracts/capability-catalog.json`. Baseline assessments are his
 | C76 | 单侧截图区域切片与独立交接 | local | scripts/materials/regions.mjs, scripts/materials/regions.example.json, references/region-slicing.md | 已保存的原始 PNG 与视觉模型或人提供的区域清单；无需目标页面 | 编号整图、原尺寸裁图、上下文裁图、坐标/关系索引与每区域交接 JSON | 已实现；本轮按用户要求未执行运行验证，视觉及 DOM 映射未验证 |
 | C77 | 区域视觉解读契约与实现简报导出 | local | scripts/materials/interpretation.mjs, contracts/region-interpretation.schema.json, references/region-interpretation.md | 带文件版本锚点的切片交接；外部模型或人填写的观察/测量/假设/问题 | 结构化解读草稿；按类型分组、保留证据版本与缺口的实现简报 JSON/Markdown | 已实现；本轮按用户要求未运行验证，结构与哈希检查不证明视觉判断或测量解释正确 |
 | C78 | 显式区域 DOM/样式/资源子集与可搬动原材料包 | local | scripts/materials/subset.mjs, scripts/materials/regional-input.mjs, contracts/region-dom-binding.schema.json, references/region-subset.md | 同一 capture 的资料包和切片交接；固定文件版本后显式选择实体/节点根 | 所选子树、祖先上下文、计算样式、文档 CSS/字体、归档资源变体、图片及本地 handoff | 已实现；按用户要求未运行验证。绑定不等于视觉定位确认，资源关联不等于依赖闭包 |
+| C79 | 跨状态区域材料、原操作与声明实体字段变化交接 | local | scripts/materials/states.mjs, contracts/region-state-plan.schema.json, references/region-states.md | 同一 v1 资料包、带文件版本锚点的状态计划、可选同帧区域子包及声明实体 ID | 多帧原图/结构/观察、独立区域子包、原直接与边界操作、实体字段差异和静态前后图查阅页 | 已实现；按用户要求未运行验证。材料绑定、可见性观察、字段变化与视觉/交互/因果结论分开 |
 | U01 | 单包发行与统一 CLI | upstream | kkkqkx123/web-clone@74c01e2 | monorepo packages/apps | 单一 npm 包与 web-clone 命令 | partial |
 | U02 | 全局、项目、CLI 配置优先级 | upstream | kkkqkx123/web-clone@74c01e2 | 用户配置 + web-clone.config.json + CLI | 规范化选项 | partial |
 | U03 | 代理环境与显式代理适配 | upstream | kkkqkx123/web-clone@74c01e2 | HTTP_PROXY/HTTPS_PROXY 或 adapter.proxy | 浏览器/HTTP 请求 | partial |
@@ -121,7 +122,7 @@ Generated from `contracts/capability-catalog.json`. Baseline assessments are his
 
 ## Current evidence coverage
 
-Catalog entries: 114. Result entries: 45. Unassessed catalog entries: 71.
+Catalog entries: 115. Result entries: 46. Unassessed catalog entries: 71.
 
 | Verification status | Count |
 | --- | ---: |
@@ -129,4 +130,4 @@ Catalog entries: 114. Result entries: 45. Unassessed catalog entries: 71.
 | PARTIAL | 39 |
 | BLOCKED | 0 |
 | RETIRED | 1 |
-| UNVERIFIED | 5 |
+| UNVERIFIED | 6 |

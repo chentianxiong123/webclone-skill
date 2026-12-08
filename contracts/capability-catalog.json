@@ -1221,6 +1221,23 @@
       "recommendation": "keep-as-candidate"
     },
     {
+      "id": "local.c79",
+      "aliases": [
+        "C79"
+      ],
+      "source": "local",
+      "title": "跨状态区域材料、原操作与声明实体字段变化交接",
+      "carriers": [
+        "scripts/materials/states.mjs",
+        "contracts/region-state-plan.schema.json",
+        "references/region-states.md"
+      ],
+      "input": "同一 v1 资料包、带文件版本锚点的状态计划、可选同帧区域子包及声明实体 ID",
+      "output": "多帧原图/结构/观察、独立区域子包、原直接与边界操作、实体字段差异和静态前后图查阅页",
+      "baselineAssessment": "已实现；按用户要求未运行验证。材料绑定、可见性观察、字段变化与视觉/交互/因果结论分开",
+      "recommendation": "keep-as-candidate"
+    },
+    {
       "id": "upstream.u01",
       "aliases": [
         "U01"

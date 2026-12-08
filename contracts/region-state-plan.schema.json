@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Regional cross-state material plan v1",
+  "description": "Structural contract only. Export also checks source anchors, capture/entity membership, subset hashes and saved visibility observations. Paths are relative to the plan file; region identity remains declared.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion", "operation", "regionId", "anchor", "track", "states"],
+  "properties": {
+    "schemaVersion": { "const": 1 }, "operation": { "const": "REGION_STATE_PLAN" },
+    "regionId": { "$ref": "#/$defs/id" },
+    "anchor": {
+      "type": "object", "additionalProperties": false, "required": ["bundle", "files"],
+      "properties": {
+        "bundle": { "$ref": "#/$defs/text" },
+        "files": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/hash" } }
+      }
+    },
+    "track": { "type": "array", "maxItems": 200, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "states": {
+      "type": "array", "minItems": 1, "maxItems": 201,
+      "description": "State IDs and capture IDs must each be unique; checked by the exporter. Unselected frames do not create shortcut transitions.",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "captureId", "label", "region"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" }, "captureId": { "$ref": "#/$defs/text" },
+          "label": { "$ref": "#/$defs/text" }, "region": { "$ref": "#/$defs/region" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$" },
+    "hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "text": { "type": "string", "pattern": "\S" },
+    "region": {
+      "type": "object", "additionalProperties": false, "required": ["status", "subset", "entityId", "reason"],
+      "properties": {
+        "status": { "enum": ["BOUND", "NOT_VISIBLE", "UNRESOLVED"] },
+        "subset": { "type": ["string", "null"] }, "entityId": { "type": ["string", "null"] },
+        "reason": { "$ref": "#/$defs/text" }
+      },
+      "oneOf": [
+        { "properties": { "status": { "const": "BOUND" }, "subset": { "$ref": "#/$defs/text" }, "entityId": { "type": "null" } } },
+        { "properties": { "status": { "const": "NOT_VISIBLE" }, "subset": { "type": "null" }, "entityId": { "$ref": "#/$defs/id" } } },
+        { "properties": { "status": { "const": "UNRESOLVED" }, "subset": { "type": "null" }, "entityId": { "type": "null" } } }
+      ]
+    }
+  }
+}

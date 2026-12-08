@@ -1,5 +1,5 @@
-import { readFile, stat } from 'node:fs/promises';
-import { dirname, isAbsolute, relative, resolve } from 'node:path';
+import { readFile, realpath, stat } from 'node:fs/promises';
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { digest } from './model.mjs';
 
 export const object = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -26,6 +26,14 @@ export async function bytes(file, limit = 128 * 1024 * 1024) {
 export async function loadJson(file) {
   const data = await bytes(file, 2 * 1024 * 1024);
   return { value: JSON.parse(data.toString('utf8')), sha256: digest(data) };
+}
+
+// Archive paths stay inside their root, including when a symlink is encountered.
+export async function archiveBytes(root, file) {
+  if (!text(file) || isAbsolute(file) || /[\\:?#\0]/.test(file) || file.split('/').some((part) => !part || part === '.' || part === '..')) fail('Invalid archive file path');
+  const path = await realpath(resolve(root, file)), inside = relative(root, path);
+  if (!inside || inside === '..' || inside.startsWith('..' + sep) || isAbsolute(inside)) fail('Archive file escapes its root');
+  return bytes(path);
 }
 
 export async function loadHandoff(file) {

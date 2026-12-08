@@ -784,7 +784,29 @@
         "Related action/transition records retain other capture IDs without copying those states; source JavaScript and runnable replay are not generated",
         "Input binding and capture metadata retain original provenance paths; local image handoff and asset files are rewritten/copied for independent consumption"
       ],
-      "next": "When verification is requested, exercise portal roots, ancestor boundaries, source version drift and moved subsets through interpretation; then extend cross-state material handoff independently"
+      "next": "When verification is requested, exercise portal roots, ancestor boundaries, source version drift and moved subsets through interpretation; C79 adds independent cross-state material handoff but remains unverified"
+    },
+    {
+      "id": "C79",
+      "status": "UNVERIFIED",
+      "entrypoint": "scripts/materials/states.mjs; contracts/region-state-plan.schema.json; references/region-states.md",
+      "input": "V1 source material bundle, hash-anchored state plan, optional same-capture regional subsets and declared tracked entity IDs",
+      "output": "Selected captures, local regional subsets, original direct/boundary transitions, saved entity field differences and static before/after viewer",
+      "runtime": "node",
+      "command": "pnpm materials:states draft --bundle <directory> --region <region-id> --out <new-plan.json>; pnpm materials:states export --plan <plan.json> --out <new-directory>",
+      "evidence": [],
+      "limits": [
+        "Runtime verification NOT_RUN at user request; no execution, portability, viewer or integration acceptance claimed",
+        "Source-workspace command only; not distributed through the published CLI",
+        "One source bundle only; frame selection and regional identity are declared, not automatic visual or DOM mapping",
+        "BOUND is a material binding, NOT_VISIBLE requires a saved unmatched/hidden entity observation, and UNRESOLVED remains a gap; none establishes pixel-level absence or correctness",
+        "Compares only selected declared entity IDs and recorded observation fields, never snapshot-local node IDs; field changes do not prove visual change or causality",
+        "Original execution, expectations and document-level observations retain original scope; new visual and interaction acceptance remain NOT_RUN",
+        "Only original direct transitions are included; boundary edges keep missing endpoints explicit and omitted states never generate shortcut edges",
+        "Subset hash/source-anchor checks do not establish full DOM semantics or source authenticity; captured DOM and screenshot timing remain non-atomic",
+        "Resources are copied only with regional subsets; original source and plan paths remain provenance, without source JavaScript, full offline replay or automatic semantic interpretation aggregation"
+      ],
+      "next": "Independently define cross-state interpretation handoff; when verification is requested, exercise hidden/unresolved/bound states, skipped frames, changed anchors and moved outputs"
     }
   ]
 }

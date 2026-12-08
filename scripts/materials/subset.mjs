@@ -1,19 +1,11 @@
 #!/usr/bin/env node
 import { mkdir, realpath, rm, writeFile } from 'node:fs/promises';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { inspectBundle } from './bundle.mjs';
 import { digest } from './model.mjs';
-import { object, text, id, hash, fail, json, rel, localPath, bytes, loadJson, loadHandoff } from './regional-input.mjs';
-
-// Bundle references never escape their archive, including through symlinks.
-async function bundleBytes(root, file) {
-  if (!text(file) || isAbsolute(file) || /[\\:?#\0]/.test(file) || file.split('/').some((part) => !part || part === '.' || part === '..')) fail('Invalid bundle file path');
-  const path = await realpath(resolve(root, file)), inside = relative(root, path);
-  if (!inside || inside === '..' || inside.startsWith('..' + sep) || isAbsolute(inside)) fail('Bundle file escapes its root');
-  return bytes(path);
-}
+import { object, text, id, hash, fail, json, rel, localPath, bytes, loadJson, loadHandoff, archiveBytes as bundleBytes } from './regional-input.mjs';
 
 async function inputs(bundle, handoffFile) {
   const root = await realpath(resolve(bundle));

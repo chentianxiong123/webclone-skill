@@ -11,3 +11,5 @@
 结构化交付使用[区域解读工具](../references/region-interpretation.md)：draft 从区域交接 JSON 建立带版本锚点的草稿；实际看图后记录 reviewer、inspected、限制与分类 findings，再用 brief 导出简报。不能识图时保留 NOT_RUN，可返回测量、问题和缺口。工具只检查文件/字段/引用，不替你确认视觉内容；分区、补采、导出可由不同执行者分别完成。
 
 完成点：后续实现者能依据说明与原材料理解区域外观和限制。材料解读完成不是目标视觉验收，不要为不存在的目标给 PASS。
+
+收到[跨状态材料](../references/region-states.md)时，先核对各帧的区域状态和原操作范围；UNRESOLVED 不表示隐藏，NOT_VISIBLE 只表示保存的实体观察。对 BOUND 帧分别用 region/handoff.json 建立说明，前后关系引用 transitions.json 的原边；字段差异不替代看图，也不证明操作因果。当前解读工具仍按单区域单帧交付，没有自动跨帧语义合并。

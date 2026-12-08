@@ -15,24 +15,24 @@ test('current catalog and evidence ledger have unique, resolvable identifiers', 
 
 test('catalog is comprehensive across the three recorded source groups', () => {
   const counts = Object.fromEntries(['local', 'upstream', 'mybilibili'].map((source) => [source, catalog.capabilities.filter((item) => item.source === source).length]));
-  assert.deepEqual(counts, { local: 78, upstream: 22, mybilibili: 14 });
+  assert.deepEqual(counts, { local: 79, upstream: 22, mybilibili: 14 });
 });
 
 test('inventory rendering is stable and includes explicit unassessed coverage', () => {
   const markdown = generateInventory(catalog, ledger);
   assert.match(markdown, /Generated from `contracts\/capability-catalog\.json`/);
   assert.match(markdown, /Unassessed catalog entries:/);
-  assert.equal((markdown.match(/^\| C[0-9]{2,3} \|/gm) || []).length, 78);
+  assert.equal((markdown.match(/^\| C[0-9]{2,3} \|/gm) || []).length, 79);
   assert.equal(markdown, readFileSync(resolve(root, 'references/capability-inventory.md'), 'utf8'));
 });
 
 test('summary counts result states without converting partial evidence to passes', () => {
   const summary = getSummary(catalog, ledger);
-  assert.equal(summary.catalogCount, 114);
-  assert.equal(summary.resultCount, 45);
+  assert.equal(summary.catalogCount, 115);
+  assert.equal(summary.resultCount, 46);
   assert.equal(summary.byStatus.REAL, 0);
   assert.equal(summary.byStatus.PARTIAL, 39);
-  assert.equal(summary.byStatus.UNVERIFIED, 5);
+  assert.equal(summary.byStatus.UNVERIFIED, 6);
   assert.equal(summary.unassessedCount, 71);
 });
 
