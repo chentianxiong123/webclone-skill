@@ -78,6 +78,8 @@ manifest 的 COMPLETE 表示本配置的采集序列完成且已记录范围内�
 
 ## 资料包校验与离线查阅
 
+区域工作按[独立环节约定](region-workflow.md)拆分：整图基线可先于实体定义，视觉分区只产候选，区域取样可复用本资料包，局部解读和实现另行消费。采集器不依赖模型调用或目标工程，查阅器也不要求先完成视觉解读。
+
 从源码工作区运行：
 
     pnpm materials:validate --bundle /tmp/materials-run

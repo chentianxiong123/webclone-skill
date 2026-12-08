@@ -14,6 +14,7 @@ Prioritize extracted raw materials: structure, styles, assets, geometry, states 
 
 ## Choose the path
 
+- **Separate visual partitioning, regional sampling, interpretation and assembly:** use [independent regional stages](references/region-workflow.md). Hand off saved inputs and outputs between stages; no stage requires the previous model's session. Existing scripts cover only the explicitly documented parts.
 - **Saved material validation / offline evidence review:** use [materials validation and review](references/materials.md). Run materials:validate, then materials:review with --bundle from the source workspace. Open the generated review.html directly; file integrity, capture completeness and interaction outcomes stay separate.
 - **First-hand materials / dynamic states / data decomposition:** use [materials capture](references/materials.md), with `node scripts/materials/capture.mjs --config <recipe.json> --out <empty-directory>`. Collect a single reference and hand off its evidence bundle; target-source generation is a later task.
 - **Application scope / backend / phone or desktop reference:** read [application reproduction](references/application-reproduction.md) to separate source platform, Web implementation, delivery format and available evidence. Use its task brief for external handoff.
