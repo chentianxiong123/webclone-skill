@@ -5,6 +5,7 @@
   "packageManager": "pnpm@10.8.0",
   "description": "Monorepo for web-clone snapshot tool",
   "scripts": {
+    "toolkit": "node clone.mjs",
     "build": "turbo run build",
     "dev": "turbo run dev",
     "dev:cli": "pnpm --filter web-clone-cli dev",

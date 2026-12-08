@@ -4,7 +4,7 @@
 
 ## 入口与条件
 
-从源码工作区运行，需要仓库依赖和可启动的浏览器。沿用系统 Chrome 优先策略。当前脚本尚未纳入发布 CLI 的安装包，不把源码可执行误称为用户安装包已支持。
+统一入口为 `node clone.mjs capture`，也可继续直接运行下面的脚本；材料工具可按[简单入口说明](lightweight-toolkit.md)导出为独立目录，只为采集安装 playwright。沿用系统 Chrome 优先策略。尚未纳入旧 web-clone 快照 CLI 的安装包，精简目录运行分发也未实际验真。
 
 ```bash
 node scripts/materials/capture.mjs --config /tmp/recipe.json --out /tmp/materials-run

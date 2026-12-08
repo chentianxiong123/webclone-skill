@@ -1,6 +1,8 @@
 # webclone-skill
 
-区域工作按[产物交接环节](references/region-workflow.md)独立进行：切片、DOM/样式子包、单帧/跨状态解读、实现简报和目标验收记录。新增 C76–C81 入口仍限源码工作区、运行未验证；它们提供材料与说明，不代替 agent 调度或自动宣布复刻通过。
+直接从 `node clone.mjs --help` 开始。[简单材料入口](references/lightweight-toolkit.md)无需构建，可导出为可复制的精简目录；离线 JSON 工具只需 Node，采集和 PNG 切片各自在使用时才需要额外依赖。不提供安装向导，不自动下载依赖。运行验收仍为 NOT_RUN。
+
+区域工作按[产物交接环节](references/region-workflow.md)独立进行：切片、DOM/样式子包、单帧/跨状态解读、实现简报和目标验收记录。新增区域能力仍未运行验证；它们提供材料与说明，不代替 agent 调度或自动宣布复刻通过。
 
 当前优先取得**第一手界面原材料**，目标源码生成放到后面。[材料采集](references/materials.md)将结构、样式、截图、资源及操作关联状态保存为可移动文件包。源码工作区执行 `node scripts/materials/capture.mjs --config recipe.json --out /tmp/materials-run`；agent 调度由外部系统负责。
 
@@ -31,13 +33,19 @@ node scripts/audit/capture.mjs --config /path/audit.json --out /path/evidence/ru
 ## 快速开始
 
 ```bash
-# 安装
-cd webclone-skill && pnpm install
+# 材料工具：Node >=20，帮助和离线 JSON 整理无需安装
+node clone.mjs --help
+node clone.mjs validate --bundle /path/to/materials
+
+# 可选：只导出材料工具到仓库外的新目录
+node clone.mjs export --out /tmp/webclone-tools
 
 # Agent 按 SKILL.md 选择新建克隆或已有前端对齐路径
 # 一句话即可：
 #   "用 clone-website skill 克隆 https://fanyi.baidu.com"
 ```
+
+采集/切图的依赖仅在需要时按[精简使用说明](references/lightweight-toolkit.md)安装。维护完整快照引擎的开发者仍使用现有 pnpm workspace。
 
 或者安装为 Pi Skill：
 

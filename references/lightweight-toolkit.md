@@ -1,0 +1,129 @@
+# 简单入口与精简目录
+
+区域材料工具统一用 `node clone.mjs <命令> <原参数>`。Node.js 20 及以上直接执行，不编译，不要求全局命令、pnpm、Python 或安装向导。入口只转交参数和退出码，不串行执行整条工作流、不自动安装依赖。旧 `web-clone` 继续负责快照/反代与生成器，这个精简目录只包含材料工具。
+
+本轮实现与分发运行验收均为 NOT_RUN；命令和示例是使用说明，不是实际成功记录。已有原材料的 PARTIAL、缺图、未测项和解读限制随交接保留。
+
+按任务选择所需命令即可，不必走完下方示例。常见材料交接只需 capture、validate、review；已有图片或资料包时可直接从对应的离线环节开始。
+
+## 从哪里运行
+
+在仓库根目录执行 `node clone.mjs --help`；单个命令用 `node clone.mjs states --help`。所有帮助无需安装第三方依赖。已有仓库依赖时可以直接调用；只需要材料工具时，先导出到仓库外的**新目录**：
+
+```bash
+node clone.mjs export --out /tmp/webclone-tools
+cd /tmp/webclone-tools
+node clone.mjs --help
+```
+
+导出的目录可整体复制或自行压缩传给另一台机器，接收方只需 Node。无需运行 npm install 即可处理已保存的资料、导出说明和记录验收。导出目录里只有入口、材料脚本、浏览器路径检测器、五份区域 Schema、两个示例、这份说明及许可证；不携带 node_modules、截图、会话、Git 历史、完整 skill、快照引擎或生成器。完整 skill 的角色说明仍在源仓库；这份小目录是它可单独使用的材料工具组件。
+
+导出器使用明确文件清单，不打包依赖、不访问网络。输出必须不存在且在源目录外；失败仅删除本次新建的输出目录，不覆盖既有目录。可从导出的目录再次 export，仍不需要构建或安装。
+
+## 只装实际需要的依赖
+
+| 用途 | 额外依赖 | 安装位置 |
+| --- | --- | --- |
+| 帮助、导出、材料校验/查阅、解读草稿/说明、结构子包、状态整理、验收记录 | 无 | 不安装 |
+| 浏览器采集 capture | playwright 1.58.2 + 本机 Chrome/Chromium | 导出的工具目录 |
+| PNG 区域切片 regions | sharp 0.35.6；要求 Node >=20.9 | 导出的工具目录 |
+
+需要采集才在**导出目录**执行：
+
+```bash
+npm install --no-save --package-lock=false playwright@1.58.2
+```
+
+需要切图才执行：
+
+```bash
+npm install --no-save --package-lock=false sharp@0.35.6
+```
+
+两项都需要时一次传入两个包，避免 npm 的后一次无保存安装清理前一次依赖：
+
+```bash
+npm install --no-save --package-lock=false playwright@1.58.2 sharp@0.35.6
+```
+
+精简目录的 package.json 没有 dependencies 或 optionalDependencies，复制目录不会触发安装。不要为这条路径在 monorepo 根执行 npm install。安装包的传递依赖及 sharp 的平台文件仍有体积，不能称为单文件零依赖采集器。采集沿用系统浏览器优先规则，可显式给 `--executable`；本入口不自动安装浏览器或下载依赖。
+
+## 命令与产物
+
+| 命令 | 消费什么 | 交出什么 / 写入范围 |
+| --- | --- | --- |
+| capture | 页面 URL、视口、实体、动作配方 | 空输出目录中的原始材料包 |
+| validate | 原始材料包 | stdout JSON 文件完整性报告；只读 |
+| review | 原始材料包 | 在该包内新写 review.html；不启动服务、不打开浏览器 |
+| regions | 原图及原图像素坐标计划 | 新目录内的编号整图、裁图与区域 handoff |
+| interpret draft / brief | 区域 handoff / 填写后的 notes | 新 notes / 单帧实现说明 |
+| subset draft / export | 原始包与区域 handoff / 显式根选择 | 待填写 binding / DOM、样式、资源子包 |
+| states draft / export | 原始包、区域 ID / 状态计划 | 待填写计划 / 多帧材料、直接动作及本地查看页 |
+| state-interpret draft / brief | 多帧材料 / 填写后的 notes | 待填写 notes / 交互说明 |
+| state-verify draft / report | 参考交互说明与目标多帧材料 / 实际检查记录 | 全部 NOT_RUN 的草稿 / 分项报告及 issues.json |
+| export | 此工具目录 | 仓库外的新精简目录 |
+
+参数文件和目录相对**当前工作目录**解析；JSON 内的相对引用按各契约的文件/包位置解析。入口不切换 cwd，也不把用户参数当 shell 执行。未知命令、参数错误或缺少依赖保留非零退出；不猜别名、不回退到快照命令。正常工具的状态与退出码原样传回：capture 为 0 完成 / 1 部分 / 2 阻断；validate 为 0 文件通过 / 1 文件问题 / 2 无法读取或参数错误；其他导出成功 0、错误 2。报告退出 0 仅表示写出报告，允许其中仍有 FAIL/BLOCKED/NOT_RUN。
+
+## 最小交接示例
+
+以下使用 `/tmp/clone-task` 保存材料，工具留在 `/tmp/webclone-tools`。先创建任务目录，把 [recipe.json](../examples/materials/recipe.json) 和 [regions.json](../examples/materials/regions.json) 复制为任务目录下的同名文件。recipe 的 example.com 仅演示格式，实际任务须填写真实 URL、条件、实体和动作；默认无动作不代表验证过交互。
+
+```bash
+node clone.mjs capture --config /tmp/clone-task/recipe.json --out /tmp/clone-task/reference
+node clone.mjs validate --bundle /tmp/clone-task/reference
+node clone.mjs review --bundle /tmp/clone-task/reference
+```
+
+采集者交付 reference；分区者实际看原图，修改 regions.json 的尺寸、区域与坐标。示例只给 1280×720 的整帧区域 page；它不是自动识别结果，PNG 实际尺寸不同就先改计划，不能缩放图片硬凑。计划 source.image 相对计划文件，已指向同目录 reference 下的初始截图。
+
+```bash
+node clone.mjs regions --plan /tmp/clone-task/regions.json --out /tmp/clone-task/slices
+node clone.mjs interpret draft --handoff /tmp/clone-task/slices/regions/page.json --out /tmp/clone-task/page-notes.json
+```
+
+解读者打开原图、编号图及裁图，填写真实 reviewer、inspected、findings 和 gaps，保留 anchor/evidence。单帧 findings 分 OBSERVATION / MEASUREMENT / HYPOTHESIS / QUESTION；测量要有附件，不能把目测填成实测。形状见 [单帧契约](../contracts/region-interpretation.schema.json)。没看图就保留 NOT_RUN；生成草稿不算完成解读。
+
+```bash
+node clone.mjs interpret brief --notes /tmp/clone-task/page-notes.json --out /tmp/clone-task/page-brief
+```
+
+实现者消费 page-brief/brief.json、所引图片及目标工程工作单。入口不会生成目标页面。需要 DOM/样式时，独立导出子包：
+
+```bash
+node clone.mjs subset draft --bundle /tmp/clone-task/reference --handoff /tmp/clone-task/slices/regions/page.json --out /tmp/clone-task/page-binding.json
+```
+
+取样者按原图和本帧 observations 填 roots 与 rationale；示例只有 count=1 的 page 实体时可以声明 `roots: [{"kind":"ENTITY","id":"page"}]`。浮层需要另选真实根，不能按按钮子树猜测。见 [binding 契约](../contracts/region-dom-binding.schema.json)。
+
+```bash
+node clone.mjs subset export --binding /tmp/clone-task/page-binding.json --out /tmp/clone-task/page-subset
+node clone.mjs states draft --bundle /tmp/clone-task/reference --region page --out /tmp/clone-task/page-states.json
+```
+
+多帧整理者编辑计划，把对应 capture 的 region 设为 BOUND、subset 为相对计划的 page-subset 路径、entityId=null，并写明 reason。其他帧需要各自子包；无证据的状态保留 UNRESOLVED，指定实体有不可见观察才能填 NOT_VISIBLE。见 [状态计划](../contracts/region-state-plan.schema.json)。不手造不存在的动作边。
+
+```bash
+node clone.mjs states export --plan /tmp/clone-task/page-states.json --out /tmp/clone-task/page-states
+node clone.mjs state-interpret draft --materials /tmp/clone-task/page-states --out /tmp/clone-task/state-notes.json
+```
+
+跨状态解读者填 [跨状态契约](../contracts/region-state-interpretation.schema.json)：按 states/transitions 引用已保存证据，findings 分 OBSERVATION / RECORDED_FACT / HYPOTHESIS / QUESTION；事实不升级为因果。单帧与多帧 notes 类型不同，不强制互转。完成实际解读后：
+
+```bash
+node clone.mjs state-interpret brief --notes /tmp/clone-task/state-notes.json --out /tmp/clone-task/interaction-brief
+```
+
+目标实现和取样由外部执行者完成；将目标按同样方式导出为 target-states，再交验收者。
+
+```bash
+node clone.mjs state-verify draft --brief /tmp/clone-task/interaction-brief/interaction-brief.json --target /tmp/clone-task/target-states --out /tmp/clone-task/verification.json
+```
+
+验收者按 [验收契约](../contracts/region-state-verification.schema.json) 显式映射帧/直接动作，实际检查后填 reviewer、判据与证据。PASS/FAIL 要求等价映射和保存的 viewport/DPR/scroll 相符；视觉需声明看过双侧图片，几何需带哈希的测量附件，交互需目标实际操作记录。工具不替执行者裁决语义、操作页面或调用模型。
+
+```bash
+node clone.mjs state-verify report --record /tmp/clone-task/verification.json --out /tmp/clone-task/verification-report
+```
+
+主 agent 消费 report.json 与 issues.json，把差异交回对应源码归属，把缺条件/缺图/未执行项交回补采或检查。修复后新取样、新草稿、新报告，不能修改历史失败掩盖问题。局部通过不代表整页通过。交接时整体保留任务目录的相对关系；notes、brief、报告还引用原材料，精简工具目录本身不携带这些证据。

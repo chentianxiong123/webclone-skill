@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "url": "https://example.com/",
+  "viewport": { "width": 1280, "height": 720 },
+  "ready": "body",
+  "authentication": "UNKNOWN",
+  "dataCondition": "UNKNOWN",
+  "entities": [{ "id": "page", "kind": "region", "selector": "body" }],
+  "relations": [],
+  "actions": []
+}

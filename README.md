@@ -1,6 +1,8 @@
 # webclone-skill
 
-For independent regional work, see the [artifact handoff stages](references/region-workflow.md): slicing, DOM/style subsets, single-frame and cross-state interpretation, implementation briefs and target verification records. New C76–C81 source-workspace tools remain UNVERIFIED; they supply artifacts and instructions, not an agent executor or automatically accepted clone.
+Start with `node clone.mjs --help`. The [lightweight materials entry](references/lightweight-toolkit.md) runs without a build and can export a portable tools directory. Offline JSON tools need only Node; capture and PNG slicing load their own dependencies when selected. No installer or automatic dependency download is included. Runtime acceptance remains NOT_RUN.
+
+For independent regional work, see the [artifact handoff stages](references/region-workflow.md): slicing, DOM/style subsets, single-frame and cross-state interpretation, implementation briefs and target verification records. New regional tools remain UNVERIFIED; they supply artifacts and instructions, not an agent executor or automatically accepted clone.
 
 The current priority is **first-hand interface materials**, before target-source generation. [Material capture](references/materials.md) records structure, styles, screenshots, resources and action-linked states in a portable file bundle. Run `node scripts/materials/capture.mjs --config recipe.json --out /tmp/materials-run` from the source workspace. Agent scheduling remains external.
 
@@ -31,13 +33,19 @@ This produces numeric failures, paired physical screenshots and a local viewer. 
 ## Quick Start
 
 ```bash
-# Install
-cd webclone-skill && pnpm install
+# Materials: Node >=20, no install for help or offline JSON tools
+node clone.mjs --help
+node clone.mjs validate --bundle /path/to/materials
+
+# Optional: export only materials tools to a new directory outside the repo
+node clone.mjs export --out /tmp/webclone-tools
 
 # Ask the agent to use clone-website for a new clone or existing frontend.
 # It selects a verified reference, measures required states, then implements
 # and verifies the requested scope. See SKILL.md.
 ```
+
+Only install capture/slicing dependencies when needed, as described in the [lightweight guide](references/lightweight-toolkit.md). Developers working on the complete snapshot engine still use the existing pnpm workspace.
 
 Or install as a Pi Skill:
 

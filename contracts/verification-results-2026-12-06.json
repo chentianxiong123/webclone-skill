@@ -739,7 +739,7 @@
       "evidence": [],
       "limits": [
         "Runtime verification NOT_RUN at user request; implementation is not recorded as a passing capability",
-        "Source-workspace command only; not included in the published CLI",
+        "A thin clone.mjs entry and portable material-tools export are implemented in C82, but export/install/runtime acceptance remains NOT_RUN; not part of the legacy snapshot CLI",
         "Offline crop only; no model invocation, browser sampling, DOM mapping, visual judgement or interaction acceptance",
         "Coordinates, entity references and region relationships are caller declarations; validation does not establish their visual or DOM accuracy",
         "Crops decode and re-encode PNG; source bytes are preserved separately"
@@ -757,7 +757,7 @@
       "evidence": [],
       "limits": [
         "Runtime verification NOT_RUN at user request; no execution or visual acceptance evidence claimed",
-        "Source-workspace command only; not distributed through the published CLI",
+        "A thin clone.mjs entry and portable material-tools export are implemented in C82, but export/install/runtime acceptance remains NOT_RUN; not part of the legacy snapshot CLI",
         "Checks implemented field constraints, cross-references and local file hashes; reviewer claims, visual observations and measurement meanings remain unverified",
         "Measurement locators and conditions are declared text; values are not extracted from arbitrary evidence files",
         "Notes and briefs retain relative references rather than copying materials; preserve the task directory layout when moving them",
@@ -776,7 +776,7 @@
       "evidence": [],
       "limits": [
         "Runtime verification NOT_RUN at user request; no executed portability, selection or integration checks claimed",
-        "Source-workspace command only; not included in the distributed CLI",
+        "A thin clone.mjs entry and portable material-tools export are implemented in C82, but export/install/runtime acceptance remains NOT_RUN; not part of the legacy snapshot CLI",
         "Selection is declared, not automatic visual-to-DOM mapping; existing capture gaps and non-atomic DOM/screenshot timing remain",
         "Document CSSOM and archived stylesheets/fonts remain unfiltered context; no regional CSS cascade or dependency closure",
         "Computed-style resource association uses literal matches against already recorded URLs; escaped, unknown and nested dependencies can be absent",
@@ -797,7 +797,7 @@
       "evidence": [],
       "limits": [
         "Runtime verification NOT_RUN at user request; no execution, portability, viewer or integration acceptance claimed",
-        "Source-workspace command only; not distributed through the published CLI",
+        "A thin clone.mjs entry and portable material-tools export are implemented in C82, but export/install/runtime acceptance remains NOT_RUN; not part of the legacy snapshot CLI",
         "One source bundle only; frame selection and regional identity are declared, not automatic visual or DOM mapping",
         "BOUND is a material binding, NOT_VISIBLE requires a saved unmatched/hidden entity observation, and UNRESOLVED remains a gap; none establishes pixel-level absence or correctness",
         "Compares only selected declared entity IDs and recorded observation fields, never snapshot-local node IDs; field changes do not prove visual change or causality",
@@ -819,7 +819,7 @@
       "evidence": [],
       "limits": [
         "Runtime verification NOT_RUN at user request; no executed draft/export, malformed-input, portability or integration acceptance evidence",
-        "Source-workspace command only; not integrated into the distributed CLI",
+        "A thin clone.mjs entry and portable material-tools export are implemented in C82, but export/install/runtime acceptance remains NOT_RUN; not part of the legacy snapshot CLI",
         "Consumes one C79 export; does not merge single-frame notes, infer semantic rules, call models, generate code or operate browsers",
         "File/hash checks and implemented identity/reference checks do not constitute complete material semantic validation or source authenticity",
         "Image inspection is self-reported; OBSERVATION requires declared inspected images for all scoped states but truth and reviewer ability are not verified",
@@ -841,7 +841,7 @@
       "evidence": [],
       "limits": [
         "Runtime verification NOT_RUN at user request; no executed draft/report, input rejection, portability or browser checks claimed",
-        "Source-workspace command only; not integrated into the distributed CLI",
+        "A thin clone.mjs entry and portable material-tools export are implemented in C82, but export/install/runtime acceptance remains NOT_RUN; not part of the legacy snapshot CLI",
         "External results are recorded, not reexecuted or semantically certified; export success never means target acceptance",
         "Generated scopes remain fixed; frame and direct-edge mappings are explicitly declared and one-to-one; missing mappings remain unresolved",
         "PASS/FAIL requires explicit equivalent frames, matching saved viewport/DPR/scroll, criterion and reviewer; other conditions remain reviewer declarations",
@@ -852,6 +852,28 @@
         "No browser actions, new screenshots, source script execution, automatic pixel judgment, issue scheduling or agent orchestration"
       ],
       "next": "Implementation handoff stage is documented; runtime verification and distributed-CLI integration remain explicitly separate work, not completed capabilities"
+    },
+    {
+      "id": "C82",
+      "status": "UNVERIFIED",
+      "entrypoint": "clone.mjs; scripts/toolkit/commands.mjs; scripts/toolkit/export.mjs; references/lightweight-toolkit.md",
+      "input": "Existing material-tool arguments, or a new export destination outside source",
+      "output": "Delegated tool results/exit codes, command help, or a portable directory with no required npm dependencies",
+      "runtime": "node",
+      "command": "node clone.mjs --help; node clone.mjs <command> <existing-arguments>; node clone.mjs export --out <new-directory>",
+      "evidence": [],
+      "limits": [
+        "Runtime verification NOT_RUN at user request; no executed help, dispatch, export, reinstall or re-export claimed",
+        "Static syntax, JSON and documentation checks do not establish runnable distribution or browser acceptance",
+        "No parser framework, installer, automatic dependency download, build step or task orchestration",
+        "Offline material tools use Node built-ins; capture still needs playwright and a browser, slicing needs sharp and its platform dependencies",
+        "Help avoids importing optional dependencies; actual commands load only the selected existing module",
+        "Portable export contains material scripts, five regional schemas, two examples, a guide and license; it excludes the full skill, snapshots, audit tools, generators, node_modules and session evidence",
+        "Source package installation remains pnpm workspace development; install only needed packages inside the exported minimal directory",
+        "Existing per-tool input contracts, result semantics and exit codes remain authoritative; report export is not acceptance",
+        "Explicit export allowlist is maintained in source; no runtime dependency scan or inferred packaging closure"
+      ],
+      "next": "When runtime validation is requested, execute the isolated zero-dependency export/help/offline handoff and selective dependency cases; do not upgrade C76-C81 from packaging alone"
     }
   ]
 }

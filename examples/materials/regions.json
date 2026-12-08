@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "coordinateSpace": "image-pixels",
+  "source": {
+    "image": "reference/captures/000-initial/screenshot.png",
+    "width": 1280,
+    "height": 720,
+    "captureId": "000-initial"
+  },
+  "padding": 24,
+  "regions": [{
+    "id": "page",
+    "name": "整帧示例；实际任务按原图另行分区",
+    "basis": "VISUAL_ESTIMATE",
+    "entityId": "page",
+    "rect": { "x": 0, "y": 0, "width": 1280, "height": 720 }
+  }],
+  "relations": []
+}

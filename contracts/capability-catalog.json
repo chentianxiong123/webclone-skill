@@ -1272,6 +1272,24 @@
       "recommendation": "keep-as-candidate"
     },
     {
+      "id": "local.c82",
+      "aliases": [
+        "C82"
+      ],
+      "source": "local",
+      "title": "材料工具简单入口与零必装依赖的精简目录分发",
+      "carriers": [
+        "clone.mjs",
+        "scripts/toolkit/commands.mjs",
+        "scripts/toolkit/export.mjs",
+        "references/lightweight-toolkit.md"
+      ],
+      "input": "原材料工具参数；导出时提供仓库外的新目录",
+      "output": "原工具结果与退出码；仅含材料脚本、契约、示例和使用说明的可复制目录",
+      "baselineAssessment": "已实现；按用户要求未运行验证。离线工具仅用 Node，采集/切图依赖按需安装；不含完整 skill、快照引擎或生成器",
+      "recommendation": "keep-as-candidate"
+    },
+    {
       "id": "upstream.u01",
       "aliases": [
         "U01"
