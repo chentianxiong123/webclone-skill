@@ -1,6 +1,6 @@
 // One shallow command table; no parser framework, plugins or workflow execution.
 export const commands = {
-  capture: { module: './scripts/materials/capture.mjs', description: 'Capture a page and declared actions (playwright)', usage: '--config <recipe.json> --out <empty-directory> [--executable <chrome>] [--storage-state <private-session.json>]', dependency: { name: 'playwright', version: '1.58.2' } },
+  capture: { module: './scripts/materials/capture.mjs', description: 'Capture a page with the existing Playwright/browser session', usage: '--config <recipe.json> --out <empty-directory> [--cdp <endpoint>] [--executable <chrome>] [--storage-state <private-session.json>]', dependency: { name: 'playwright', version: '1.58.2' } },
   validate: { module: './scripts/materials/validate.mjs', description: 'Check a saved material bundle', usage: '--bundle <directory>' },
   review: { module: './scripts/materials/review.mjs', description: 'Write review.html inside a saved bundle', usage: '--bundle <directory> (writes a new review.html inside the bundle)' },
   regions: { module: './scripts/materials/regions.mjs', description: 'Slice saved PNG regions (sharp)', usage: '--plan <regions.json> --out <new-directory>', dependency: { name: 'sharp', version: '0.35.6' } },

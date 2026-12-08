@@ -45,7 +45,7 @@ node clone.mjs export --out /tmp/webclone-tools
 #   "用 clone-website skill 克隆 https://fanyi.baidu.com"
 ```
 
-采集/切图的依赖仅在需要时按[精简使用说明](references/lightweight-toolkit.md)安装。维护完整快照引擎的开发者仍使用现有 pnpm workspace。
+采集优先复用现有工作区的 Playwright 框架和系统 Chrome/Chromium/Edge；已有自动化浏览器可通过 CDP 接管。采集/切图的其他依赖仅在需要时按[精简使用说明](references/lightweight-toolkit.md)安装。维护完整快照引擎的开发者仍使用现有 pnpm workspace。
 
 或者安装为 Pi Skill：
 

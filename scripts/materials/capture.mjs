@@ -117,7 +117,7 @@ export async function captureMaterials(config, output, options = {}) {
   const transitions = [];
   const manifest = {
     schemaVersion: 1, source: { url: config.url, platform: 'browser' }, startedAt: new Date().toISOString(), status: 'IN_PROGRESS',
-    session: options.page ? 'provided-page' : options.storageState ? 'storage-state' : 'new-context',
+    session: options.page ? 'provided-page' : options.cdp ? 'connected-cdp' : options.storageState ? 'storage-state' : 'new-context',
     conditions: { authentication: config.authentication ?? 'UNKNOWN', data: config.dataCondition ?? 'UNKNOWN' },
     files: { entities: 'entities.json', relations: 'relations.json', actions: 'actions.jsonl', transitions: 'transitions.json', assets: 'assets/index.json' },
     captures: [], transitions: [], issues: [],
@@ -127,6 +127,7 @@ export async function captureMaterials(config, output, options = {}) {
   await json(join(out, 'manifest.json'), manifest);
   await json(join(out, 'transitions.json'), transitions);
   let browser, context, page = options.page, archive;
+  let ownsBrowser = false;
   const references = [];
   const errors = [];
   const onError = (error) => errors.push({ timestamp: new Date().toISOString(), message: errorText(error) });
@@ -166,18 +167,26 @@ export async function captureMaterials(config, output, options = {}) {
     return snapshot;
   };
   try {
-    if (!page) {
+    if (!page && options.cdp) {
+      browser = await chromium.connectOverCDP(options.cdp);
+      const pages = browser.contexts().flatMap((candidateContext) => candidateContext.pages()).filter((candidatePage) => candidatePage.url() === config.url);
+      if (pages.length !== 1) {
+        throw new Error('CDP capture requires exactly one already-open tab with the exact configured URL; found ' + pages.length);
+      }
+      page = pages[0];
+    } else if (!page) {
       browser = await launchWithSystemBrowser((executablePath) => chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) }), options.executablePath);
+      ownsBrowser = true;
       context = await browser.newContext({ viewport: config.viewport ?? { width: 1280, height: 720 }, ...(options.storageState ? { storageState: options.storageState } : {}) });
       page = await context.newPage();
     }
     manifest.browser = page.context().browser()?.version() ?? 'UNKNOWN';
     page.on('pageerror', onError);
     archive = archiveAssets(page, out);
-    if (!options.page) {
+    if (!options.page && !options.cdp) {
       const response = await page.goto(config.url, { waitUntil: 'domcontentloaded', timeout });
       if (!response?.ok()) throw new Error('Source page HTTP ' + (response?.status() ?? 'no response'));
-    } else if (page.url() !== config.url) throw new Error('Provided page must already have the exact configured URL');
+    } else if (page.url() !== config.url) throw new Error('Provided or connected page must already have the exact configured URL');
     if (config.ready) {
       const handle = await page.waitForFunction((css) => document.querySelectorAll(css).length === 1, config.ready, { timeout });
       await handle.dispose();
@@ -231,7 +240,7 @@ export async function captureMaterials(config, output, options = {}) {
       await persist();
     } finally {
       // Only close instances owned by this operation. Provided pages remain open.
-      try { if (context) await context.close(); } finally { if (browser) await browser.close(); }
+      try { if (context) await context.close(); } finally { if (browser && ownsBrowser) await browser.close(); }
     }
   }
   return manifest;
@@ -239,19 +248,20 @@ export async function captureMaterials(config, output, options = {}) {
 
 export async function main(argv = process.argv.slice(2)) {
   if (argv.includes('--help')) {
-    console.log('node scripts/materials/capture.mjs --config recipe.json --out /tmp/materials-run [--executable /path/chrome] [--storage-state /private/session.json]');
+    console.log('node scripts/materials/capture.mjs --config recipe.json --out /tmp/materials-run [--cdp http://127.0.0.1:9222] [--executable /path/chrome] [--storage-state /private/session.json]');
     return 0;
   }
   try {
     const args = {};
     for (let i = 0; i < argv.length; i += 2) {
-      if (!['--config', '--out', '--executable', '--storage-state'].includes(argv[i]) || !argv[i + 1] || argv[i + 1].startsWith('--')) throw new Error('Expected --config, --out and optional --executable/--storage-state');
+      if (!['--config', '--out', '--cdp', '--executable', '--storage-state'].includes(argv[i]) || !argv[i + 1] || argv[i + 1].startsWith('--')) throw new Error('Expected --config, --out and optional --cdp/--executable/--storage-state');
       if (args[argv[i]]) throw new Error('Duplicate option: ' + argv[i]);
       args[argv[i]] = argv[i + 1];
     }
     if (!args['--config'] || !args['--out']) throw new Error('--config and --out are required');
+    if (args['--cdp'] && args['--storage-state']) throw new Error('--cdp and --storage-state cannot be used together; CDP reuses the existing session');
     const config = JSON.parse(await readFile(resolve(args['--config']), 'utf8'));
-    const report = await captureMaterials(config, args['--out'], { executablePath: args['--executable'], storageState: args['--storage-state'] ? resolve(args['--storage-state']) : undefined });
+    const report = await captureMaterials(config, args['--out'], { cdp: args['--cdp'], executablePath: args['--executable'], storageState: args['--storage-state'] ? resolve(args['--storage-state']) : undefined });
     console.log(JSON.stringify({ status: report.status, captures: report.captures.length, actions: report.coverage.completedActions, manifest: join(resolve(args['--out']), 'manifest.json') }));
     return report.status === 'COMPLETE' ? 0 : report.status === 'PARTIAL' ? 1 : 2;
   } catch (error) { console.error(errorText(error)); return 2; }

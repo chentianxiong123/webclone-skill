@@ -8,7 +8,7 @@
 
 ## 从哪里运行
 
-在仓库根目录执行 `node clone.mjs --help`；单个命令用 `node clone.mjs states --help`。所有帮助无需安装第三方依赖。已有仓库依赖时可以直接调用；只需要材料工具时，先导出到仓库外的**新目录**：
+在仓库根目录执行 `node clone.mjs --help`；单个命令用 `node clone.mjs states --help`。所有帮助无需安装第三方依赖。已有仓库依赖时可以直接调用；浏览器采集优先复用仓库已有的 Playwright 框架和系统 Chrome/Chromium/Edge；如果已有自动化会话，还可以通过 CDP 接管已经打开的标签页。只需要材料工具时，先导出到仓库外的**新目录**：
 
 ```bash
 node clone.mjs export --out /tmp/webclone-tools
@@ -25,10 +25,10 @@ node clone.mjs --help
 | 用途 | 额外依赖 | 安装位置 |
 | --- | --- | --- |
 | 帮助、导出、材料校验/查阅、解读草稿/说明、结构子包、状态整理、验收记录 | 无 | 不安装 |
-| 浏览器采集 capture | playwright 1.58.2 + 本机 Chrome/Chromium | 导出的工具目录 |
+| 浏览器采集 capture | 优先复用现有 Playwright + 系统 Chrome/Chromium/Edge；也可连接已有 CDP 会话 | 当前仓库或导出的工具目录 |
 | PNG 区域切片 regions | sharp 0.35.6；要求 Node >=20.9 | 导出的工具目录 |
 
-需要采集才在**导出目录**执行：
+在源仓库中，若 Playwright 已随工作区安装，采集不需要另装框架；工具会优先发现系统浏览器。仅当复制后的精简目录没有可解析的 Playwright 时，才在**导出目录**按需执行：
 
 ```bash
 npm install --no-save --package-lock=false playwright@1.58.2
@@ -46,7 +46,15 @@ npm install --no-save --package-lock=false sharp@0.35.6
 npm install --no-save --package-lock=false playwright@1.58.2 sharp@0.35.6
 ```
 
-精简目录的 package.json 没有 dependencies 或 optionalDependencies，复制目录不会触发安装。不要为这条路径在 monorepo 根执行 npm install。安装包的传递依赖及 sharp 的平台文件仍有体积，不能称为单文件零依赖采集器。采集沿用系统浏览器优先规则，可显式给 `--executable`；本入口不自动安装浏览器或下载依赖。
+精简目录的 package.json 没有 dependencies 或 optionalDependencies，复制目录不会触发安装。不要为这条路径在 monorepo 根执行 npm install。安装包的传递依赖及 sharp 的平台文件仍有体积，不能称为单文件零依赖采集器。采集沿用系统浏览器优先规则，可显式给 `--executable`；本入口不自动安装浏览器或下载依赖，也不会为了采集启动第二套浏览器。
+
+已有系统自动化浏览器时，先用它的远程调试端口启动并保持目标标签页，再把 CDP 地址交给采集器：
+
+```bash
+node clone.mjs capture --config /tmp/clone-task/recipe.json --out /tmp/clone-task/reference --cdp http://127.0.0.1:9222
+```
+
+CDP 模式要求恰好有一个标签页已经打开到 recipe 中的完整 URL；它复用当前浏览器、登录态、扩展和已加载框架，不关闭外部浏览器。没有 CDP 会话时，采集器才在 Playwright 内按系统浏览器优先规则创建自己的上下文。
 
 ## 命令与产物
 

@@ -33,7 +33,7 @@ The [independent regional stages](references/region-workflow.md) define producer
 
 ## Available methods and limits
 
-- [Lightweight materials entry](references/lightweight-toolkit.md): `node clone.mjs <command>` forwards to existing material tools. Help, export and offline JSON work need only Node; install playwright for capture or sharp for slicing only when needed. A portable export contains material tools and contracts, while the complete skill and snapshot engine remain in this repository. Runtime acceptance remains NOT_RUN.
+- [Lightweight materials entry](references/lightweight-toolkit.md): `node clone.mjs <command>` forwards to existing material tools. Help, export and offline JSON work need only Node; capture reuses the workspace's Playwright framework and system browser first, and can attach to an existing CDP session. Install playwright for capture or sharp for slicing only when needed. A portable export contains material tools and contracts, while the complete skill and snapshot engine remain in this repository. Runtime acceptance remains NOT_RUN.
 - [Materials](references/materials.md): source-workspace capture, bundle validation and offline review; not yet integrated into the distributed CLI.
 - [Regional slicing](references/region-slicing.md): independently crop a saved PNG from a visual region plan; numbered map, context crops and per-region handoff files. No model or browser invocation.
 - [Regional interpretation](references/region-interpretation.md): versioned notes for observations, measurements, hypotheses and questions; export a separate implementation brief without upgrading image review to visual acceptance.

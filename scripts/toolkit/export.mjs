@@ -36,9 +36,9 @@ export async function exportToolkit(output) {
     }
     await writeFile(join(destination, 'package.json'), JSON.stringify({
       name: 'webclone-materials-toolkit', version: source.version, private: true, type: 'module', engines: { node: '>=20.0.0' },
-      description: 'Portable materials tools; no required npm dependencies. Add playwright for capture or sharp for slicing only when needed.',
+      description: 'Portable materials tools; reuse an existing Playwright/browser session when available. Add playwright for capture or sharp for slicing only when needed.',
     }, null, 2) + '\n', { flag: 'wx' });
-    await writeFile(join(destination, 'README.md'), '# Materials toolkit\n\nRun `node clone.mjs --help`. No install is needed for offline JSON tools.\n\nRead [usage, dependencies and handoffs](references/lightweight-toolkit.md). This directory contains regional material tools, contracts and examples; the full skill, snapshot engine, audit tools and code generators remain in the source repository.\n\nRuntime acceptance: NOT_RUN. Exporting files does not verify their execution.\n', { flag: 'wx' });
+    await writeFile(join(destination, 'README.md'), '# Materials toolkit\n\nRun `node clone.mjs --help`. No install is needed for offline JSON tools. Capture reuses an existing Playwright framework and system browser when they are available; use `capture --cdp http://127.0.0.1:9222` to attach to an existing automation session.\n\nRead [usage, dependencies and handoffs](references/lightweight-toolkit.md). This directory contains regional material tools, contracts and examples; the full skill, snapshot engine, audit tools and code generators remain in the source repository.\n\nRuntime acceptance: NOT_RUN. Exporting files does not verify their execution.\n', { flag: 'wx' });
   } catch (error) { await rm(destination, { recursive: true, force: true }); throw error; }
   return { status: 'TOOLKIT_EXPORTED', output: destination, files: contents.length + 2, requiredDependencies: [], runtimeAcceptance: 'NOT_RUN' };
 }

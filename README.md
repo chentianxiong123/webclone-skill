@@ -45,7 +45,7 @@ node clone.mjs export --out /tmp/webclone-tools
 # and verifies the requested scope. See SKILL.md.
 ```
 
-Only install capture/slicing dependencies when needed, as described in the [lightweight guide](references/lightweight-toolkit.md). Developers working on the complete snapshot engine still use the existing pnpm workspace.
+Capture first reuses the workspace's existing Playwright framework and a system Chrome/Chromium/Edge; an existing automation session can be attached over CDP. Only install capture/slicing dependencies when needed, as described in the [lightweight guide](references/lightweight-toolkit.md). Developers working on the complete snapshot engine still use the existing pnpm workspace.
 
 Or install as a Pi Skill:
 

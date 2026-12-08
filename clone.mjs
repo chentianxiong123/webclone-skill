@@ -6,7 +6,7 @@ import { commands } from './scripts/toolkit/commands.mjs';
 function help() {
   console.log('Usage: node clone.mjs <command> [arguments]\n');
   for (const [name, command] of Object.entries(commands)) console.log('  ' + name.padEnd(17) + command.description);
-  console.log('\nnode clone.mjs <command> --help\nNode >=20. No install for help, export or offline JSON tools.');
+  console.log('\nnode clone.mjs <command> --help\nNode >=20. Capture reuses the existing Playwright/system browser when available; no install for help, export or offline JSON tools.');
 }
 
 // Forward arguments and exit codes; each existing tool owns its input contract.
