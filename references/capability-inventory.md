@@ -80,6 +80,7 @@ Generated from `contracts/capability-catalog.json`. Baseline assessments are his
 | C74 | 第一手界面材料与操作前后状态采集 | local | scripts/materials/capture.mjs, references/materials.md, scripts/materials/bilibili-home.example.json | HTTP(S) 参考页、逻辑区域与 CSS 定位、顺序操作及可选可见性预期 | DOM 树、计算样式/CSSOM、资源字节、截图、实体观察与状态转移资料包 | 系统浏览器 fixture 与 B 站首页两种视口已采集；跨域 CSSOM、iframe 与发布 CLI 集成仍有限制 |
 | C75 | 资料包引用/内容校验与离线证据查阅 | local | scripts/materials/bundle.mjs, scripts/materials/validate.mjs, scripts/materials/review.mjs, references/materials.md | schemaVersion 1 资料目录；无需访问原站 | 只读 JSON 校验报告；按状态/区域/操作查看的本地 review.html | 独立资料和采集器输出已校验；file:// 查阅支持搬移与源码文字隔离；文件完整性不升级采集状态，尚未纳入发布 CLI |
 | C76 | 单侧截图区域切片与独立交接 | local | scripts/materials/regions.mjs, scripts/materials/regions.example.json, references/region-slicing.md | 已保存的原始 PNG 与视觉模型或人提供的区域清单；无需目标页面 | 编号整图、原尺寸裁图、上下文裁图、坐标/关系索引与每区域交接 JSON | 已实现；本轮按用户要求未执行运行验证，视觉及 DOM 映射未验证 |
+| C77 | 区域视觉解读契约与实现简报导出 | local | scripts/materials/interpretation.mjs, contracts/region-interpretation.schema.json, references/region-interpretation.md | 带文件版本锚点的切片交接；外部模型或人填写的观察/测量/假设/问题 | 结构化解读草稿；按类型分组、保留证据版本与缺口的实现简报 JSON/Markdown | 已实现；本轮按用户要求未运行验证，结构与哈希检查不证明视觉判断或测量解释正确 |
 | U01 | 单包发行与统一 CLI | upstream | kkkqkx123/web-clone@74c01e2 | monorepo packages/apps | 单一 npm 包与 web-clone 命令 | partial |
 | U02 | 全局、项目、CLI 配置优先级 | upstream | kkkqkx123/web-clone@74c01e2 | 用户配置 + web-clone.config.json + CLI | 规范化选项 | partial |
 | U03 | 代理环境与显式代理适配 | upstream | kkkqkx123/web-clone@74c01e2 | HTTP_PROXY/HTTPS_PROXY 或 adapter.proxy | 浏览器/HTTP 请求 | partial |
@@ -119,7 +120,7 @@ Generated from `contracts/capability-catalog.json`. Baseline assessments are his
 
 ## Current evidence coverage
 
-Catalog entries: 112. Result entries: 43. Unassessed catalog entries: 71.
+Catalog entries: 113. Result entries: 44. Unassessed catalog entries: 71.
 
 | Verification status | Count |
 | --- | ---: |
@@ -127,4 +128,4 @@ Catalog entries: 112. Result entries: 43. Unassessed catalog entries: 71.
 | PARTIAL | 39 |
 | BLOCKED | 0 |
 | RETIRED | 1 |
-| UNVERIFIED | 3 |
+| UNVERIFIED | 4 |

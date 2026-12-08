@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 视觉分区 | [partition](../prompts/partition.md) | [视觉审阅](visual-review.md)的材料解读与能力边界；[区域环节](region-workflow.md)的交接字段 |
 | 基线/区域取样 | [sample](../prompts/sample.md) | [材料采集](materials.md)；已有整图与候选框时读[单侧切片](region-slicing.md)；需要本地参考才读[snapshot](snapshot.md)；具体定位查询可读[inspect](inspect.md)、[query](query.md) |
-| 局部视觉解读 | [interpret](../prompts/interpret.md) | [视觉审阅](visual-review.md)；已保存材料的读取方式见[materials](materials.md) |
+| 局部视觉解读 | [interpret](../prompts/interpret.md) | [视觉审阅](visual-review.md)；结构化结果用[区域解读](region-interpretation.md)；已保存材料的读取方式见[materials](materials.md) |
 | 局部源码实现 | [implement](../prompts/implement.md) | 目标项目自身说明；[测量](measurement-workflow.md)；仅需要生成器时读[codegen](codegen.md)、[Vue](build-vue.md)或[实验路线](htmx-alpine.md) |
 | 整体拼装 | [assemble](../prompts/assemble.md) | [区域关系](region-workflow.md)；[测量](measurement-workflow.md)；多路由任务才读[multi-page](multi-page-build.md) |
 | 视觉/几何/交互验收 | [verify](../prompts/verify.md) | 指定检查类型对应的[视觉](visual-review.md)、[浏览器检查](evidence-contract.md)、[verify](verify.md) |

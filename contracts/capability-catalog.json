@@ -1186,6 +1186,23 @@
       "recommendation": "keep-as-candidate"
     },
     {
+      "id": "local.c77",
+      "aliases": [
+        "C77"
+      ],
+      "source": "local",
+      "title": "区域视觉解读契约与实现简报导出",
+      "carriers": [
+        "scripts/materials/interpretation.mjs",
+        "contracts/region-interpretation.schema.json",
+        "references/region-interpretation.md"
+      ],
+      "input": "带文件版本锚点的切片交接；外部模型或人填写的观察/测量/假设/问题",
+      "output": "结构化解读草稿；按类型分组、保留证据版本与缺口的实现简报 JSON/Markdown",
+      "baselineAssessment": "已实现；本轮按用户要求未运行验证，结构与哈希检查不证明视觉判断或测量解释正确",
+      "recommendation": "keep-as-candidate"
+    },
+    {
       "id": "upstream.u01",
       "aliases": [
         "U01"

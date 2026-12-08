@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Regional interpretation notes v1",
+  "description": "Structural contract only. File hashes, anchored image references and actually claimed image coverage are checked by interpretation.mjs; no semantic or visual acceptance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "operation", "anchor", "review", "evidence", "findings", "gaps"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "operation": { "const": "REGION_INTERPRETATION" },
+    "anchor": {
+      "type": "object", "additionalProperties": false,
+      "required": ["handoff", "handoffSha256", "regionId", "sourceSha256"],
+      "properties": {
+        "handoff": { "$ref": "#/$defs/text" },
+        "handoffSha256": { "$ref": "#/$defs/hash" },
+        "regionId": { "$ref": "#/$defs/id" },
+        "sourceSha256": { "$ref": "#/$defs/hash" }
+      }
+    },
+    "review": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "reviewer", "inspected", "limitation"],
+      "properties": {
+        "status": { "enum": ["NOT_RUN", "RECORDED"] },
+        "reviewer": { "oneOf": [{ "type": "null" }, {
+          "type": "object", "additionalProperties": false, "required": ["name", "model"],
+          "properties": { "name": { "$ref": "#/$defs/text" }, "model": { "$ref": "#/$defs/text" } }
+        }] },
+        "inspected": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+        "limitation": { "type": "string" }
+      },
+      "allOf": [{
+        "if": { "properties": { "status": { "const": "NOT_RUN" } } },
+        "then": { "properties": { "reviewer": { "type": "null" }, "inspected": { "maxItems": 0 }, "limitation": { "$ref": "#/$defs/text" } } },
+        "else": { "properties": { "reviewer": { "type": "object" }, "inspected": { "minItems": 1 } } }
+      }]
+    },
+    "evidence": {
+      "type": "array", "maxItems": 200,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "kind", "file", "sha256"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" }, "kind": { "enum": ["IMAGE", "MEASUREMENT"] },
+          "file": { "$ref": "#/$defs/text" }, "sha256": { "$ref": "#/$defs/hash" },
+          "locator": { "$ref": "#/$defs/text" }, "conditions": { "$ref": "#/$defs/text" }
+        },
+        "allOf": [{
+          "if": { "properties": { "kind": { "const": "MEASUREMENT" } } },
+          "then": { "required": ["locator", "conditions"] },
+          "else": { "not": { "anyOf": [{ "required": ["locator"] }, { "required": ["conditions"] }] } }
+        }]
+      }
+    },
+    "findings": {
+      "type": "array", "maxItems": 500,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "kind", "aspect", "text", "evidence"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "kind": { "enum": ["OBSERVATION", "MEASUREMENT", "HYPOTHESIS", "QUESTION"] },
+          "aspect": { "enum": ["LAYOUT", "BACKGROUND", "TYPOGRAPHY", "MEDIA", "DECORATION", "STATE", "RELATION"] },
+          "text": { "$ref": "#/$defs/text" },
+          "evidence": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+          "next": { "$ref": "#/$defs/text" },
+          "measurement": {
+            "type": "object", "additionalProperties": false, "required": ["value", "unit"],
+            "properties": { "value": { "oneOf": [{ "type": "number" }, { "$ref": "#/$defs/text" }] }, "unit": { "$ref": "#/$defs/text" } }
+          }
+        },
+        "allOf": [{
+          "if": { "properties": { "kind": { "const": "MEASUREMENT" } } },
+          "then": { "required": ["measurement"] },
+          "else": { "not": { "required": ["measurement"] } }
+        }, {
+          "if": { "properties": { "kind": { "enum": ["HYPOTHESIS", "QUESTION"] } } },
+          "then": { "required": ["next"] }
+        }, {
+          "if": { "properties": { "kind": { "enum": ["OBSERVATION", "MEASUREMENT"] } } },
+          "then": { "properties": { "evidence": { "minItems": 1 } } }
+        }]
+      }
+    },
+    "gaps": {
+      "type": "array", "maxItems": 500,
+      "items": { "type": "object", "additionalProperties": false, "required": ["text", "next"], "properties": { "text": { "$ref": "#/$defs/text" }, "next": { "$ref": "#/$defs/text" } } }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$" },
+    "hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "text": { "type": "string", "pattern": "\\S" }
+  }
+}

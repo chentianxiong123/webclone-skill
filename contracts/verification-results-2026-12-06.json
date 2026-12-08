@@ -745,6 +745,25 @@
         "Crops decode and re-encode PNG; source bytes are preserved separately"
       ],
       "next": "When runtime verification is requested, exercise real saved screenshots and invalid plans; downstream readers can consume the per-region JSON without collecting the page again"
+    },
+    {
+      "id": "C77",
+      "status": "UNVERIFIED",
+      "entrypoint": "scripts/materials/interpretation.mjs; contracts/region-interpretation.schema.json; references/region-interpretation.md",
+      "input": "V1 regional slicing handoff and saved images; externally authored interpretation notes with optional browser measurement evidence",
+      "output": "Anchored draft and implementation brief JSON/Markdown separating observations, measurements, hypotheses, questions and gaps",
+      "runtime": "node",
+      "command": "pnpm materials:interpret draft --handoff <region.json> --out <new-notes.json>; pnpm materials:interpret brief --notes <notes.json> --out <new-directory>",
+      "evidence": [],
+      "limits": [
+        "Runtime verification NOT_RUN at user request; no execution or visual acceptance evidence claimed",
+        "Source-workspace command only; not distributed through the published CLI",
+        "Checks implemented field constraints, cross-references and local file hashes; reviewer claims, visual observations and measurement meanings remain unverified",
+        "Measurement locators and conditions are declared text; values are not extracted from arbitrary evidence files",
+        "Notes and briefs retain relative references rather than copying materials; preserve the task directory layout when moving them",
+        "One region/frame per interpretation; no cross-state aggregation, DOM mapping, model invocation, source-site requests or target code generation"
+      ],
+      "next": "Exercise draft and brief exports on saved regional materials when verification is requested; implement downstream DOM/style subset export as a separate producer"
     }
   ]
 }

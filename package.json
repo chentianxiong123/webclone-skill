@@ -35,6 +35,7 @@
     "materials:validate": "node scripts/materials/validate.mjs",
     "materials:review": "node scripts/materials/review.mjs",
     "materials:regions": "node scripts/materials/regions.mjs",
+    "materials:interpret": "node scripts/materials/interpretation.mjs",
     "test:materials": "node --test scripts/materials/materials.test.mjs scripts/materials/bundle.test.mjs",
     "plan:validate": "node scripts/plan/validate.mjs",
     "test:plan": "node --test scripts/plan/validate.test.mjs",
