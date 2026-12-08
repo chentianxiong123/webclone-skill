@@ -1169,6 +1169,23 @@
       "recommendation": "keep"
     },
     {
+      "id": "local.c76",
+      "aliases": [
+        "C76"
+      ],
+      "source": "local",
+      "title": "单侧截图区域切片与独立交接",
+      "carriers": [
+        "scripts/materials/regions.mjs",
+        "scripts/materials/regions.example.json",
+        "references/region-slicing.md"
+      ],
+      "input": "已保存的原始 PNG 与视觉模型或人提供的区域清单；无需目标页面",
+      "output": "编号整图、原尺寸裁图、上下文裁图、坐标/关系索引与每区域交接 JSON",
+      "baselineAssessment": "已实现；本轮按用户要求未执行运行验证，视觉及 DOM 映射未验证",
+      "recommendation": "keep-as-candidate"
+    },
+    {
       "id": "upstream.u01",
       "aliases": [
         "U01"

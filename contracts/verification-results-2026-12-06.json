@@ -727,6 +727,24 @@
       ],
       "next": "Integrate capture/validate/review into the distributed CLI and verify installed-package operation outside the source workspace",
       "verifiedAt": "2026-12-08"
+    },
+    {
+      "id": "C76",
+      "status": "UNVERIFIED",
+      "entrypoint": "scripts/materials/regions.mjs; references/region-slicing.md",
+      "input": "Single-frame original PNG and v1 image-pixels region plan with optional parent/relations",
+      "output": "Source copy, numbered overview, exact/context crops, provenance index and individual region handoffs",
+      "runtime": "node + sharp (Node >=20.9.0)",
+      "command": "pnpm materials:regions --plan <regions.json> --out <new-directory>",
+      "evidence": [],
+      "limits": [
+        "Runtime verification NOT_RUN at user request; implementation is not recorded as a passing capability",
+        "Source-workspace command only; not included in the published CLI",
+        "Offline crop only; no model invocation, browser sampling, DOM mapping, visual judgement or interaction acceptance",
+        "Coordinates, entity references and region relationships are caller declarations; validation does not establish their visual or DOM accuracy",
+        "Crops decode and re-encode PNG; source bytes are preserved separately"
+      ],
+      "next": "When runtime verification is requested, exercise real saved screenshots and invalid plans; downstream readers can consume the per-region JSON without collecting the page again"
     }
   ]
 }

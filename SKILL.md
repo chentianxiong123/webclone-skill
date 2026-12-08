@@ -34,6 +34,7 @@ The [independent regional stages](references/region-workflow.md) define producer
 ## Available methods and limits
 
 - [Materials](references/materials.md): source-workspace capture, bundle validation and offline review; not yet integrated into the distributed CLI.
+- [Regional slicing](references/region-slicing.md): independently crop a saved PNG from a visual region plan; numbered map, context crops and per-region handoff files. No model or browser invocation.
 - [Snapshot and local reference](references/snapshot.md): per-page static serving with optional reverse proxy. Preserve the mapping between live source, local reference and target; missing media limits affected checks, not every usable frontend state.
 - [Visual review](references/visual-review.md), [measurement](references/measurement-workflow.md), [browser checks](references/evidence-contract.md): complementary checks; native browser zoom is distinct from viewport resizing or CSS zoom.
 - [Multi-page/candidate plan](references/multi-page-build.md): static dependency and ownership checks, not task execution.

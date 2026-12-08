@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "coordinateSpace": "image-pixels",
+  "source": {
+    "image": "screenshot.png",
+    "width": 1440,
+    "height": 900,
+    "captureId": "000-initial"
+  },
+  "padding": 24,
+  "regions": [
+    {
+      "id": "header",
+      "name": "顶部导航候选区域",
+      "basis": "VISUAL_ESTIMATE",
+      "rect": { "x": 0, "y": 0, "width": 1440, "height": 64 }
+    },
+    {
+      "id": "account",
+      "name": "账号入口候选区域",
+      "parent": "header",
+      "basis": "VISUAL_ESTIMATE",
+      "rect": { "x": 1020, "y": 0, "width": 60, "height": 64 }
+    }
+  ],
+  "relations": [
+    { "from": "header", "type": "contains", "to": "account" }
+  ]
+}

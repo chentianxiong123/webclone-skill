@@ -6,4 +6,6 @@
 
 交付候选 region ID、名称、来源 capture/截图、原图像素范围、区域关系与不确定项。像素框是视觉估计，不伪装成 CSS 测量；缺少 entity/selector 就留空。不能看清的区域标明需要更清晰截图或由其他审阅者复核。
 
+需要交给切片工具时，按[区域清单格式](../references/region-slicing.md)输出 JSON：schemaVersion、coordinateSpace、source 和 regions；视觉估计的 basis 为 VISUAL_ESTIMATE。必须使用原图尺寸，不能把缩小预览坐标直接填入；本任务只产清单，不要求运行切片。
+
 完成点：分区建议可追溯且可交给取样者使用。不要生成目标代码，也不要把隐藏面板、交互效果或未截图区域当作已观察事实。
