@@ -77,7 +77,7 @@ Generated from `contracts/capability-catalog.json`. Baseline assessments are his
 | C71 | 工具自测、类型检查与打包 | local | package scripts, Vitest/Node/Python 测试, tsconfig/turbo | 源码与 fixture | 工具本身的检查 | 已有局部记录；不是全功能通过，含缺失入口 |
 | C72 | 基线版本与历史变迁追溯 | local | Git tag, CHANGELOG, README | 提交历史 | 可回看基线和来源 | 基线已创建；旧 README 流程不能自动当新设计 |
 | C73 | 多页面规划与候选实现比选 | local | SKILL.md, references/multi-page-build.md, scripts/plan/validate.mjs | 参考 URL、规范路由、页面状态、源码归属和候选实现 | 可验证的构建波次与隔离候选工作区 | 规划器与方法已实现；候选生成和浏览器比选待真实任务验收 |
-| C74 | 第一手界面材料与操作前后状态采集 | local | scripts/materials/capture.mjs, references/materials.md | HTTP(S) 参考页、逻辑区域与 CSS 定位、顺序操作及可选可见性预期 | DOM 树、计算样式/CSSOM、资源字节、截图、实体观察与状态转移资料包 | 系统浏览器 fixture 验证通过；真实站点与发布 CLI 集成待验收 |
+| C74 | 第一手界面材料与操作前后状态采集 | local | scripts/materials/capture.mjs, references/materials.md, scripts/materials/bilibili-home.example.json | HTTP(S) 参考页、逻辑区域与 CSS 定位、顺序操作及可选可见性预期 | DOM 树、计算样式/CSSOM、资源字节、截图、实体观察与状态转移资料包 | 系统浏览器 fixture 与 B 站首页两种视口已采集；跨域 CSSOM、iframe 与发布 CLI 集成仍有限制 |
 | U01 | 单包发行与统一 CLI | upstream | kkkqkx123/web-clone@74c01e2 | monorepo packages/apps | 单一 npm 包与 web-clone 命令 | partial |
 | U02 | 全局、项目、CLI 配置优先级 | upstream | kkkqkx123/web-clone@74c01e2 | 用户配置 + web-clone.config.json + CLI | 规范化选项 | partial |
 | U03 | 代理环境与显式代理适配 | upstream | kkkqkx123/web-clone@74c01e2 | HTTP_PROXY/HTTPS_PROXY 或 adapter.proxy | 浏览器/HTTP 请求 | partial |

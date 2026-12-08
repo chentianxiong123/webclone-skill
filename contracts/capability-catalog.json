@@ -1142,11 +1142,12 @@
       "title": "第一手界面材料与操作前后状态采集",
       "carriers": [
         "scripts/materials/capture.mjs",
-        "references/materials.md"
+        "references/materials.md",
+        "scripts/materials/bilibili-home.example.json"
       ],
       "input": "HTTP(S) 参考页、逻辑区域与 CSS 定位、顺序操作及可选可见性预期",
       "output": "DOM 树、计算样式/CSSOM、资源字节、截图、实体观察与状态转移资料包",
-      "baselineAssessment": "系统浏览器 fixture 验证通过；真实站点与发布 CLI 集成待验收",
+      "baselineAssessment": "系统浏览器 fixture 与 B 站首页两种视口已采集；跨域 CSSOM、iframe 与发布 CLI 集成仍有限制",
       "recommendation": "keep"
     },
     {

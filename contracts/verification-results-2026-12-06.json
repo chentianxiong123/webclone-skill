@@ -687,16 +687,19 @@
       "evidence": [
         "11 Node tests passed including system-browser integration for CSS-only hover, body-appended dialog open/close, input, narrow viewport, strict targets, partial resources, HTTP failures and provided-session lifecycle",
         "Actual CLI fixture run: COMPLETE, 5 captures, 4 actions, dialog visibility checks PASS and identical image bytes deduplicated",
-        "Reviewable local demonstration: /tmp/webclone-materials-demo-Hf2zht/summary.json and bundle/manifest.json; owned browser and fixture server closed"
+        "Reviewable local demonstration: /tmp/webclone-materials-demo-Hf2zht/summary.json and bundle/manifest.json; owned browser and fixture server closed",
+        "Live https://www.bilibili.com/ collected in new anonymous system-Chrome contexts at 1440x900 and 1920x1080: 5 captures and 4 completed actions per run; search focus visible, account popover visible and leaving-account hidden checks PASS; input-fill outcome remains NOT_RUN",
+        "Each live run archived 29 observed image responses and one 392993-byte stylesheet; all 30 enumerated image/stylesheet references saved, zero page errors, no DOM/style size truncation. Cross-origin stylesheet CSSOM unavailable and 2 iframe contexts excluded; overall PARTIAL",
+        "Live artifacts: /tmp/webclone-live-materials-gpFLYz/acceptance.json; reusable recipe: scripts/materials/bilibili-home.example.json; owned browsers closed. Two screenshots manually inspected to confirm readable search/popover content; no target-fidelity acceptance performed"
       ],
       "limits": [
-        "Controlled local fixtures only; arbitrary external-site collection has not been accepted",
+        "Controlled local fixtures and one live public homepage at two desktop viewports only; arbitrary sites, mobile and authenticated real-account flows remain unaccepted",
         "Main-document light DOM and selected computed styles; iframe and open shadow content are reported as gaps, closed shadow roots cannot be reliably discovered",
         "Images/stylesheets/fonts are archived only from observed responses within byte/count limits; no complete offline replay, original JavaScript capture or automatic component discovery",
         "Changes are observations, not causal proof; screenshot comparison and visual acceptance remain NOT_RUN",
         "Source-workspace entrypoint only; not yet included in the distributed CLI"
       ],
-      "next": "Collect an authorized real page and its required interactive states, review the bundle coverage and then integrate the evidence contract into the distributed CLI",
+      "next": "Make saved materials independently reviewable and validate their references/content integrity, then expose collection through the distributed CLI; keep target application generation downstream",
       "verifiedAt": "2026-12-08"
     }
   ]

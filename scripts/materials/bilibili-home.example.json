@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "url": "https://www.bilibili.com/",
+  "ready": ".bili-header__bar",
+  "authentication": "anonymous-new-context",
+  "dataCondition": "live-public-home-recommendations",
+  "timeoutMs": 12000,
+  "settleMs": 1000,
+  "entities": [
+    {
+      "id": "header",
+      "kind": "navigation",
+      "selector": ".bili-header__bar"
+    },
+    {
+      "id": "search",
+      "kind": "input",
+      "parent": "header",
+      "selector": ".nav-search-input"
+    },
+    {
+      "id": "search-panel",
+      "kind": "panel",
+      "parent": "header",
+      "selector": ".nav-search-panel"
+    },
+    {
+      "id": "account-trigger",
+      "kind": "button",
+      "parent": "header",
+      "selector": ".header-avatar-unlogin-entry"
+    },
+    {
+      "id": "account-panel",
+      "kind": "panel",
+      "selector": ".login-panel-popover"
+    }
+  ],
+  "relations": [
+    {
+      "from": "search",
+      "type": "reveals",
+      "to": "search-panel"
+    },
+    {
+      "from": "account-trigger",
+      "type": "reveals",
+      "to": "account-panel"
+    }
+  ],
+  "actions": [
+    {
+      "id": "focus-search",
+      "action": "focus",
+      "target": "search",
+      "expect": {
+        "search-panel": true
+      }
+    },
+    {
+      "id": "fill-search",
+      "action": "fill",
+      "target": "search",
+      "value": "动画"
+    },
+    {
+      "id": "hover-account",
+      "action": "hover",
+      "target": "account-trigger",
+      "expect": {
+        "account-panel": true
+      }
+    },
+    {
+      "id": "leave-account",
+      "action": "hover",
+      "target": "search",
+      "expect": {
+        "account-panel": false
+      }
+    }
+  ],
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  }
+}

@@ -32,7 +32,7 @@
 | 组件分析/生成   | core/transform、codegen：DOM/CSS/JS 分析、草稿与共享逻辑；Vue 3/React 维护，其余现有框架冻结                                   | 7 文件 102 项单测过；站点构建/业务另验                  |
 | 独立 Node 提取  | scripts/js：结构、CSSOM、视觉清单、链接、shadow、懒加载、截图                                                               | 有实现；字段/参数不统一，不可直接注入 page.evaluate     |
 | Node 页面提取    | scripts/js/extract-page.mjs：DOM/选定样式/矩形、截图、多视口、storage state 或复用现有 Page                         | 部分验收；不含 CSSOM、CDP、资源采集、懒加载及交互状态    |
-| 第一手材料采集 | scripts/materials/capture.mjs：单侧主文档材料包、声明身份/关系、连续动作前后样本、样式/CSSOM、资源字节归档 | 本地浏览器 fixture 验证；真实站点与跨上下文完整性未验，非源码生成 |
+| 第一手材料采集 | scripts/materials/capture.mjs：单侧主文档材料包、声明身份/关系、连续动作前后样本、样式/CSSOM、资源字节归档 | fixture 与 B 站首页两种桌面视口已采集；跨域 CSSOM/iframe 有明确缺口，未集成发行 CLI |
 | 多模态识别      | identify-boundaries、component-boundary-pipeline：API 边界候选、DOM映射、裁图、mock                                         | 实验；真实 API 未验；pipeline 映射有脚本兼容阻断        |
 | 提取交接/骨架   | component_package、placeholder-skeleton-generator：manifest、tokens、文字/截图、Vue骨架                                     | 有实现，依赖旧字段；骨架非页面完成                      |
 | 配对审计        | audit/capture、compare：多视口；hover/focus/click/press/scroll/wait；节点/可见性/样式/href、原始误差、祖先诊断、已有CDP标签 | 已验证；仅配置范围，不自动遍历全站                      |
