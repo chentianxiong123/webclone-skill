@@ -59,13 +59,20 @@
     "postcss": "^8.5.17"
   },
   "optionalDependencies": {
-    "playwright": "1.58.2",
-    "puppeteer": "^25.3.0"
+    "playwright": "1.58.2"
   },
   "devDependencies": {
     "@types/jsdom": "^28.0.3",
     "@types/node": "^26.1.1",
     "tsup": "^8.5.1",
     "tsx": "^4.23.0"
+  },
+  "peerDependencies": {
+    "puppeteer": "^25.3.0"
+  },
+  "peerDependenciesMeta": {
+    "puppeteer": {
+      "optional": true
+    }
   }
 }

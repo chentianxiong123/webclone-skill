@@ -44,10 +44,17 @@
   },
   "dependencies": {
     "@web-clone/core": "workspace:*",
-    "@web-clone/adapter-common": "workspace:*",
-    "puppeteer": "^25.3.0"
+    "@web-clone/adapter-common": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.1.1"
+  },
+  "peerDependencies": {
+    "puppeteer": "^25.3.0"
+  },
+  "peerDependenciesMeta": {
+    "puppeteer": {
+      "optional": true
+    }
   }
 }

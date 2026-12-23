@@ -82,6 +82,17 @@ interface PuppeteerCookie {
   path?: string;
 }
 
+/** Minimal representation of a Puppeteer Browser (only methods used by this adapter) */
+interface PuppeteerBrowser {
+  newPage(): Promise<PuppeteerPage>;
+  close(): Promise<void>;
+}
+
+/** Minimal module shape of `puppeteer` / `puppeteer-core` */
+interface PuppeteerModule {
+  launch(options?: Record<string, unknown>): Promise<PuppeteerBrowser>;
+}
+
 /** Minimal representation of a Puppeteer Page (only methods used by this adapter) */
 interface PuppeteerPage {
   goto(url: string, options?: {
@@ -581,7 +592,9 @@ export interface PuppeteerAdapterHandle {
 export async function createPuppeteerAdapter(
   options: CreatePuppeteerAdapterOptions = {}
 ): Promise<PuppeteerAdapterHandle> {
-  const puppeteer = await import('puppeteer');
+  // 变量名而非字面量：puppeteer 是可选 peer 依赖，不能让 tsc 在编译期解析它。
+  const puppeteerModuleName = 'puppeteer';
+  const puppeteer = (await import(puppeteerModuleName)) as unknown as PuppeteerModule;
 
   // Resolve proxy: explicit option > HTTPS_PROXY > HTTP_PROXY env vars
   const proxyUrl = options.proxy
