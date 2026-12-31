@@ -34,6 +34,10 @@ node clone.mjs marks examples/ui-graph/bcut-storyline-run/graph.json preview exa
 
 macOS 另运行 `pnpm test:marks:mac`（需 Swift、sharp 和已登录的图形桌面）。设置 MARKS_MAC_OUT 为一个不存在的新目录可保留 home.png、panel.png 和 report.json。测试短暂打开两个同名 AppKit 窗口，检查切窗、切回和派发前切窗分别被拒绝，再验证 A 打开和返回、B 零点击。截图来自自建窗口内容视图，使用原生按钮 performClick，不是系统鼠标注入或第三方应用 AX 接管。与浏览器共用测试路由和 UI Graph 构造逻辑。
 
+跨进程验证：在有辅助功能和录屏权限的 macOS 图形桌面运行 `MARKS_MAC_OUT=/tmp/marks-ax-run pnpm test:marks:ax`（使用新目录）。独立 Swift 进程保留 AX 窗口和按钮引用，按窗口 ID 截图，前后核对 AX 树和中心点命中。只允许原窗口中的主按钮，执行 AXPress 后重读场景并核对两个窗口的点击计数。report.json 中三项 BLOCKED 分别是预期的切窗、切回旧版本和授权后派发前切窗。焦点恢复仅轮询观测，不重发动作。
+
+这仍是协作式测试：自建窗口发布版本并在事件处理时检查授权。外部 AX 读取与 AXPress 不是原子操作，不能把这个保证套用到无版本协议的第三方程序。测试不接收任意 PID 或窗口作为操作目标。
+
 运行 pnpm test:marks，包含离线标注、模拟双窗口、真实 Chromium 受控页面往返。浏览器测试使用固定编号输入模拟模型回答，校验真实点击事件；切窗由测试宿主模拟，不代表已接通任意桌面程序。
 
 ~~~js

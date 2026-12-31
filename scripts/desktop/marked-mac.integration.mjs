@@ -1,20 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
+import { promisify } from 'node:util';
+import { tmpdir } from 'node:os';
+import { setTimeout as delay } from 'node:timers/promises';
 import { once } from 'node:events';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { createMarkedSession } from '../ui/marked-session.mjs';
 import { adapter, routes, observe, select, makeGraph } from '../ui/marked-fixture.mjs';
 
-test('AppKit: same-title windows, stale focus and conditional numbered clicks', async t => {
-  assert.equal(process.platform, 'darwin', 'Requires macOS with a graphical session');
-  const output = process.env.MARKS_MAC_OUT;
-  if (output) await mkdir(output);
-  const fixture = fileURLToPath(new URL('../../examples/motion/marked.swift', import.meta.url));
-  const child = spawn('swift', [fixture], { stdio: ['pipe', 'pipe', 'inherit'], timeout: 60000 });
+function launch(t, path, args) {
+  const fixture = fileURLToPath(new URL(path, import.meta.url));
+  const child = spawn('swift', [fixture, ...args], { stdio: ['pipe', 'pipe', 'inherit'], timeout: 60000 });
   const closed = once(child, 'close');
   t.after(async () => { child.stdin.end(); await closed; });
   const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
@@ -26,38 +26,98 @@ test('AppKit: same-title windows, stale focus and conditional numbered clicks', 
     if (result.error) throw new Error(result.error);
     return result;
   }
-  const { scope } = await request();
+  return { request, pid: child.pid };
+}
+
+async function externalHost(t, pid, request, scope, window) {
+  const { request: ax } = launch(t, 'motion-ax.swift', [String(pid), 'Numbered control fixture',
+    '--numbered', scope.windowInstance]);
+  assert.equal((await ax()).ready, true);
+  const root = await mkdtemp(join(tmpdir(), 'marks-ax-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const capture = async () => {
+    const frame = await ax('read');
+    return frame.unbound ? {} : { ...frame, scope };
+  };
+  let sequence = 0;
+  return {
+    capture,
+    async captureMarked() {
+      const frame = await capture();
+      if (!frame.scope) return frame;
+      const file = join(root, ++sequence + '.png');
+      await promisify(execFile)('/usr/sbin/screencapture', ['-x', '-o', '-l', String(window), file], { timeout: 5000 });
+      const image = await readFile(file);
+      assert.deepEqual(await capture(), frame);
+      const graph = makeGraph(frame, 'macos');
+      graph.evidence[0].kind = 'AX';
+      return { ...frame, image, graph, snapshot: frame.revision };
+    },
+    async clickIfCurrent(binding, revision, id, swap) {
+      if (binding.windowInstance !== scope.windowInstance || !(await request('arm', { revision, id })).armed) return false;
+      if (swap) await request('focusB');
+      return (await ax('click', { revision, id })).sent;
+    },
+  };
+}
+
+const external = process.env.MARKS_MAC_AX === '1';
+test((external ? 'AXPress' : 'AppKit') + ': same-title windows, stale focus and conditional numbered clicks', async t => {
+  assert.equal(process.platform, 'darwin', 'Requires macOS with a graphical session');
+  const output = process.env.MARKS_MAC_OUT;
+  if (output) await mkdir(output);
+  const { request, pid } = launch(t, '../../examples/motion/marked.swift', external ? ['--ax'] : []);
+  const { scope, window } = await request();
   let switchBeforeDispatch = false;
-  const send = createMarkedSession({
+  const host = external ? await externalHost(t, pid, request, scope, window) : {
     capture: () => request('read'),
     async captureMarked() {
       const frame = await request('marked');
       return { ...frame, image: Buffer.from(frame.image, 'base64'), graph: makeGraph(frame, 'macos'), snapshot: frame.revision };
     },
-    async clickIfCurrent(binding, revision, id) {
-      if (switchBeforeDispatch) await request('focusB');
+    async clickIfCurrent(binding, revision, id, swap) {
+      if (swap) await request('focusB');
       return (await request('click', { scope: binding, revision, id })).sent;
     },
+  };
+  const send = createMarkedSession({
+    ...host,
+    async clickIfCurrent(...args) {
+      return host.clickIfCurrent(...args, switchBeforeDispatch);
+    },
   }, scope, adapter, routes);
-  const start = await request('read');
+  async function restoreFocus() {
+    await request('focusA');
+    // The WindowServer hit target can lag behind AppKit's key-window notification.
+    for (let i = 0; i < 30; i++) {
+      const frame = await host.capture();
+      if (frame.scope?.windowInstance === scope.windowInstance) return;
+      await delay(30);
+    }
+    assert.fail('Original window did not regain AX focus and button hits');
+  }
+  const start = await host.capture();
   assert.deepEqual(start.scope, scope);
   const first = await send(observe);
   assert.deepEqual(first.numbers, [1], first.reason);
   assert.ok(first.preview.length > 500);
   const twin = await request('focusB');
   assert.notEqual(twin.scope.windowInstance, scope.windowInstance);
-  assert.deepEqual(twin.raw, start.raw);
+  if (!external) assert.deepEqual(twin.raw, start.raw);
   assert.equal((await send(select(first))).reason, 'SCOPE_CHANGED');
-  await request('focusA');
+  await restoreFocus();
   const old = await send(observe);
+  assert.equal(old.status, 'PASS', old.reason);
   await request('focusB');
-  await request('focusA');
+  await restoreFocus();
   assert.equal((await send(select(old))).reason, 'STALE_SNAPSHOT');
   switchBeforeDispatch = true;
-  assert.equal((await send(select(await send(observe)))).reason, 'PREFLIGHT_STALE_SNAPSHOT');
+  const last = await send(observe);
+  assert.equal(last.status, 'PASS', last.reason);
+  assert.equal((await send(select(last))).reason, 'PREFLIGHT_STALE_SNAPSHOT');
   assert.deepEqual(await request('counts'), { a: [], b: [] });
   switchBeforeDispatch = false;
-  await request('focusA');
+  await restoreFocus();
   for (const scene of ['panel', 'home']) {
     const view = await send(observe);
     assert.equal(view.status, 'PASS', view.reason);
@@ -72,5 +132,5 @@ test('AppKit: same-title windows, stale focus and conditional numbered clicks', 
   assert.deepEqual(send.evidence().edges.map(edge => edge.to), ['panel','home']);
   assert.deepEqual(send.evidence().unresolved.map(edge => edge.reason),
     ['SCOPE_CHANGED', 'STALE_SNAPSHOT', 'PREFLIGHT_STALE_SNAPSHOT']);
-  if (output) await writeFile(join(output, 'report.json'), JSON.stringify({ counts, evidence: send.evidence() }, null, 2));
+  if (output) await writeFile(join(output, 'report.json'), JSON.stringify({ driver: external ? 'AXPress' : 'AppKit', counts, evidence: send.evidence() }, null, 2));
 });
