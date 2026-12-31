@@ -16,6 +16,27 @@ Computer Use 在授权会话里探索陌生界面、取得当前辅助功能树�
 
 样例为本地剪辑工作台首页菜单的三帧摘录，不是必剪客户端。当前只解析带数字编号的 pop up button 展开状态和 checkbox 的 0/1 值。只验收记录中的状态变化，不重放点击、不验证菜单项业务结果或像素，不验证摘录是否完整；图保留 PARTIAL 和 UNPROVEN。编号错位、歧义或缺证据为 BLOCKED，明确未按预期切换为 FAIL。回归当前版本需要重新采集。
 
+## 严格快照会话（可选宿主接口）
+
+同名窗口可能有完全一致的控件树。能控制采集与派发的宿主可使用以下接口。普通 AX 编号点击、离线 cua-check 和 Codex 会话不会自动获得此保证。
+
+~~~js
+import { createSnapshotSession } from './scripts/ui/snapshot-session.mjs';
+const send = createSnapshotSession(host, scope, adapter, routes);
+const view = await send({ op: 'observe' });
+if (view.status === 'PASS' && view.options.some(c => c.target === approvedTarget)) {
+  const result = await send({ op: 'act', snapshot: view.snapshot, target: approvedTarget });
+  // 核对 result.status 和 result.scene。返回操作使用 result.snapshot，不复用 view.snapshot。
+}
+~~~
+
+- 宿主预先指定 scope：runtime、processInstance、windowInstance 为不可复用的非空字符串。不要用标题、PID 或可复用窗口编号代替实例身份。
+- host.capture(scope) 同一次采集返回 { scope, revision, raw }，scope 必须来自实际观测。revision 是非空版本字符串，同一状态重读保持稳定，控件映射或状态变化必须换新，变回原样也不能复用。不能保证采集一致性时拒绝返回有效帧。
+- host.clickIfCurrent(scope, revision, locator) 必须在派发处原子校验实例、版本和目标。已派发返回 true，确定未派发才返回 false；未知结果抛错，停止会话。仅先读再调用普通 click 不满足契约。一次操作只有一个执行者。
+- observe/find 更新一次性票据，act/back 消费票据，verify 只验证并清除票据。禁用 go、滚动恢复和自动重试。票据不进 checkpoint。切窗后回到原窗口重新观察；要操作其他窗口，须重新授权并建会话。
+
+源码仓库运行 node --test scripts/ui/snapshot-session.test.mjs。这里验证的是模拟宿主的契约，不是系统窗口实测。
+
 ## 多工具联合验收
 
 先预览，再执行可信清单。以下例子需要 macOS 辅助功能、Swift、Python 3、Playwright 和 Chromium。会自动打开测试窗口，请勿在运行时切换焦点。
