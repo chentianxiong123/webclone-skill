@@ -51,6 +51,34 @@ f0.json、f0.png 等是原始证据。graph.json 记录摘要、坐标和各帧�
 
 --check 仅需 Node 和 sharp，按原始证据重算并比较图和报告；不一致返回非零。MATCH 只证明结果可复算，不证明证据来源、采样完整性或业务通过。保留整目录，勿上传含隐私的截图。
 
+## 离线关联 Computer Use 点击
+
+先执行 `node clone.mjs ax-events --inspect /tmp/calc-series`，从已复算的序列取得 graphSha256 和相邻帧列表。结合真实操作记录、前后截图及 AX 标签填写 events.json。下例只适用于确认在 f3 与 f4 之间单击了删除的情况，不要根据像素变化猜测操作。provider 可为 computer-use 或 manual。
+
+~~~json
+{
+  "schemaVersion": 1,
+  "provider": "computer-use",
+  "graphSha256": "替换为本次输出的摘要",
+  "events": [{
+    "kind": "click", "execution": "COMPLETED", "before": "f3", "after": "f4",
+    "role": "AXButton", "label": "删除", "expectedLabel": "全部清除",
+    "from": "已输入数字", "to": "已清零"
+  }]
+}
+~~~
+
+~~~sh
+node clone.mjs ax-events /tmp/calc-series events.json /tmp/calc-linked
+node clone.mjs ax-events --check /tmp/calc-linked
+~~~
+
+按时间顺序记录，每对相邻帧最多一次已完成点击。from、to 是声明的场景名称，相同名称合并。未声明的帧保留未知。工具不会监听操作、读取按键或自动证明事件时间。不要附加敏感信息，输出目录包含事件文件和所有原始帧的副本。
+
+graph.json 保存声明动作和断言，map.json 只为通过的记录建边。links.json 区分变化区域包围框是否与目标相交，不代表每个变化像素都在目标内。report.json 保留逐帧差分。独立复验从原始帧和声明重建这四份文件，不需要原目录。
+
+PASS 只表示前帧唯一且明确启用的目标，在后帧相同位置和尺寸有唯一同角色控件且标签符合预期，不证明控件身份、显示内容、派发或因果。标签不符 FAIL，截断、歧义或位置改变等证据不足 BLOCKED。PASS 退出 0，FAIL/BLOCKED 退出 1，输入无效或复验不一致退出 2。MATCH 只表示复算一致，可能与 FAIL 同时出现。
+
 ## 给视觉模型的控件编号图
 
 源码仓库示例（需要 sharp）：

@@ -10,6 +10,7 @@ const files = [...new Set([
   'clone.mjs', 'scripts/toolkit/commands.mjs',
   'examples/cua/menu.json',
   'examples/motion/suite.json', 'examples/motion/start.json', 'examples/motion/check-path.py',
+  'scripts/ui/event-links.mjs',
   'scripts/ui/frame-candidates.mjs',
   'scripts/desktop/ax-read.swift',
   'scripts/desktop/motion-ax.swift', 'examples/motion/panel.swift',

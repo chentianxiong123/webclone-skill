@@ -60,13 +60,18 @@ function summary({ graph, report }, replay) {
     candidatePairs: pairs.reduce((n, p) => n + p.candidates.length, 0) }));
 }
 
+export async function verifiedSeries(dir) {
+  const result = await analyzeSeries(dir, await json(join(dir, 'series.json')));
+  for (const [name, value] of Object.entries(result)) {
+    if (!isDeepStrictEqual(value, await json(join(dir, name + '.json')))) throw new Error('Replay mismatch: ' + name);
+  }
+  return result;
+}
+
 export async function main(args) {
   if (args.length === 2 && args[0] === '--check') {
     const dir = resolve(args[1]);
-    const result = await analyzeSeries(dir, await json(join(dir, 'series.json')));
-    for (const [name, value] of Object.entries(result)) {
-      if (!isDeepStrictEqual(value, await json(join(dir, name + '.json')))) throw new Error('Replay mismatch: ' + name);
-    }
+    const result = await verifiedSeries(dir);
     summary(result, 'MATCH');
     return 0;
   }

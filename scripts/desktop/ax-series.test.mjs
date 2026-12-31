@@ -5,6 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { analyzeSeries, main } from './ax-series.mjs';
+import { main as events } from './ax-events.mjs';
+import { linkEvents } from '../ui/event-links.mjs';
+import { digest } from '../materials/model.mjs';
 
 const series = { bundle: 'org.example.app', times: [300, 920], retries: [0, 1] };
 const button = { role: 'AXButton', label: 'One', rect: { x: 0, y: 0, width: 10, height: 10 }, disabled: false };
@@ -57,4 +60,52 @@ test('offline recomputation rejects altered reports and raw evidence', async t =
   await save('report', report);
   await frame(1, [button], { visited: 3 });
   await assert.rejects(check(), /mismatch: graph/);
+});
+
+const click = { kind: 'click', execution: 'COMPLETED', role: 'AXButton', label: 'One', expectedLabel: 'Two',
+  before: 'f0', after: 'f1', from: 'Start', to: 'End' };
+const declaration = graph => ({ schemaVersion: 1, provider: 'manual', graphSha256: digest(graph), events: [click] });
+
+test('declared click links a slot change without certifying causality, exported bundle replays independently', async t => {
+  const { dir, frame, save } = await setup(t);
+  await frame(1, [{ ...button, label: 'Two' }]);
+  const input = await analyzeSeries(dir, series);
+  const record = declaration(input.graph);
+  const { graph, map, links } = linkEvents(input, record);
+  assert.equal(map.edges.length, 1);
+  assert.equal(graph.actions[0].basis, 'DECLARED');
+  assert.equal(graph.actions[0].causality, 'UNPROVEN');
+  assert.equal(links.events[0].regions[0].intersectsTargetBox, true);
+  assert.deepEqual(input.graph.actions, []);
+  for (const [name, value] of Object.entries({ series, ...input, record })) await save(name, value);
+  const out = join(dir, 'bundle');
+  assert.equal(await events([dir, join(dir, 'record.json'), out]), 0);
+  await rm(join(dir, 'f0.png'));
+  assert.equal(await events(['--check', out]), 0);
+  await save('bundle/map', {});
+  await assert.rejects(events(['--check', out]), /mismatch: map/);
+});
+
+test('ambiguous, disabled, missing and contradicted clicks do not produce edges', async t => {
+  const { dir, frame } = await setup(t);
+  for (const [before, after, status] of [[[button], [button], 'FAIL'], [[button, button], [button], 'BLOCKED'],
+    [[{ ...button, disabled: true }], [button], 'BLOCKED'], [[button], [], 'BLOCKED']]) {
+    await frame(0, before);
+    await frame(1, after);
+    const input = await analyzeSeries(dir, series);
+    const { map, links } = linkEvents(input, declaration(input.graph));
+    assert.equal(links.status, status);
+    assert.equal(map.edges.length, 0);
+    assert.equal(map.unresolved.length, 1);
+  }
+});
+
+test('rejects foreign recordings, repeated clicks per pair, incomplete and reversed events', async t => {
+  const { dir } = await setup(t);
+  const input = await analyzeSeries(dir, series);
+  const record = declaration(input.graph);
+  for (const extra of [{ graphSha256: 'other' }, { events: [click, click] },
+    { events: [{ ...click, execution: 'BLOCKED' }] }, { events: [{ ...click, after: 'f0' }] }]) {
+    assert.throws(() => linkEvents(input, { ...record, ...extra }));
+  }
 });
