@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { createMarkedSession } from '../ui/marked-session.mjs';
+import { createRecordedSession, main as check } from '../ui/recorded-session.mjs';
 import { adapter, routes, observe, select, makeGraph } from '../ui/marked-fixture.mjs';
 
 function launch(t, path, args) {
@@ -65,7 +66,7 @@ const external = process.env.MARKS_MAC_AX === '1';
 test((external ? 'AXPress' : 'AppKit') + ': same-title windows, stale focus and conditional numbered clicks', async t => {
   assert.equal(process.platform, 'darwin', 'Requires macOS with a graphical session');
   const output = process.env.MARKS_MAC_OUT;
-  if (output) await mkdir(output);
+  if (output) await mkdir(output, { mode: 0o700 });
   const { request, pid } = launch(t, '../../examples/motion/marked.swift', external ? ['--ax'] : []);
   const { scope, window } = await request();
   let switchBeforeDispatch = false;
@@ -80,12 +81,13 @@ test((external ? 'AXPress' : 'AppKit') + ': same-title windows, stale focus and 
       return (await request('click', { scope: binding, revision, id })).sent;
     },
   };
-  const send = createMarkedSession({
+  const create = output ? createRecordedSession : createMarkedSession;
+  const send = await create({
     ...host,
     async clickIfCurrent(...args) {
       return host.clickIfCurrent(...args, switchBeforeDispatch);
     },
-  }, scope, adapter, routes);
+  }, scope, adapter, routes, output && join(output, 'recording'));
   async function restoreFocus() {
     await request('focusA');
     // The WindowServer hit target can lag behind AppKit's key-window notification.
@@ -132,5 +134,11 @@ test((external ? 'AXPress' : 'AppKit') + ': same-title windows, stale focus and 
   assert.deepEqual(send.evidence().edges.map(edge => edge.to), ['panel','home']);
   assert.deepEqual(send.evidence().unresolved.map(edge => edge.reason),
     ['SCOPE_CHANGED', 'STALE_SNAPSHOT', 'PREFLIGHT_STALE_SNAPSHOT']);
+  if (output) {
+    const { graph, map } = await send.finish();
+    assert.equal(graph.actions.length, 2);
+    assert.equal(map.edges.length, 2);
+    assert.equal(await check([join(output, 'recording')]), 0);
+  }
   if (output) await writeFile(join(output, 'report.json'), JSON.stringify({ driver: external ? 'AXPress' : 'AppKit', counts, evidence: send.evidence() }, null, 2));
 });

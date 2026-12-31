@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { launchWithSystemBrowser } from '../../packages/adapter-common/src/browser-runtime.js';
-import { createMarkedSession } from '../ui/marked-session.mjs';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { createRecordedSession, main as check } from '../ui/recorded-session.mjs';
 import { adapter, routes, observe, select, makeGraph } from '../ui/marked-fixture.mjs';
 
 const scope = { runtime: 'fixture', processInstance: 'launch-1', windowInstance: 'page-1' };
@@ -44,7 +47,10 @@ test('Chromium: numbered screenshot to trusted click, verified return and reject
       return true;
     },
   };
-  const send = createMarkedSession(host, scope, adapter, routes);
+  const root = await mkdtemp(join(tmpdir(), 'recorded-web-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const out = join(root, 'session');
+  const send = await createRecordedSession(host, scope, adapter, routes, out);
   const old = await send(observe);
   assert.deepEqual(old.numbers, [1], JSON.stringify(old.reason));
   assert.ok(old.preview.length > 500);
@@ -77,4 +83,12 @@ test('Chromium: numbered screenshot to trusted click, verified return and reject
   }
   assert.deepEqual(await page.evaluate(() => window.clicks), ['open','close']);
   assert.deepEqual(send.evidence().edges.map(e => e.to), ['panel','home']);
+  const { graph, map, report } = await send.finish();
+  assert.equal(graph.snapshots.length, 4);
+  assert.deepEqual(map.edges.map(e => [e.from, e.to]), [['home','panel'], ['panel','home']]);
+  assert.deepEqual(report.transitions.map(t => t.pixels.status), ['CHANGED','CHANGED']);
+  assert.equal(await check([out]), 0);
+  assert.equal((await send(observe)).reason, 'RECORDING_CLOSED');
+  await writeFile(join(out, 'f1.png'), 'broken');
+  await assert.rejects(check([out]), /Frame mismatch/);
 });

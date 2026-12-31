@@ -51,6 +51,28 @@ f0.json、f0.png 等是原始证据。graph.json 记录摘要、坐标和各帧�
 
 --check 仅需 Node 和 sharp，按原始证据重算并比较图和报告；不一致返回非零。MATCH 只证明结果可复算，不证明证据来源、采样完整性或业务通过。保留整目录，勿上传含隐私的截图。
 
+## 宿主自动记录与复验
+
+能接入编号会话的宿主可以直接记录操作，无需事后填帧号。仅在允许保存窗口内容时使用。下面的 macOS 示例会在自建双窗口测试中执行真实跨进程 AXPress，要求辅助功能、录屏权限和一个不存在的输出目录：
+
+~~~sh
+MARKS_MAC_OUT=/tmp/marked-run pnpm test:marks:ax
+node clone.mjs session-check /tmp/marked-run/recording
+~~~
+
+Chromium 验证运行 pnpm test:marks，默认使用临时目录。其他宿主在原有 createMarkedSession 接入点使用：
+
+~~~js
+import { createRecordedSession } from './scripts/ui/recorded-session.mjs';
+const send = await createRecordedSession(host, scope, adapter, routes, output);
+// 使用原有 observe / select 协议。至少一次成功点击后结束记录：
+const { graph, map, report } = await send.finish();
+~~~
+
+要求 captureMarked 返回同窗同步原图和完整 CAPTURED 观察帧，场景为 OBSERVED，不支持裁剪图。只保存通过宿主条件派发和目标场景检查的操作，最多 200 步。每步单独留存前后两帧，不合并连续重复帧。session.json 是成功步骤，graph.json、map.json、report.json 分别为 UI Graph、场景图和像素差分。失败步骤另查 send.evidence()。不保存票据和原始驱动数据；截图和控件 ID 仍可能包含隐私。若 recorded 为 false，点击已经完成但记录失败，会话关闭，不可重试。未完成目录可能有部分截图。
+
+session-check 只用本地文件重算，MATCH 不等同业务验收或因果证明。它不会连接 Codex 或监听系统点击。不能加载宿主模块时仍使用 ax-series 和 ax-events 交接。
+
 ## 离线关联 Computer Use 点击
 
 先执行 `node clone.mjs ax-events --inspect /tmp/calc-series`，从已复算的序列取得 graphSha256 和相邻帧列表。结合真实操作记录、前后截图及 AX 标签填写 events.json。下例只适用于确认在 f3 与 f4 之间单击了删除的情况，不要根据像素变化猜测操作。provider 可为 computer-use 或 manual。
