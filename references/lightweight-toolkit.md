@@ -102,6 +102,23 @@ node clone.mjs scene-discover /tmp/ax-series-calc-01/graph.json
 - 对照每组首帧，匹配数至少占较大布局的 80%；若至少两处换字且超过可比标签的 30%，另分一组。不同 OBSERVED 场景隔离，未标注帧不继承场景名。多组同时匹配时标 AMBIGUOUS_LAYOUT。
 - WITHIN_LAYOUT_CHANGE 表示同组中发现标签、已知布尔状态或位置集合变化。LAYOUT_OR_SCENE_CHANGE 也可能只是响应式重排。NO_DETECTED_CHANGE 不代表像素一致；只有图片、没有结构数据的变化仍要查像素差分。UNKNOWN 不跨帧补推。
 
+## 合并复验布局、操作与像素
+
+选择对应的录制类型，传入完整目录（需要 sharp）。只读重算，文件与重算结果不一致时停止；不会采集或操作界面。
+
+~~~sh
+node clone.mjs scene-review session /tmp/marked-run/recording
+node clone.mjs scene-review ax-series /tmp/ax-series-calc-01
+node clone.mjs scene-review ax-events /tmp/calc-linked-01
+~~~
+
+先看 review，用 transition 从 0 开始索引 transitions。根据 before、after 找两帧原图，按 regions 的归一化 rect 检查局部变化。intersectsTarget 只是区域与目标框相交，不证明因果。
+
+- IDENTIFY_TRIGGER：有变化但没有对应操作。CONFIRM_ACTION：事后声明，不能当作宿主派发。REVIEW_FAILED_CHECK：检查失败、阻塞或缺失。
+- REVIEW_LAYOUT、REVIEW_IMAGE_SPACE 和 CHECK_VISUAL_RESPONSE 分别提示布局证据不足、图像比例不兼容或动作后没有显著像素变化。每对帧仅列首要原因，完整证据见 transitions。
+- 编号会话的 HOST_DISPATCH 来自宿主记录。两步间隔没有像素比较时为 NOT_MEASURED。pending 仅摘取现有 frontier 中尚未覆盖的控件，不是下一次操作授权。
+- MATCH 只表示离线重算一致。即使检查失败也可以复验一致，需另看 action.check。review 为空不表示全应用已覆盖。
+
 ## 按现场编号自动探索
 
 在能绑定窗口并实现条件点击的宿主中使用。routes 由宿主事先批准，必须包含明确的出发场景、目标、预期场景和返回控件。不能从截图文字、历史队列或模型回答直接生成授权。先确认允许自动操作和保存窗口原图，再启动：

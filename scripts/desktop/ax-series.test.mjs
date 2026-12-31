@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { analyzeSeries, main } from './ax-series.mjs';
 import { main as events } from './ax-events.mjs';
+import { reviewRecording } from '../ui/scene-review.mjs';
 import { linkEvents } from '../ui/event-links.mjs';
 import { digest } from '../materials/model.mjs';
 
@@ -65,6 +66,30 @@ test('offline recomputation rejects altered reports and raw evidence', async t =
 const click = { kind: 'click', execution: 'COMPLETED', role: 'AXButton', label: 'One', expectedLabel: 'Two',
   before: 'f0', after: 'f1', from: 'Start', to: 'End' };
 const declaration = graph => ({ schemaVersion: 1, provider: 'manual', graphSha256: digest(graph), events: [click] });
+
+test('review separates unexplained pixels from declared clicks and failed checks', async t => {
+  const { dir, frame, save } = await setup(t);
+  const second = { ...button, label: 'Other', rect: { ...button.rect, x: 20 } };
+  for (const i of [0, 1]) await frame(i, [button, second]);
+  const input = await analyzeSeries(dir, series);
+  const record = declaration(input.graph);
+  for (const [name, value] of Object.entries({ series, ...input })) await save(name, value);
+  const raw = await reviewRecording('ax-series', dir);
+  assert.deepEqual(raw.review, [{ transition: 0, reason: 'IDENTIFY_TRIGGER' }]);
+  assert.equal(raw.transitions[0].kind, 'NO_DETECTED_CHANGE');
+  assert.equal(raw.transitions[0].pixels.changedPixels, 1200);
+  for (const [expectedLabel, reason] of [['One', 'CONFIRM_ACTION'], ['Two', 'REVIEW_FAILED_CHECK']]) {
+    const events = { ...record, events: [{ ...click, expectedLabel }] };
+    for (const [name, value] of Object.entries({ events, ...linkEvents(input, events) })) await save(name, value);
+    const result = await reviewRecording('ax-events', dir);
+    assert.deepEqual(result.review, [{ transition: 0, reason }]);
+    assert.equal(result.transitions[0].action.basis, 'DECLARED');
+    assert.equal(result.transitions[0].pixels.regions[0].intersectsTarget, true);
+    assert.equal(result.transitions[0].causality, 'UNKNOWN');
+  }
+  await save('report', {});
+  await assert.rejects(reviewRecording('ax-events', dir), /mismatch: report/);
+});
 
 test('declared click links a slot change without certifying causality, exported bundle replays independently', async t => {
   const { dir, frame, save } = await setup(t);

@@ -12,6 +12,14 @@ async function rebuild(dir) {
   return { ...linkEvents(series, await json(join(dir, 'events.json'))), report: series.report };
 }
 
+export async function verifiedEvents(dir) {
+  const result = await rebuild(dir);
+  for (const [name, value] of Object.entries(result)) {
+    if (!isDeepStrictEqual(value, await json(join(dir, name + '.json')))) throw new Error('Replay mismatch: ' + name);
+  }
+  return result;
+}
+
 export async function main(args) {
   const [source, file, out] = args;
   let result;
@@ -22,10 +30,7 @@ export async function main(args) {
     return 0;
   }
   if (args.length === 2 && source === '--check') {
-    result = await rebuild(file);
-    for (const [name, value] of Object.entries(result)) {
-      if (!isDeepStrictEqual(value, await json(join(file, name + '.json')))) throw new Error('Replay mismatch: ' + name);
-    }
+    result = await verifiedEvents(file);
   } else {
     if (args.length !== 3 || source.startsWith('--')) throw new Error('Expected series, events.json and new directory');
     const series = await verifiedSeries(source);

@@ -149,12 +149,17 @@ export async function createRecordedSession(host, scope, adapter, routes, root, 
   return send;
 }
 
+export async function verifiedSession(dir) {
+  const result = await rebuild(dir);
+  for (const [name, value] of Object.entries(result)) {
+    if (!isDeepStrictEqual(value, await load(dir, name + '.json'))) throw new Error('Replay mismatch: ' + name);
+  }
+  return result;
+}
+
 export async function main(args) {
   if (args.length !== 1) throw new Error('Expected a recorded session directory');
-  const result = await rebuild(args[0]);
-  for (const [name, value] of Object.entries(result)) {
-    if (!isDeepStrictEqual(value, await load(args[0], name + '.json'))) throw new Error('Replay mismatch: ' + name);
-  }
+  const result = await verifiedSession(args[0]);
   console.log(JSON.stringify({ replay: 'MATCH', steps: result.graph.actions.length, edges: result.map.edges.length,
     review: result.frontier?.counts,
     pixelChanges: result.report.transitions.filter(t => t.pixels.status === 'CHANGED').length, causality: 'UNPROVEN' }));
