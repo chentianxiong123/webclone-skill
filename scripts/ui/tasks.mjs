@@ -15,7 +15,10 @@ function route(check) {
 }
 
 export function draftTasks(reference, target, plan) {
-  const report = diffGraphs(reference, target, plan);
+  return tasksFromReport(reference, target, plan, diffGraphs(reference, target, plan));
+}
+
+export function tasksFromReport(reference, target, plan, report) {
   const tasks = [], counts = {};
   const sources = [reference, target].map(graph => ({ graph,
     actions: new Map(graph.actions.map(a => [a.id, a])),

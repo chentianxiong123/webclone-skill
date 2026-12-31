@@ -83,6 +83,24 @@ mapping.json 示例（替换为两边真实的快照和组件 ID）：
 
 任务为空只表示已选范围无差异，不保证业务成功或未选动作已覆盖。双方断言都 FAIL 时仍需另外检查功能验收结果。
 
+### 修复后复检
+
+    node clone.mjs recheck reference.json baseline.json candidate.json mapping.json
+
+固定一份 reference 和一份已审核的 mapping。baseline 是修复前的 target 图，candidate 是重新采集的 target 图。两次采集需保持相同操作场景、数据和视口条件，映射中引用的目标 ID 必须稳定。ID 变化时先重新核对映射，不按列表顺序补配。工具离线计算两次 diff，不操作应用。
+
+先看顶层 status，再看 changes 和 pending。counts 按差异字段计数，pending.counts 按当前任务计数。每个 changes 条目的 previous/current 分别是两轮检查，其中 before/after 仍然表示参考值与目标值。frame 为 null 表示行为检查。
+
+| change | 上次 | 本次 |
+| --- | --- | --- |
+| RESOLVED | 有差异 | 明确一致 |
+| PERSISTING | 有差异 | 仍有差异，包括偏差缩小但超出容差 |
+| REGRESSION | 明确一致 | 有差异 |
+| NEWLY_OBSERVED | 未检查或证据不足 | 有差异 |
+| UNVERIFIED | 有差异 | 未检查或证据不足 |
+
+例如按钮隐藏后矩形检查被跳过，原位置差异为 UNVERIFIED，即使 pending.tasks 为空也不能销项。补采与映射任务在 pending 中查看，不按任务消失推断修复。退出码 0 仅表示复检范围内一致，1 是仍有差异或无法判定，2 是输入或执行错误。
+
 ## 接手已有材料
 
 桌面或通用驱动的 ui-discover 输出使用 `node clone.mjs handoff --discovery /tmp/desktop-run`。核对回放报告状态、图和地图的一致性，不启动原应用。当前场景采样不完整，即使回放通过也只返回 INSPECT_ONLY；observedScenes 是已观察场景，evidenceMode 标识证据来源。

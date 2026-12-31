@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { exportToolkit } from '../toolkit/export.mjs';
 import { diffGraphs } from './diff.mjs';
 import { draftTasks } from './tasks.mjs';
+import { recheck } from './recheck.mjs';
 import { draftBehavior, draftMapping } from './match.mjs';
 
 // Synthetic graphs exercise the interchange contract, not native device drivers.
@@ -318,6 +319,69 @@ test('task routing separates incomplete evidence, coverage and behavior regressi
   assert.throws(() => draftTasks(a, b, { ...plan, reviewRequired: true }), /Review/);
 });
 
+test('recheck separates partial repairs, regressions and persistent fields across frames', () => {
+  const [a, b, plan] = inputs();
+  const next = structuredClone(b.snapshots[0]);
+  next.id = 'next';
+  b.snapshots.push(next);
+  plan.frames.push({ ...plan.frames[0], target: next.id });
+  const candidate = structuredClone(b);
+  b.snapshots[0].observations[1].rect.x += 10;
+  b.snapshots[0].observations[1].rect.y += 10;
+  candidate.snapshots[0].observations[1].rect.y += 5;
+  candidate.snapshots[1].observations[1].rect.x += 10;
+  const result = recheck(a, b, candidate, plan);
+  assert.equal(result.status, 'DIFFERENT');
+  assert.deepEqual(result.changes.map(c => [c.frame.target, c.field, c.change]), [
+    ['android', 'rect.x', 'RESOLVED'], ['android', 'rect.y', 'PERSISTING'], ['next', 'rect.x', 'REGRESSION']
+  ]);
+  assert.equal(result.pending.counts.FIX_LAYOUT, 2);
+  assert.equal(result.changes[0].current.delta, 0);
+  plan.tolerance = 0.1;
+  assert.equal(recheck(a, b, candidate, plan).status, 'EQUAL_IN_SCOPE');
+});
+
+test('missing measurements never prove fixes or regressions', () => {
+  const [a, b, plan] = inputs();
+  const candidate = structuredClone(b);
+  b.snapshots[0].observations[1].rect.x += 10;
+  delete candidate.snapshots[0].observations[1].rect;
+  const result = recheck(a, b, candidate, plan);
+  assert.equal(result.counts.UNVERIFIED, 1);
+  assert.equal(result.status, 'INCONCLUSIVE');
+  assert.equal(result.pending.tasks[0].findings[0].reason, 'MISSING_RECT');
+  assert.equal(recheck(a, candidate, b, plan).counts.NEWLY_OBSERVED, 1);
+  assert.throws(() => recheck(a, b, candidate, { ...plan, reviewRequired: true }), /Review/);
+  candidate.snapshots[0].id = 'renamed';
+  assert.throws(() => recheck(a, b, candidate, plan), /Unknown snapshot/);
+});
+
+test('hidden geometry is not silently closed even if the new diff skips it', () => {
+  const [a, b, plan] = inputs();
+  const candidate = structuredClone(b);
+  a.snapshots[0].observations[1].visible = candidate.snapshots[0].observations[1].visible = false;
+  b.snapshots[0].observations[1].rect.x += 10;
+  const result = recheck(a, b, candidate, plan);
+  assert.equal(result.counts.RESOLVED, 1);
+  assert.equal(result.counts.UNVERIFIED, 1);
+  assert.equal(result.changes.find(c => c.change === 'UNVERIFIED').reason, 'FIELD_NOT_CHECKED');
+  assert.equal(result.status, 'INCONCLUSIVE');
+});
+
+test('behavior recheck distinguishes a repaired transition from a new assertion failure', () => {
+  const [a, b, plan] = flow();
+  delete plan.frames;
+  const candidate = structuredClone(b);
+  b.snapshots[1].scene = 'android';
+  candidate.assertions[0].status = 'FAIL';
+  const result = recheck(a, b, candidate, plan);
+  assert.deepEqual(result.changes.map(c => [c.field, c.change]), [
+    ['scene.after', 'RESOLVED'], ['assertion.status', 'REGRESSION']
+  ]);
+  candidate.assertions[0].status = 'PASS';
+  assert.equal(recheck(a, b, candidate, plan).status, 'EQUAL_IN_SCOPE');
+});
+
 test('portable diff CLI runs without optional dependencies', async t => {
   const root = await mkdtemp(join(tmpdir(), 'graph-diff-'));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -332,6 +396,9 @@ test('portable diff CLI runs without optional dependencies', async t => {
   assert.equal(JSON.parse(stdout).status, 'EQUAL_IN_SCOPE');
   const queue = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'tasks', ...files]);
   assert.deepEqual(JSON.parse(queue.stdout).tasks, []);
+  const rerun = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'recheck',
+    files[0], files[1], files[1], files[2]]);
+  assert.equal(JSON.parse(rerun.stdout).status, 'EQUAL_IN_SCOPE');
   const match = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'match', ...files.slice(0, 2), 'macos', 'android']);
   assert.equal(JSON.parse(match.stdout).review.length, 1);
   const behavior = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'match', ...files.slice(0, 2), '--behavior']);
