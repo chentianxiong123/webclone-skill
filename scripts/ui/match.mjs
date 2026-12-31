@@ -14,7 +14,7 @@ function inventory(graph, snapshot, side) {
     const issue = o.basis !== 'OBSERVED' ? o.basis : o.match !== 'UNIQUE' ? o.match :
       c.basis === 'INFERRED' ? 'INFERRED_COMPONENT' : null;
     return { id: c.id, parent: c.parent ?? null, label, kind, issue,
-      key: JSON.stringify([kind, label]), rect: o.rect, evidence: o.evidence };
+      key: JSON.stringify([kind, label]), rect: o.visible === false ? null : o.rect, evidence: o.evidence };
   });
   return { rows, space: frame.space, scene: frame.scene ?? null };
 }
@@ -33,6 +33,28 @@ function groups(rows, keyOf = row => row.key) {
 function center({ rect }, space) {
   if (!rect || !space?.width || !space.height) return null;
   return [(rect.x + rect.width / 2) / space.width, (rect.y + rect.height / 2) / space.height];
+}
+
+function context(frame, paired) {
+  const anchors = groups(frame.rows.filter(r => paired.has(r.id) && r.rect), r => r.parent);
+  for (const row of frame.rows) {
+    row.point = center(row, frame.space);
+    row.anchor = null;
+    if (!row.point || paired.has(row.id)) continue;
+    let best = Infinity;
+    for (const sibling of anchors.get(row.parent) ?? []) {
+      const q = center(sibling, frame.space);
+      const d = Math.hypot(row.point[0] - q[0], row.point[1] - q[1]);
+      if (d < best) { row.anchor = sibling.id; best = d; }
+      else if (d === best) row.anchor = null;
+    }
+  }
+}
+
+function rank(u, v) {
+  return Number(!!u.issue) - Number(!!v.issue) || v.sameLabel - u.sameLabel ||
+    v.sameParent - u.sameParent || v.sameAnchor - u.sameAnchor ||
+    (u.distance ?? Infinity) - (v.distance ?? Infinity) || 0;
 }
 
 export function draftMapping(reference, target, from, to) {
@@ -63,19 +85,35 @@ export function draftMapping(reference, target, from, to) {
     }
   }
   const remaining = groups(b.rows.filter(r => !used.has(r.id)), row => row.kind);
+  context(a, pairs);
+  context(b, used);
+  const leaders = new Map();
   for (const l of a.rows) {
     if (pairs.has(l.id)) continue;
-    const p = center(l, a.space);
-    const candidates = (remaining.get(l.kind) ?? []).filter(r =>
-      (!l.label || !r.label || l.label === r.label)).map(r => {
-      const q = center(r, b.space);
+    const p = l.point, candidates = [];
+    let candidateCount = 0;
+    for (const r of remaining.get(l.kind) ?? []) {
+      if (l.label && r.label && l.label !== r.label) continue;
+      candidateCount++;
+      const q = r.point;
       const distance = p && q ? Math.hypot(p[0] - q[0], p[1] - q[1]) : null;
-      return { id: r.id, label: r.label, issue: r.issue, distance };
-    }).sort((u, v) => (u.distance ?? Infinity) - (v.distance ?? Infinity));
+      const item = { id: r.id, label: r.label, issue: r.issue, distance, evidence: r.evidence,
+        sameLabel: !!l.label && l.label === r.label, sameParent: pairs.get(l.parent) === r.parent,
+        anchors: [l.anchor, r.anchor], sameAnchor: pairs.get(l.anchor) === r.anchor };
+      const at = candidates.findIndex(c => (rank(item, c) || item.id.localeCompare(c.id)) < 0);
+      candidates.splice(at < 0 ? candidates.length : at, 0, item);
+      if (candidates.length > 5) candidates.pop();
+    }
+    const tied = candidates.length > 1 && rank(candidates[0], candidates[1]) === 0;
+    if (candidates.length && !tied) {
+      const id = candidates[0].id;
+      leaders.set(id, (leaders.get(id) ?? 0) + 1);
+    }
     review.push({ reference: l.id, label: l.label, kind: l.kind,
       reason: l.issue ?? (!l.label ? 'UNLABELED' : candidates.length ? 'REVIEW_IDENTITY' : 'NO_CANDIDATE'),
-      candidateCount: candidates.length, candidates: candidates.slice(0, 5) });
+      evidence: l.evidence, candidateCount, candidates, tied });
   }
+  for (const row of review) row.contested = !row.tied && leaders.get(row.candidates[0]?.id) > 1;
   return { schemaVersion: 1, reviewRequired: true, frames: [{ reference: from, target: to, components: [...pairs] }],
     scenes: [a.scene, b.scene], suggestions, review,
     unmatchedTarget: b.rows.filter(r => !used.has(r.id)).map(({ id, label, kind, issue }) => ({ id, label, kind, issue })) };

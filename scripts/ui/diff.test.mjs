@@ -148,6 +148,88 @@ test('unlabeled, inferred and ambiguous rows stay outside proposed pairs', () =>
   assert.throws(() => draftMapping(a, b, 'missing', 'android'), /Unknown reference snapshot/);
 });
 
+test('paired neighbors outrank distance after toolbar reflow without promoting unnamed icons', () => {
+  const [a, b] = inputs();
+  for (const g of [a, b]) {
+    const [panel, button] = g.components, rows = g.snapshots[0].observations;
+    panel.label = 'Toolbar';
+    const scale = g === a ? 1 : 2;
+    for (const [id, x] of [['Save', g === a ? 5 : 75], ['Undo', g === a ? 75 : 5], ['extra', 70]]) {
+      g.components.push({ ...button, id, label: id === 'extra' ? undefined : id });
+      rows.push({ ...rows[1], id, rect: { ...rows[1].rect, x: x * scale } });
+    }
+  }
+  const draft = draftMapping(a, b, 'macos', 'android');
+  assert.equal(draft.review.length, 2);
+  const [best, close] = draft.review[0].candidates;
+  assert.equal(best.id, 'extra');
+  assert.ok(best.sameParent && best.sameAnchor && best.distance > close.distance);
+  assert.equal(draft.frames[0].components.length, 3);
+});
+
+test('review surfaces competing leaders and ties beyond the five-item shortlist', () => {
+  const [a, b] = inputs();
+  function duplicate(g, id) {
+    g.components.push({ ...g.components[1], id });
+    const rows = g.snapshots[0].observations;
+    rows.push({ ...rows[1], id });
+  }
+  duplicate(a, 'copy');
+  const review = () => draftMapping(a, b, 'macos', 'android').review[1];
+  assert.ok(review().contested);
+  for (let i = 0; i < 6; i++) duplicate(b, 'copy' + i);
+  assert.ok(review().tied);
+  assert.equal(review().candidateCount, 7);
+  assert.equal(review().candidates.length, 5);
+});
+
+function flow() {
+  const [a, b, plan] = inputs();
+  for (const g of [a, b]) {
+    const id = g.source.platform, target = g.components[1].id, evidence = ['frame'];
+    g.scenes.push({ ...g.scenes[0], id: id + '-playing', label: 'Playing' });
+    g.snapshots.push({ ...g.snapshots[0], id: 'next', scene: id + '-playing' });
+    g.actions.push({ id, target, before: id, after: 'next', kind: 'click', execution: 'COMPLETED',
+      causality: 'UNPROVEN', evidence });
+    g.assertions.push({ id, action: id, target, kind: 'playing', expected: true, status: 'PASS', evidence });
+  }
+  plan.behavior = { actions: [['macos', 'android']], assertions: [['macos', 'android']],
+    scenes: [['macos', 'android'], ['macos-playing', 'android-playing']], components: plan.frames[0].components };
+  return [a, b, plan];
+}
+
+test('identical geometry cannot mask a wrong destination and failed assertion', () => {
+  const [a, b, plan] = flow();
+  assert.equal(diffGraphs(a, b, plan).status, 'EQUAL_IN_SCOPE');
+  b.snapshots[1].scene = 'android';
+  b.assertions[0].status = 'FAIL';
+  const report = diffGraphs(a, b, plan);
+  assert.equal(report.status, 'DIFFERENT');
+  assert.equal(report.behavior.causality, 'UNPROVEN');
+  assert.deepEqual(report.behavior.checks.filter(c => c.status === 'DIFFERENT').map(c => c.field),
+    ['scene.after', 'assertion.status']);
+});
+
+test('behavior-only comparison rejects unrelated assertions and preserves evidence gaps', () => {
+  const [a, b, plan] = flow();
+  delete plan.frames;
+  const report = () => diffGraphs(a, b, plan);
+  assert.equal(report().scope, 'SELECTED_BEHAVIOR');
+  b.scenes[1].basis = 'INFERRED';
+  assert.equal(report().status, 'INCONCLUSIVE');
+  b.scenes[1].basis = 'OBSERVED';
+  b.snapshots[1].status = 'PARTIAL';
+  assert.equal(report().status, 'INCONCLUSIVE');
+  b.actions.push({ ...b.actions[0], id: 'other' });
+  b.assertions[0].action = 'other';
+  assert.throws(report, /mapped actions/);
+  b.assertions[0].action = 'android';
+  b.assertions[0].status = 'NOT_RUN';
+  b.actions[0].execution = 'BLOCKED';
+  delete b.actions[0].after;
+  assert.equal(report().counts.UNRESOLVED, 4);
+});
+
 test('portable diff CLI runs without optional dependencies', async t => {
   const root = await mkdtemp(join(tmpdir(), 'graph-diff-'));
   t.after(() => rm(root, { recursive: true, force: true }));

@@ -1,17 +1,18 @@
 import { readFile } from 'node:fs/promises';
+import { isDeepStrictEqual } from 'node:util';
 import { assertUiGraph } from '../../contracts/ui-graph.mjs';
 
 const index = rows => new Map(rows.map(row => [row.id, row]));
 
-function pairRows(pairs, left, right) {
-  if (!Array.isArray(pairs) || !pairs.length) throw new Error('Expected nonempty component pairs');
+function pairRows(pairs, left, right, type = 'component') {
+  if (!Array.isArray(pairs) || !pairs.length) throw new Error('Expected nonempty ' + type + ' pairs');
   const mapping = new Map(), used = new Set();
   for (const pair of pairs) {
     if (!Array.isArray(pair) || pair.length !== 2 || !left.has(pair[0]) || !right.has(pair[1])) {
-      throw new Error('Invalid or unknown component pair');
+      throw new Error('Invalid or unknown ' + type + ' pair');
     }
     const [a, b] = pair;
-    if (mapping.has(a) || used.has(b)) throw new Error('Component mapping must be one-to-one');
+    if (mapping.has(a) || used.has(b)) throw new Error(type + ' mapping must be one-to-one');
     mapping.set(a, b);
     used.add(b);
   }
@@ -71,22 +72,67 @@ function compareFrame(frame, left, right, mode, tolerance) {
     unmapped: { reference: [...x.keys()].filter(id => !mapping.has(id)), target: [...y.keys()].filter(id => !used.has(id)) } };
 }
 
+function compareBehavior(plan, left, right) {
+  const map = key => pairRows(plan[key], left[key], right[key], key).mapping;
+  const actions = map('actions'), scenes = map('scenes'), components = map('components');
+  const assertions = plan.assertions === undefined ? new Map() : map('assertions');
+  const checks = [];
+  let partial = false;
+  function check(a, b, field, before, after, reason) {
+    checks.push({ reference: a.id, target: b.id, evidence: [a.evidence, b.evidence], field,
+      before, after, ...(reason ? { status: 'UNRESOLVED', reason } :
+        { status: isDeepStrictEqual(before, after) ? 'EQUAL' : 'DIFFERENT' }) });
+  }
+  for (const [from, to] of actions) {
+    const a = left.actions.get(from), b = right.actions.get(to);
+    const blocked = [a, b].some(x => x.execution !== 'COMPLETED');
+    check(a, b, 'action.kind', a.kind, b.kind, blocked && 'NOT_COMPLETED');
+    check(a, b, 'action.target', components.get(a.target) ?? null, b.target ?? null,
+      blocked ? 'NOT_COMPLETED' : (!components.has(a.target) || !b.target) && 'UNMAPPED_TARGET');
+    for (const key of ['before', 'after']) {
+      const x = left.snapshots.get(a[key]), y = right.snapshots.get(b[key]);
+      const u = left.scenes.get(x?.scene), v = right.scenes.get(y?.scene);
+      if ([x, y].some(s => s?.status !== 'CAPTURED')) partial = true;
+      const reason = key === 'after' && blocked ? 'NOT_COMPLETED' :
+        !x || !y || [x, y].some(s => s.status === 'NEEDS_REPLAY') ? 'MISSING_SNAPSHOT' :
+        u?.basis !== 'OBSERVED' || v?.basis !== 'OBSERVED' ? 'UNOBSERVED_SCENE' :
+        !scenes.has(u.id) ? 'UNMAPPED_SCENE' : null;
+      check(a, b, 'scene.' + key, scenes.get(u?.id) ?? null, v?.id ?? null, reason);
+    }
+  }
+  for (const [from, to] of assertions) {
+    const a = left.assertions.get(from), b = right.assertions.get(to);
+    if (actions.get(a.action) !== b.action) throw new Error('Assertion pair must belong to mapped actions');
+    check(a, b, 'assertion.kind', a.kind, b.kind);
+    check(a, b, 'assertion.target', components.get(a.target) ?? null, b.target,
+      !components.has(a.target) && 'UNMAPPED_TARGET');
+    check(a, b, 'assertion.expected', a.expected, b.expected);
+    check(a, b, 'assertion.status', a.status, b.status,
+      [a, b].some(x => !['PASS', 'FAIL'].includes(x.status)) && 'UNTESTED_ASSERTION');
+  }
+  return { checks, partial, causality: 'UNPROVEN' };
+}
+
 export function diffGraphs(reference, target, plan) {
   if (plan?.reviewRequired) throw new Error('Review suggested pairs before using the mapping in diff');
   const sides = [reference, target].map(graph => {
     assertUiGraph(graph);
-    return { components: index(graph.components), snapshots: index(graph.snapshots) };
+    return { components: index(graph.components), snapshots: index(graph.snapshots),
+      actions: index(graph.actions), scenes: index(graph.scenes), assertions: index(graph.assertions) };
   });
   if (reference.side !== 'reference' || target.side !== 'target') throw new Error('Expected reference then target');
-  const { schemaVersion, mode = 'exact', tolerance = 0, frames } = plan ?? {};
+  const { schemaVersion, mode = 'exact', tolerance = 0, frames = [], behavior } = plan ?? {};
   if (schemaVersion !== 1 || !['exact', 'relative'].includes(mode) || !Number.isFinite(tolerance) || tolerance < 0 ||
-      !Array.isArray(frames) || !frames.length) throw new Error('Invalid diff plan');
+      !Array.isArray(frames) || (!frames.length && !behavior)) throw new Error('Invalid diff plan');
   const reports = frames.map(frame => compareFrame(frame, ...sides, mode, tolerance));
+  const transitions = behavior === undefined ? null : compareBehavior(behavior, ...sides);
   const counts = { EQUAL: 0, DIFFERENT: 0, UNRESOLVED: 0 };
   for (const report of reports) for (const check of report.checks) counts[check.status]++;
-  const incomplete = [reference, target].some(g => g.source.status !== 'COMPLETE') || reports.some(r =>
+  for (const check of transitions?.checks ?? []) counts[check.status]++;
+  const incomplete = !!transitions?.partial || [reference, target].some(g => g.source.status !== 'COMPLETE') || reports.some(r =>
     r.reference.status !== 'CAPTURED' || r.target.status !== 'CAPTURED' || r.unmapped.reference.length || r.unmapped.target.length);
-  return { schemaVersion: 1, scope: 'SELECTED_FRAMES', mode, tolerance, counts,
+  const scope = !transitions ? 'SELECTED_FRAMES' : frames.length ? 'SELECTED_FRAMES_AND_BEHAVIOR' : 'SELECTED_BEHAVIOR';
+  return { schemaVersion: 1, scope, mode, tolerance, counts, ...(transitions && { behavior: transitions }),
     status: counts.DIFFERENT ? 'DIFFERENT' : incomplete || counts.UNRESOLVED ? 'INCONCLUSIVE' : 'EQUAL_IN_SCOPE',
     incomplete: incomplete || counts.UNRESOLVED > 0, reference: reference.source, target: target.source, frames: reports };
 }

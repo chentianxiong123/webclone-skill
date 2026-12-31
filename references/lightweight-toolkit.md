@@ -20,6 +20,8 @@
 2. 检查 review 和 unmatchedTarget。每个待审项最多显示 5 个同类候选，distance 按两帧各自宽高归一化后计算中心距离；缺少坐标时为 null。候选只是排查线索，不能视作删除、新增或已匹配。
 3. 核对并修正 frames 中的 components。每帧至少保留一对可信映射，确认后将 reviewRequired 改为 false，按需设置 mode 和 tolerance，再作为 mapping.json 传给 diff。草稿不能直接作为验收输入。若没有可信映射，先补证据。
 
+无文字图标和重复按钮的候选依次优先考虑无观测问题、同名、父级已配对、最近的已配对同层邻居一致、中心距离近。anchors 是两侧邻居 ID，等距或缺失时为 null；明确隐藏的矩形不参与定位。tied 表示首位并列，contested 表示多条待审记录的唯一首选指向同一目标。两者均为 false 也不代表身份已确认。
+
 ### 比较已审核的映射
 
 输入两份 [UI Graph v1](../contracts/ui-graph.mjs) 和一份显式映射。第一份 side 为 reference，第二份为 target。两边都可以来自任意平台，不必共享组件 ID 或实现语言。命令仅读 JSON，不需要浏览器、模型或 Python，也不改写证据。
@@ -43,7 +45,23 @@ mapping.json 示例（替换为两边真实的快照和组件 ID）：
 - 默认 exact 要求原点类型、单位和宽高一致，容差默认为零，单位沿用原始坐标。relative 用各自宽度归一化 x、width，用高度归一化 y、height。示例容差是相应轴的 0.5%，不是像素。不会拉伸截图或推断安全区。
 - checks 对比 kind、映射后的父 ID、可见性及矩形。delta 是目标减参考；parent 的 before 使用映射后的目标 ID。双方均隐藏则跳过几何。证据 ID 分别回查各自图的 evidence。未配对观测列在 unmapped，不推断新增或删除。
 - 仅比较 OBSERVED 且 UNIQUE 的观测；歧义、未命中、推测或缺少几何保留 UNRESOLVED。发现差异时优先报告 DIFFERENT，同时检查 incomplete。没有发现差异但证据不足为 INCONCLUSIVE。退出码 0 仅表示 EQUAL_IN_SCOPE，1 是差异或无法判定，2 是输入或执行错误。
-- 只覆盖选定帧和上述字段，不是全项目验收。未自动匹配语义，不比较截图像素、交互因果或动画。视觉区域树不是 UI Graph，不能直接传入。
+- frames 只覆盖选定帧和上述字段，不是全项目验收。未自动匹配语义，不比较截图像素、交互因果或动画。视觉区域树不是 UI Graph，不能直接传入。
+
+### 对比场景和行为
+
+同一条 diff 命令可只传行为计划，或将 behavior 与 frames 并列。下面的每一对都是两份图中的 ID，左参考、右目标，组内一对一。组件映射独立于单帧，需覆盖触发按钮与断言对象；assertions 可省略，省略时不比较断言。
+
+    {
+      "schemaVersion": 1,
+      "behavior": {
+        "actions": [["open-preview", "show-player"]],
+        "scenes": [["edit", "editor"], ["preview", "player"]],
+        "components": [["preview-button", "start"], ["dialog", "overlay"]],
+        "assertions": [["dialog-appears", "overlay-visible"]]
+      }
+    }
+
+在 behavior.checks 查动作类型、目标、实际前后快照的场景和断言类型、对象、期望值、状态。场景与组件的 before 是映射后的目标侧 ID。断言必须属于对应动作。只检查显式选择的记录，不以 expectedScene 代替实际场景；未完成、未实测或缺少必要映射时保留未知。部分采集阻止整体判等。双方都 FAIL 表示失败记录一致，不表示功能通过。结果不证明因果，也不执行操作。
 
 ## 接手已有材料
 
