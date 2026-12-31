@@ -3,6 +3,8 @@ const text = (value) => typeof value === 'string' && value.trim().length > 0;
 const oneOf = (value, ...options) => options.includes(value);
 const extent = (value) => Number.isFinite(value) && value >= 0;
 
+export const controlStates = Object.freeze(['checked', 'selected', 'disabled', 'expanded', 'pressed']);
+
 export function validateUiGraph(graph) {
   const errors = [];
   const check = (condition, path, message) => { if (!condition) errors.push({ path, message }); };
@@ -83,6 +85,10 @@ export function validateUiGraph(graph) {
       const at = path + '.observations.' + component;
       ref(component, components, at);
       claim(observation, at);
+      for (const field of controlStates) {
+        if (observation[field] !== undefined) check(observation.match === 'UNIQUE' && typeof observation[field] === 'boolean',
+          at + '.' + field, 'Control state requires a unique match and a boolean');
+      }
       check(oneOf(observation.match, 'UNIQUE', 'NO_MATCH', 'AMBIGUOUS', 'ERROR', 'UNKNOWN'), at + '.match', 'Invalid match');
       if (observation.visible != null) check(observation.match === 'UNIQUE' && typeof observation.visible === 'boolean', at + '.visible', 'Visibility requires a unique match');
       if (observation.rect != null) {

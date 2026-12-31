@@ -74,6 +74,12 @@ score-match 的 transitionChecked 和 transitionBlocked 按标注行计数。ben
 
 只在打开后才创建的弹窗若没有操作前的明确隐藏记录，本检查不会判断其显隐变化。始终可见的按钮是否选中、是否禁用，也不能靠 visible 判断。
 
+### 控件状态变化
+
+UI Graph 的 observation 可直接带 checked（勾选）、selected（选中）、disabled（禁用）、expanded（展开）、pressed（按下）。仅 UNIQUE 允许布尔值；未知或混合态省略。Web 采集读取原生属性和明确的 ARIA 布尔值，回归驱动可直接提供同名字段。旧包缺少的状态不补猜。静态 diff 对两侧都有值的字段逐项比较，仅一侧有值报 UNKNOWN_CONTROL_STATE，两侧都没有则跳过。
+
+同页动作复核另看 transitionReview.checks[].states。沿用显隐的配对与实测要求，但不要求写入 visible。每个字段独立检查，四次观测均有值且初始值相同才计入 compared（控件与字段组合数）。changes 给出 field 和前后证据；无可比字段时 different 为 null。任一状态变化不一致，CONTROL_STATE_CONFLICT 暂停推荐。score-match 的 stateChecked / stateBlocked 按标注行计数。bench:match 的 state/toggled 与 state/stuck 是合成对照。场景未标注、仅推断或快照为 PARTIAL 时，仍可做静态 diff，但不会据此否决视觉推荐。
+
 ### 可选：给无文字控件添加视觉指纹
 
     node clone.mjs fingerprint reference.json preview-open reference.png > reference-visual.json

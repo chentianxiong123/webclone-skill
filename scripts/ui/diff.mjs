@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { isDeepStrictEqual } from 'node:util';
-import { assertUiGraph } from '../../contracts/ui-graph.mjs';
+import { assertUiGraph, controlStates } from '../../contracts/ui-graph.mjs';
 
 const index = rows => new Map(rows.map(row => [row.id, row]));
 
@@ -55,6 +55,11 @@ function compareFrame(frame, left, right, mode, tolerance) {
     else compare('parent', mapping.get(l.parent) ?? null, r.parent ?? null);
     if (u.visible == null || v.visible == null) skip('visible', 'UNKNOWN_VISIBILITY');
     else compare('visible', u.visible, v.visible);
+    for (const field of controlStates) {
+      if (u[field] === undefined && v[field] === undefined) continue;
+      if (u[field] === undefined || v[field] === undefined) skip(field, 'UNKNOWN_CONTROL_STATE');
+      else compare(field, u[field], v[field]);
+    }
     if (u.visible === false && v.visible === false) continue;
     if (spaceIssue || !u.rect || !v.rect) { skip('rect', spaceIssue ?? 'MISSING_RECT'); continue; }
     for (const field of ['x', 'y', 'width', 'height']) {

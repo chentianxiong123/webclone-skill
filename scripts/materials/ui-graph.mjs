@@ -1,6 +1,24 @@
 import { resolve } from 'node:path';
 import { inspectBundle } from './bundle.mjs';
-import { assertUiGraph } from '../../contracts/ui-graph.mjs';
+import { assertUiGraph, controlStates } from '../../contracts/ui-graph.mjs';
+
+function webStates(observation) {
+  const { attrs = {}, tag } = observation;
+  const state = {};
+  for (const field of controlStates) {
+    const aria = attrs?.['aria-' + field]?.trim?.().toLowerCase();
+    if (aria === 'true' || aria === 'false') state[field] = aria === 'true';
+    if (field === 'checked') {
+      if (tag !== 'input' || !['checkbox', 'radio'].includes(attrs?.type?.toLowerCase?.())) continue;
+      if (observation.indeterminate) { delete state.checked; continue; }
+    }
+    if (typeof observation[field] === 'boolean') {
+      if (field === 'disabled' && state.disabled) continue;
+      state[field] = observation[field];
+    }
+  }
+  return state;
+}
 
 export async function convertWebBundle(directory, side = 'reference') {
   const { report, data } = await inspectBundle(directory);
@@ -56,7 +74,8 @@ export async function convertWebBundle(directory, side = 'reference') {
           const { count, error, rect, visible } = observation;
           const match = error ? 'ERROR' : count === 0 ? 'NO_MATCH' : count === 1 ? 'UNIQUE' : 'AMBIGUOUS';
           return { id, basis: 'OBSERVED', evidence: [observationFile], match,
-            ...(match === 'UNIQUE' ? { rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height }, visible } : {}) };
+            ...(match === 'UNIQUE' ? { rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height }, visible,
+              ...webStates(observation) } : {}) };
         }) };
     }),
     actions: actions.filter((row) => row.phase === 'STARTED').map((row) => {

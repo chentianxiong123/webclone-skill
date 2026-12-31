@@ -579,6 +579,42 @@ function sameSceneIcons() {
   return graphs;
 }
 
+test('explicit boolean control states compare across platforms without inventing missing values', () => {
+  const [a, b, plan] = inputs();
+  const left = a.snapshots[0].observations[1], right = b.snapshots[0].observations[1];
+  const check = () => diffGraphs(a, b, plan).frames[0].checks.find(c => c.field === 'checked');
+  assert.equal(check(), undefined);
+  left.checked = false;
+  assert.equal(check().reason, 'UNKNOWN_CONTROL_STATE');
+  right.checked = true;
+  assert.equal(check().status, 'DIFFERENT');
+  right.checked = false;
+  assert.equal(check().status, 'EQUAL');
+  right.checked = 'false';
+  assert.throws(check, /Control state requires/);
+});
+
+test('same-scene review distinguishes a stuck control from an unrecorded state', () => {
+  for (const field of ['checked', 'selected', 'pressed', 'disabled', 'expanded']) {
+    const [a, b] = sameSceneIcons();
+    for (const graph of [a, b]) {
+      graph.snapshots[0].observations[1][field] = false;
+      Object.assign(graph.snapshots[1].observations[1], { visible: true, [field]: true });
+    }
+    const score = () => scoreMatch(a, b, { from: 'macos', to: 'android', pairs: [['macos-play', 'android-play']] }).current;
+    assert.equal(score().counts.recommendedCorrect, 1);
+    b.snapshots[1].observations[1][field] = false;
+    const stuck = score();
+    assert.equal(stuck.counts.stateBlocked, 1);
+    assert.equal(stuck.counts.visibilityBlocked, 0);
+    assert.equal(stuck.cases[0].transitionReview.checks[0].states.changes[0].field, field);
+    assert.deepEqual(stuck.cases[0].visualReview.blockers, ['CONTROL_STATE_CONFLICT']);
+    delete b.snapshots[1].observations[1][field];
+    assert.equal(score().counts.stateChecked, 0);
+    assert.equal(score().counts.recommendedCorrect, 1);
+  }
+});
+
 test('same-scene panel changes use paired IDs and leave the visual ranking intact', () => {
   const [a, b] = sameSceneIcons();
   const score = () => scoreMatch(a, b, { from: 'macos', to: 'android', pairs: [['macos-play', 'android-play']] }).current;

@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { assertUiGraph } from '../../contracts/ui-graph.mjs';
+import { assertUiGraph, controlStates } from '../../contracts/ui-graph.mjs';
 import { compareFeatures, visualFeatures } from '../recognition/fingerprint.mjs';
 
 const normalize = text => (text ?? '').normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase();
@@ -148,35 +148,42 @@ function transitions(graph, snapshot) {
     index.set(id, results);
   }
   const cache = new Map();
-  function visibility(frame) {
+  function observations(frame) {
     if (!cache.has(frame)) {
       const rows = frames.get(frame).observations.filter(o => o.basis === 'OBSERVED' &&
-        o.match === 'UNIQUE' && typeof o.visible === 'boolean');
+        o.match === 'UNIQUE');
       cache.set(frame, new Map(rows.map(o => [o.id, o])));
     }
     return cache.get(frame);
   }
-  return { start, index, snapshot, visibility };
+  return { start, index, snapshot, observations };
 }
 
 // Compare only pre-existing pairs and the trigger under review. Absence is not hidden.
-function visibilityCheck(left, right, reference, target, pairs, trigger, candidate) {
-  const a = left.visibility(left.snapshot), b = right.visibility(right.snapshot);
-  const nextA = left.visibility(reference.after), nextB = right.visibility(target.after);
-  const changes = [];
-  let compared = 0;
+function localChecks(left, right, reference, target, pairs, trigger, candidate) {
+  const a = left.observations(left.snapshot), b = right.observations(right.snapshot);
+  const nextA = left.observations(reference.after), nextB = right.observations(target.after);
+  const visibility = { compared: 0, changes: [] }, states = { compared: 0, changes: [] };
   function compare(id, other) {
     const before = a.get(id), initial = b.get(other), after = nextA.get(id), result = nextB.get(other);
-    if (!before || !initial || !after || !result || before.visible !== initial.visible) return;
-    compared++;
-    if (before.visible === after.visible && initial.visible === result.visible) return;
-    changes.push({ before: before.visible, different: after.visible !== result.visible,
-      reference: { id, after: after.visible, evidence: [before.evidence, after.evidence] },
-      target: { id: other, after: result.visible, evidence: [initial.evidence, result.evidence] } });
+    if (!before || !initial || !after || !result) return;
+    for (const field of ['visible', ...controlStates]) {
+      if (before[field] !== initial[field] || typeof before[field] !== 'boolean' ||
+          typeof after[field] !== 'boolean' || typeof result[field] !== 'boolean') continue;
+      const summary = field === 'visible' ? visibility : states;
+      summary.compared++;
+      if (before[field] === after[field] && initial[field] === result[field]) continue;
+      summary.changes.push({ ...(summary === states && { field }), before: before[field], different: after[field] !== result[field],
+        reference: { id, after: after[field], evidence: [before.evidence, after.evidence] },
+        target: { id: other, after: result[field], evidence: [initial.evidence, result.evidence] } });
+    }
   }
   for (const [id, other] of pairs) compare(id, other);
   compare(trigger, candidate);
-  return { compared, changes, different: compared ? changes.some(c => c.different) : null };
+  for (const summary of [visibility, states]) {
+    summary.different = summary.compared ? summary.changes.some(c => c.different) : null;
+  }
+  return { visibility, states };
 }
 
 function checkTransitions(review, left, right, pairs) {
@@ -190,7 +197,7 @@ function checkTransitions(review, left, right, pairs) {
       if (!target) continue;
       const check = { kind, reference, target, different: reference.destination !== target.destination };
       if (!check.different && reference.destination === left.start) {
-        check.visibility = visibilityCheck(left, right, reference, target, pairs, row.reference, row.visualReview.target);
+        Object.assign(check, localChecks(left, right, reference, target, pairs, row.reference, row.visualReview.target));
       }
       checks.push(check);
     }
@@ -203,6 +210,10 @@ function checkTransitions(review, left, right, pairs) {
     if (checks.some(c => c.visibility?.different)) {
       row.visualReview.target = null;
       row.visualReview.blockers.push('VISIBILITY_CONFLICT');
+    }
+    if (checks.some(c => c.states?.different)) {
+      row.visualReview.target = null;
+      row.visualReview.blockers.push('CONTROL_STATE_CONFLICT');
     }
   }
 }

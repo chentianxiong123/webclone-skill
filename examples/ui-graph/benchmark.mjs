@@ -91,4 +91,13 @@ run('panel/open', panel('reference', false, true), panel('target', false, true),
 run('panel/stuck-closed', panel('reference', false, true), panel('target', false, false), [0]);
 run('panel/stuck-open', panel('reference', true, false), panel('target', true, true), [0]);
 run('panel/unobserved', panel('reference', false, true), panel('target', false, null), [0]);
+function toggle(side, pressed) {
+  const g = traced(side), [before, after] = g.snapshots;
+  const control = before.observations[0];
+  Object.assign(control, { visible: true, pressed: false });
+  after.observations.push({ id: control.id, basis: 'OBSERVED', match: 'UNIQUE', visible: true, pressed, evidence: ['frame'] });
+  return g;
+}
+run('state/toggled', toggle('reference', true), toggle('target', true), [0]);
+run('state/stuck', toggle('reference', true), toggle('target', false), [0]);
 console.log(JSON.stringify(reports, null, 2));

@@ -9,6 +9,7 @@ import { launchWithSystemBrowser } from '../../packages/adapter-common/src/brows
 import { captureMaterials, main } from './capture.mjs';
 import { validateConfig, checkExpectations, compareCaptures, digest } from './model.mjs';
 import { inspectBundle } from './bundle.mjs';
+import { convertWebBundle } from './ui-graph.mjs';
 import { generateReview } from './review.mjs';
 import { pathToFileURL } from 'node:url';
 
@@ -50,6 +51,12 @@ test('material collection browser integration', async (t) => {
   const image = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="45"><rect width="80" height="45" fill="pink"/></svg>';
   const server = createServer((req, res) => {
     if (req.url === '/unavailable') { res.writeHead(503); res.end('Unavailable'); }
+    else if (req.url === '/controls') {
+      res.writeHead(200, { 'content-type': 'text/html' });
+      res.end('<input id="toggle" type="checkbox"><input id="text" disabled>' +
+        '<button id="tab" aria-selected="true" aria-expanded="false" aria-pressed="mixed">Tab</button>' +
+        '<input id="mixed" type="checkbox"><script>document.querySelector("#mixed").indeterminate=true</script>');
+    }
     else if (req.url === '/missing.svg') { res.writeHead(404); res.end('Missing'); }
     else if (req.url === '/fixture.css') {
       res.writeHead(200, { 'content-type': 'text/css' });
@@ -65,6 +72,23 @@ test('material collection browser integration', async (t) => {
     const url = 'http://127.0.0.1:' + server.address().port + '/';
     const config = { ...example, url, timeoutMs: 500, settleMs: 30 };
     browser = await launchWithSystemBrowser((executablePath) => chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) }));
+
+    await t.test('native and ARIA states survive capture and UI Graph conversion', async () => {
+      const out = join(dir, 'controls');
+      const entities = ['toggle', 'text', 'tab', 'mixed'].map(id => ({ id, selector: '#' + id, kind: 'control' }));
+      await captureMaterials({ ...base(), entities, url: url + 'controls',
+        actions: [{ id: 'check', action: 'click', target: 'toggle' }] }, out);
+      const { snapshots } = await convertWebBundle(out);
+      const [before, after] = snapshots.map(s => Object.fromEntries(s.observations.map(o => [o.id, o])));
+      assert.equal(before.toggle.checked, false);
+      assert.equal(after.toggle.checked, true);
+      assert.equal(before.text.disabled, true);
+      assert.equal(before.text.checked, undefined);
+      assert.equal(before.tab.selected, true);
+      assert.equal(before.tab.expanded, false);
+      assert.equal(before.tab.pressed, undefined);
+      assert.equal(before.mixed.checked, undefined);
+    });
 
     await t.test('captures states, portal dialog, pure CSS hover, source resources and portable tree references', async () => {
       const out = join(dir, 'complete');

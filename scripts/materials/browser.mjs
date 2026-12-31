@@ -164,8 +164,12 @@ export function collectDocument({ entities, maxNodes, maxDepth, maxTextLength, m
       text: trim(el.innerText ?? el.textContent ?? ''), rect: bounds(el), visible: visible(el, computed), styles: computed,
       pseudo: { before: sampleStyle(el, '::before'), after: sampleStyle(el, '::after') } };
     const obs = observations[entity.id];
+    if (el.matches(':enabled, :disabled')) obs.disabled = el.matches(':disabled');
+    if (el.localName === 'option') obs.selected = el.selected;
+    if (el.localName === 'details') obs.expanded = el.open;
     if (el instanceof HTMLInputElement) {
       obs.checked = el.checked;
+      if (el.indeterminate) obs.indeterminate = true;
       if (!['password', 'hidden', 'file'].includes(el.type)) obs.value = trim(el.value);
     } else if (el instanceof HTMLTextAreaElement) obs.value = trim(el.value);
     else if (el instanceof HTMLSelectElement) obs.selectedIndex = el.selectedIndex;

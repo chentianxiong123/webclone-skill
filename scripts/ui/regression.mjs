@@ -1,4 +1,4 @@
-import { assertUiGraph } from '../../contracts/ui-graph.mjs';
+import { assertUiGraph, controlStates } from '../../contracts/ui-graph.mjs';
 import { runScenario, validateScenario } from './scenario.mjs';
 import { analyzeGraph } from '../recognition/graph.mjs';
 
@@ -95,6 +95,7 @@ export function scenarioGraph(run, plan, adapter, { side, ref }) {
       components.set(c.id, { id: c.id, kind: c.role || 'control', label: c.label ?? c.id, evidence, locators: [] });
       return { id: c.id, match: c.count === 1 ? 'UNIQUE' : 'AMBIGUOUS', count: c.count, evidence, basis: 'OBSERVED',
         ...(c.count === 1 && typeof c.visible === 'boolean' && { visible: c.visible }),
+        ...Object.fromEntries(controlStates.filter(key => c.count === 1 && typeof c[key] === 'boolean').map(key => [key, c[key]])),
         ...(c.count === 1 && frame.space && c.rect && { rect: c.rect }) };
     });
     return { id: frame.id, scene, observations, status: 'PARTIAL', evidence: frameEvidence,
