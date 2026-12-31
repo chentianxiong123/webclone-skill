@@ -1,16 +1,21 @@
 import { color, groupMask, validate } from './changes.mjs';
 
 // Keep the edge pattern independent of theme polarity and pixel density.
-export function signature(mask, width, height, rect, { minEdges = 1, interior = false } = {}) {
+export function signature(mask, width, height, rect, { minEdges = 1, interior = false, onEdge } = {}) {
   const x0 = Math.round(rect.x * width), y0 = Math.round(rect.y * height);
   const w = Math.round(rect.width * width), h = Math.round(rect.height * height);
   const bins = new Array(36).fill(0);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const edge = mask[(y0 + y) * width + x0 + x];
+      const pixel = (y0 + y) * width + x0 + x;
+      let edge = mask[pixel];
       // At crop boundaries ignore only the comparison with the outside pixel.
-      if (!edge || (interior && !((x && (edge & 1)) || (y && (edge & 2))))) continue;
-      bins[Math.floor(y * 6 / h) * 6 + Math.floor(x * 6 / w)]++;
+      if (interior && !x) edge &= 2;
+      if (interior && !y) edge &= 1;
+      if (!edge) continue;
+      const cell = Math.floor(y * 6 / h) * 6 + Math.floor(x * 6 / w);
+      bins[cell]++;
+      onEdge?.(pixel, cell, edge);
     }
   }
   const total = bins.reduce((a, b) => a + b, 0);

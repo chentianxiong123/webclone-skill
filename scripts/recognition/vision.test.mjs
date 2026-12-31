@@ -7,9 +7,26 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { analyzeRegions, main } from './vision.mjs';
 import { snapBox, splitFrame } from './boundaries.mjs';
+import { readFrame } from './changes.mjs';
+import { compareFeatures, fingerprint, visualFeatures } from './fingerprint.mjs';
 
 const bytes = await readFile(new URL('../../examples/ui-graph/bcut-storyline-run/preview.jpg', import.meta.url));
 const region = (box, split = true) => ({ name: 'panel', confidence: 0.6, box, split });
+
+test('recorded preview separates neutral play glyph and colored timecode without upgrading evidence', async () => {
+  const graph = JSON.parse(await readFile(new URL('../../examples/ui-graph/bcut-storyline-run/graph.json', import.meta.url), 'utf8'));
+  const result = fingerprint(graph, 'preview', await readFrame(bytes));
+  const rows = result.snapshots.find(s => s.id === 'preview').observations;
+  const play = rows.find(o => o.id === 'storyline.preview.play');
+  const time = rows.find(o => o.id === 'storyline.preview.timecode');
+  assert.equal(play.basis, 'INFERRED');
+  assert.equal(time.basis, 'INFERRED');
+  assert.equal(play.visualHint.hues, null);
+  assert.equal(time.visualHint.hues.length, 12);
+  const scores = compareFeatures(visualFeatures(play), visualFeatures(time));
+  assert.equal(scores.colorScore, null);
+  assert.ok(scores.visualScore < 0.65 && scores.visualScore < scores.edgeScore);
+});
 
 test('strong dividers refine estimates but isolated marks leave the box unchanged', () => {
   const frame = { width: 100, height: 80, channels: 1, data: new Uint8Array(8000) };
@@ -23,7 +40,6 @@ test('strong dividers refine estimates but isolated marks leave the box unchange
 });
 
 test('local preview subdivisions preserve exact parent areas', async () => {
-  const { readFrame } = await import('./changes.mjs');
   const { nodes } = await analyzeRegions(bytes, { model: 'local-divider-v1',
     recognize: async task => splitFrame(await readFrame(task.png)) });
   assert.ok(nodes.length > 1);

@@ -470,8 +470,9 @@ function icons(side, scale, shapes) {
     graph.components.push({ ...button, id });
     snapshot.observations.push({ ...control, id, rect: { x, y: 10, width: 24, height: 24 } });
     for (let j = 0; j < 24 * scale; j++) for (let k = 0; k < 24 * scale; k++) {
-      const pos = shape === 'vertical' ? k : j;
-      if (shape === 'solid' || (shape && pos >= 8 * scale && pos < 16 * scale)) {
+      const pos = shape === 'vertical' || shape === 'columns' ? k : j;
+      const stripe = shape === 'columns' || shape === 'rows';
+      if (shape === 'solid' || (stripe ? pos % 4 === 1 : shape && pos >= 8 * scale && pos < 16 * scale)) {
         data[(10 * scale + j) * width + x * scale + k] = dark ? 255 : 0;
       }
     }
@@ -506,6 +507,53 @@ test('repeated, blank, stale and malformed visual hints remain review-only', () 
   rows[2].visualHint.bins[0] = -1;
   assert.ok(review()[0].candidates.every(c => c.visualScore === null));
   assert.throws(() => fingerprint(a, 'reference', { width: 100, height: 100 }), /aspect ratio/);
+});
+
+test('local directions separate icons with identical edge counts and fall back for v1', () => {
+  const a = icons('reference', 1, ['columns']);
+  const b = icons('target', 1, ['rows', 'columns']);
+  const rank = () => draftMapping(a, b, 'reference', 'target').review[0].candidates;
+  const [best, near] = rank();
+  assert.equal(best.edgeScore, near.edgeScore);
+  assert.equal(near.directionScore, 0);
+  assert.equal(best.id, 'target1');
+  assert.equal(best.colorScore, null);
+  assert.ok(best.visualScore > near.visualScore);
+  const hint = a.snapshots[0].observations[1].visualHint;
+  hint.directions[0] = -1;
+  assert.equal(rank()[0].directionScore, null);
+  hint.algorithm = 'edge-grid-6-v1';
+  delete hint.directions;
+  const [legacy] = rank();
+  assert.equal(legacy.id, 'target0');
+  assert.equal(legacy.visualScore, legacy.edgeScore);
+});
+
+function coloredIcons(side, shapes, colors) {
+  const graph = icons(side, 1, shapes);
+  const data = new Uint8Array(100 * 200 * 3);
+  shapes.forEach((shape, i) => {
+    for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) {
+      const pos = shape === 'vertical' ? x : y;
+      if (pos >= 8 && pos < 16) data.set(colors[i], ((10 + y) * 100 + 8 + i * 40 + x) * 3);
+    }
+  });
+  return fingerprint(graph, side, { data, width: 100, height: 200, channels: 3 });
+}
+
+test('color breaks strong shape ties but cannot override a different outline', () => {
+  const red = [255, 0, 0], blue = [0, 0, 255];
+  const a = coloredIcons('reference', ['vertical'], [red]);
+  const rank = shapes => draftMapping(a, coloredIcons('target', shapes, [blue, red]), 'reference', 'target');
+  const draft = rank(['vertical', 'vertical']);
+  const [best, near] = draft.review[0].candidates;
+  assert.equal(draft.suggestions.length, 1);
+  assert.equal(draft.review[0].visualMatches, 2);
+  assert.equal(best.visualScore, near.visualScore);
+  assert.equal(best.colorScore, 1);
+  assert.equal(near.colorScore, 0);
+  assert.equal(best.id, 'target1');
+  assert.equal(rank(['vertical', 'horizontal']).review[0].candidates[0].id, 'target0');
 });
 
 test('portable diff CLI runs without optional dependencies', async t => {

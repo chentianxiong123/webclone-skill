@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { assertUiGraph } from '../../contracts/ui-graph.mjs';
-import { visualBins } from '../recognition/fingerprint.mjs';
+import { compareFeatures, visualFeatures } from '../recognition/fingerprint.mjs';
 
 const normalize = text => (text ?? '').normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase();
 
@@ -14,7 +14,7 @@ function inventory(graph, snapshot, side) {
     const c = components.get(o.id), label = normalize(c.label), kind = normalize(c.kind);
     const issue = o.basis !== 'OBSERVED' ? o.basis : o.match !== 'UNIQUE' ? o.match :
       c.basis === 'INFERRED' ? 'INFERRED_COMPONENT' : null;
-    return { id: c.id, parent: c.parent ?? null, label, kind, issue, bins: visualBins(o),
+    return { id: c.id, parent: c.parent ?? null, label, kind, issue, features: visualFeatures(o),
       key: JSON.stringify([kind, label]), rect: o.visible === false ? null : o.rect, evidence: o.evidence };
   });
   return { rows, space: frame.space, scene: frame.scene ?? null };
@@ -54,10 +54,12 @@ function context(frame, paired) {
 
 // Weak similarity must not outrank a candidate just because its screenshot is missing.
 const visualBoost = candidate => candidate.visualScore >= 0.65 ? candidate.visualScore : 0;
+const colorBoost = candidate => visualBoost(candidate) && candidate.colorScore >= 0.75 ? candidate.colorScore : 0;
 
 function rank(u, v) {
   return Number(!!u.issue) - Number(!!v.issue) || v.sameLabel - u.sameLabel ||
-    v.sameParent - u.sameParent || visualBoost(v) - visualBoost(u) || v.sameAnchor - u.sameAnchor ||
+    v.sameParent - u.sameParent || visualBoost(v) - visualBoost(u) || colorBoost(v) - colorBoost(u) ||
+    v.sameAnchor - u.sameAnchor ||
     (u.distance ?? Infinity) - (v.distance ?? Infinity) || 0;
 }
 
@@ -101,8 +103,7 @@ export function draftMapping(reference, target, from, to) {
       candidateCount++;
       const q = r.point;
       const distance = p && q ? Math.hypot(p[0] - q[0], p[1] - q[1]) : null;
-      const visualScore = l.bins && r.bins ? Math.min(1, l.bins.reduce((sum, n, i) => sum + Math.min(n, r.bins[i]), 0)) : null;
-      const item = { id: r.id, label: r.label, issue: r.issue, distance, visualScore, evidence: r.evidence,
+      const item = { id: r.id, label: r.label, issue: r.issue, distance, ...compareFeatures(l.features, r.features), evidence: r.evidence,
         sameLabel: !!l.label && l.label === r.label, sameParent: pairs.get(l.parent) === r.parent,
         anchors: [l.anchor, r.anchor], sameAnchor: pairs.get(l.anchor) === r.anchor };
       if (visualBoost(item)) visualMatches++;
