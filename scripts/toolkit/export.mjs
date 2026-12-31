@@ -10,6 +10,7 @@ const files = [...new Set([
   'clone.mjs', 'scripts/toolkit/commands.mjs',
   'examples/cua/menu.json',
   'examples/motion/suite.json', 'examples/motion/start.json', 'examples/motion/check-path.py',
+  'scripts/desktop/ax-read.swift',
   'scripts/desktop/motion-ax.swift', 'examples/motion/panel.swift',
   'examples/motion/recipe.json', 'examples/motion/panel.html',
   ...Object.values(commands).map((command) => command.module.slice(2)),

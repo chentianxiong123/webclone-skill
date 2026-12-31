@@ -16,6 +16,26 @@ Computer Use 在授权会话里探索陌生界面、取得当前辅助功能树�
 
 样例为本地剪辑工作台首页菜单的三帧摘录，不是必剪客户端。当前只解析带数字编号的 pop up button 展开状态和 checkbox 的 0/1 值。只验收记录中的状态变化，不重放点击、不验证菜单项业务结果或像素，不验证摘录是否完整；图保留 PARTIAL 和 UNPROVEN。编号错位、歧义或缺证据为 BLOCKED，明确未按预期切换为 FAIL。回归当前版本需要重新采集。
 
+## macOS 独立只读采集
+
+无需 Codex 会话或修改目标程序。需要 Swift、sharp、辅助功能和录屏权限。只采集获准的非敏感窗口。先在终端执行下面的延迟命令，三秒内切到已打开的系统计算器并保持窗口稳定。输出目录必须不存在。
+
+~~~sh
+sleep 3 && node clone.mjs ax-read com.apple.calculator /tmp/ax-01
+~~~
+
+只读指定前台应用的聚焦窗口，不激活、不点击、不回退到全屏。按进程和窗口边界唯一匹配，截图前后核对窗口及读到的 AX 属性；不保证动画像素不变。窗口不匹配或采集失败时清理本次输出。suite 不允许直接声明 ax-read 步骤。
+
+ax.json 是筛选后的控件记录，不含 AXValue；标签及 source.png 原图仍可能含隐私。graph.json 使用窗口相对 pt，节点 ID 仅在本帧有效。最多遍历 1500 个节点、24 层深度、512 个控件，truncated 为 false 也不代表自绘控件可读。未知可见性不会变为可点击。结果只供审阅（PARTIAL），不是功能通过。无可标框时保留记录及 marks.json，返回 BLOCKED 和退出码 2。
+
+preview.png 叠加 overlay.svg；密集键盘可看 index.png，左侧原图、右侧同位置编号。重叠控件需查 marks.json。以下离线复验无需前台窗口；同一渲染环境下可逐字节检查编号清单和预览，不验证交互：
+
+~~~sh
+node clone.mjs marks /tmp/ax-01/graph.json f0 /tmp/ax-01/source.png /tmp/ax-review
+cmp /tmp/ax-01/marks.json /tmp/ax-review/marks.json
+cmp /tmp/ax-01/preview.png /tmp/ax-review/preview.png
+~~~
+
 ## 给视觉模型的控件编号图
 
 源码仓库示例（需要 sharp）：

@@ -90,6 +90,21 @@ export async function renderMarks(graph, snapshot, bytes, crop) {
   return { plan, layer, preview };
 }
 
+// A second, spatial index keeps dense controls readable without leader lines.
+export async function renderIndex(plan, bytes) {
+  if (digest(bytes) !== plan.sourceSha256) throw new Error('Index source mismatch');
+  const { default: sharp } = await import('sharp');
+  const { width, height, marks } = plan;
+  const boxes = marks.map(({ rect: r, number }) => {
+    const size = Math.min(24, r.height * .75, r.width / String(number).length);
+    return '<rect x="'+r.x+'" y="'+r.y+'" width="'+r.width+'" height="'+r.height+'" fill="none" stroke="#ff4269"/>' +
+      '<text x="'+(r.x+r.width/2)+'" y="'+(r.y+r.height/2+size*.33)+'" text-anchor="middle" fill="white" font-family="sans-serif" font-size="'+size+'">'+number+'</text>';
+  });
+  const background = svg({ width: width*2, height }, '<rect width="100%" height="100%" fill="#202124"/>' +
+    '<g transform="translate('+width+' 0)">'+boxes.join('')+'</g>');
+  return sharp(background).composite([{ input: bytes, left: 0, top: 0 }]).png().toBuffer();
+}
+
 export async function main(args) {
   if (![4,8].includes(args.length)) throw new Error('Expected graph snapshot screenshot output [x y width height]');
   const [path, snapshot, image, out] = args;

@@ -19,6 +19,14 @@ async function setup(t) {
 const external = (id, extra) => ({ id, executable: process.execPath,
   args: ['-e', 'console.log(JSON.stringify({check:{ok:true}}))'], expect: { 'check.ok': true }, ...extra });
 
+test('export includes the macOS reader but suite plans cannot trigger it implicitly', async t => {
+  const { root, run, save } = await setup(t);
+  for (const ext of ['swift', 'mjs']) await readFile(join(root, 'tools', 'scripts', 'desktop', 'ax-read.' + ext));
+  await save('plan', { schemaVersion: 1, steps: [{ id: 'read', command: 'ax-read',
+    args: ['org.example.test', 'out'], expect: { mode: 'REVIEW_ONLY' } }] });
+  await assert.rejects(run('suite', 'plan'), /supported command/);
+});
+
 test('preview does not execute; validate all dependencies and permissions before dispatch', async t => {
   const { run, save } = await setup(t);
   const steps = [external('one')];
