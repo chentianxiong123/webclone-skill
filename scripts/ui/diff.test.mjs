@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { exportToolkit } from '../toolkit/export.mjs';
 import { diffGraphs } from './diff.mjs';
-import { draftMapping } from './match.mjs';
+import { draftBehavior, draftMapping } from './match.mjs';
 
 // Synthetic graphs exercise the interchange contract, not native device drivers.
 function fixture(side, platform, unit, scale) {
@@ -230,11 +230,62 @@ test('behavior-only comparison rejects unrelated assertions and preserves eviden
   assert.equal(report().counts.UNRESOLVED, 4);
 });
 
+function labeledFlow() {
+  const [a, b] = flow();
+  for (const g of [a, b]) {
+    g.components[0].label = 'Player';
+    g.components[1].label = 'Play';
+  }
+  return [a, b];
+}
+
+test('behavior drafts preserve destination, expectation and result differences across IDs', () => {
+  const [a, b] = labeledFlow();
+  b.scenes.reverse();
+  b.components[1].label = ' ＰＬＡＹ ';
+  b.snapshots[1].scene = 'android';
+  b.assertions[0].expected = false;
+  b.assertions[0].status = 'FAIL';
+  const draft = draftBehavior(a, b);
+  assert.deepEqual(draft.review, []);
+  assert.deepEqual(draft.behavior.actions, [['macos', 'android']]);
+  assert.throws(() => diffGraphs(a, b, draft), /Review/);
+  const result = diffGraphs(a, b, { ...draft, reviewRequired: false });
+  assert.deepEqual(result.behavior.checks.filter(c => c.status === 'DIFFERENT').map(c => c.field),
+    ['scene.after', 'assertion.expected', 'assertion.status']);
+  assert.throws(() => draftBehavior(b, a), /Expected reference/);
+});
+
+test('repeated actions on either side block automatic assertion pairing', () => {
+  for (const side of [0, 1]) {
+    const graphs = labeledFlow(), g = graphs[side];
+    g.actions.push({ ...g.actions[0], id: 'retry', after: g.actions[0].before });
+    const draft = draftBehavior(...graphs);
+    assert.deepEqual(draft.behavior.actions, []);
+    assert.equal(draft.behavior.assertions, undefined);
+    assert.equal(draft.review.find(r => r.type === 'actions').reason, 'AMBIGUOUS');
+    assert.deepEqual(draft.unmatchedTarget.assertions, ['android']);
+  }
+});
+
+test('unobserved starts and triggers cannot borrow evidence from later frames', () => {
+  const [a, b] = labeledFlow();
+  b.snapshots[0].observations = structuredClone(b.snapshots[0].observations);
+  b.snapshots[0].observations[1].basis = 'INFERRED';
+  const draft = draftBehavior(a, b);
+  assert.deepEqual(draft.behavior.actions, []);
+  assert.equal(draft.review.find(r => r.type === 'actions').reason, 'UNOBSERVED_TRIGGER');
+  b.snapshots[0].observations[1].basis = 'OBSERVED';
+  b.scenes[0].basis = 'INFERRED';
+  assert.deepEqual(draftBehavior(a, b).behavior.actions, []);
+});
+
 test('portable diff CLI runs without optional dependencies', async t => {
   const root = await mkdtemp(join(tmpdir(), 'graph-diff-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const { output } = await exportToolkit(join(root, 'tools'));
-  const files = await Promise.all(inputs().map(async (data, i) => {
+  const files = await Promise.all(flow().map(async (data, i) => {
+    if (i < 2) data.components[1].label = 'Play';
     const path = join(root, i + '.json');
     await writeFile(path, JSON.stringify(data));
     return path;
@@ -242,5 +293,7 @@ test('portable diff CLI runs without optional dependencies', async t => {
   const { stdout } = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'diff', ...files]);
   assert.equal(JSON.parse(stdout).status, 'EQUAL_IN_SCOPE');
   const match = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'match', ...files.slice(0, 2), 'macos', 'android']);
-  assert.equal(JSON.parse(match.stdout).review.length, 2);
+  assert.equal(JSON.parse(match.stdout).review.length, 1);
+  const behavior = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'match', ...files.slice(0, 2), '--behavior']);
+  assert.deepEqual(JSON.parse(behavior.stdout).behavior.assertions, [['macos', 'android']]);
 });

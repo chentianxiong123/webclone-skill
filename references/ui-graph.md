@@ -107,7 +107,7 @@ node scripts/ui-graph.mjs validate examples/ui-graph/bcut-storyline.json
 | --- | --- |
 | Scenes | Logical contexts, distinct from capture frames. An adapter can leave scene assignment unknown. |
 | Components and relations | Semantic IDs, platform locators, and relationships. IDs are graph-local. [Match](lightweight-toolkit.md#先生成配对草稿) proposes pairs for review; [diff](lightweight-toolkit.md#跨项目结构化-diff) compares explicit mappings. |
-| Behavior comparison | [Behavior plans](lightweight-toolkit.md#对比场景和行为) map actions, components, scenes and optional assertions independently of geometry. Equal records do not certify successful execution or causality. |
+| Behavior comparison | Use match with --behavior to draft [behavior plans](lightweight-toolkit.md#对比场景和行为) independently of geometry. Review actions, components, scenes and optional assertions before diff. Equal records do not certify successful execution or causality. |
 | Snapshots and observations | Per-frame locator matches, visibility and optional rectangles. Each frame containing rectangles declares an origin, unit and extent. Negative positions are valid. |
 | Actions | Links between snapshots, including unfinished or blocked attempts. An observed sequence is not a causal proof. |
 | Assertions | Expected outcomes and their result status, distinct from whether the input action ran. |

@@ -49,6 +49,14 @@ mapping.json 示例（替换为两边真实的快照和组件 ID）：
 
 ### 对比场景和行为
 
+先离线生成整图行为配对草稿，无需指定快照：
+
+    node clone.mjs match reference.json target.json --behavior
+
+按实测场景名、实测组件类型与名称、起始场景与动作类型及触发组件、所属动作与断言类型及对象依次配对。每一步要求双方唯一；触发组件必须在操作前快照中唯一实测且未明确隐藏。不会用到达场景、执行结果、断言期望或通过状态筛选配对，以免漏掉回归。
+
+按 suggestions、review 和 unmatchedTarget 逐项核对。先补场景和组件，再补动作和断言。重复操作需人工拆分；没有可配对的断言时草稿省略 assertions。actions 为空时不能运行 diff。确认范围后将 reviewRequired 改为 false，再交给 diff。未选中的动作和断言不参与判等。
+
 同一条 diff 命令可只传行为计划，或将 behavior 与 frames 并列。下面的每一对都是两份图中的 ID，左参考、右目标，组内一对一。组件映射独立于单帧，需覆盖触发按钮与断言对象；assertions 可省略，省略时不比较断言。
 
     {

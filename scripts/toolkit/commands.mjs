@@ -1,6 +1,6 @@
 // One shallow command table; no parser framework, plugins or workflow execution.
 export const commands = {
-  match: { module: './scripts/ui/match.mjs', description: 'Draft component pairs for two selected snapshots (offline)', usage: '<reference.json> <target.json> <reference-snapshot> <target-snapshot>' },
+  match: { module: './scripts/ui/match.mjs', description: 'Draft snapshot or behavior mappings for review (offline)', usage: '<reference.json> <target.json> (<reference-snapshot> <target-snapshot> | --behavior)' },
   diff: { module: './scripts/ui/diff.mjs', description: 'Compare explicitly paired UI graph observations offline', usage: '<reference.json> <target.json> <mapping.json>' },
   vision: { module: './scripts/recognition/vision.mjs', description: 'Analyze hierarchical screenshot regions', usage: '--image <file> --out <new-directory> [--answers <answers.json>] [--local | --adapter <module>] [--snap] [--max-calls <n>]', dependency: { name: 'sharp', version: '0.35.6' } },
   resume: { module: './scripts/ui/resume.mjs', description: 'Review session checkpoints in chronological order (offline)', usage: '<oldest.json> ... <latest.json>' },

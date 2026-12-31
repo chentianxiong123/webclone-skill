@@ -119,9 +119,77 @@ export function draftMapping(reference, target, from, to) {
     unmatchedTarget: b.rows.filter(r => !used.has(r.id)).map(({ id, label, kind, issue }) => ({ id, label, kind, issue })) };
 }
 
+function behaviorIndex(graph, side) {
+  assertUiGraph(graph);
+  if (graph.side !== side) throw new Error('Expected ' + side + ' graph');
+  const observed = new Set(), frames = new Map();
+  for (const frame of graph.snapshots) {
+    if (frame.status === 'NEEDS_REPLAY') continue;
+    const controls = new Set();
+    for (const row of frame.observations) {
+      if (row.basis !== 'OBSERVED' || row.match !== 'UNIQUE') continue;
+      observed.add(row.id);
+      if (row.visible !== false) controls.add(row.id);
+    }
+    frames.set(frame.id, { scene: frame.scene, controls });
+  }
+  return { graph, observed, frames };
+}
+
+export function draftBehavior(reference, target) {
+  const left = behaviorIndex(reference, 'reference'), right = behaviorIndex(target, 'target');
+  const behavior = {}, suggestions = [], review = [], unmatchedTarget = {};
+
+  // Resolve dependencies in target ID space. Never use outcomes to select a pair.
+  function pair(type, signature, reason) {
+    function prepare(side) {
+      const rows = side.graph[type].map(row => {
+        const { parts, issue } = signature(row, side);
+        return { row, issue, key: parts.every(Boolean) ? JSON.stringify(parts) : null };
+      });
+      return { rows, byKey: groups(rows) };
+    }
+    const a = prepare(left), b = prepare(right), mapping = new Map(), used = new Set();
+    for (const { row, key, issue } of a.rows) {
+      const candidates = key ? b.byKey.get(key) ?? [] : [];
+      const problem = issue || (!key ? 'UNMAPPED_DEPENDENCY' : !candidates.length ? 'NO_CANDIDATE' :
+        candidates.length !== 1 || a.byKey.get(key).length !== 1 ? 'AMBIGUOUS' : candidates[0].issue);
+      if (problem) {
+        review.push({ type, reference: row.id, reason: problem, evidence: row.evidence,
+          candidateCount: candidates.length, candidates: candidates.slice(0, 5).map(c => c.row.id) });
+        continue;
+      }
+      const match = candidates[0].row;
+      mapping.set(row.id, match.id);
+      used.add(match.id);
+      suggestions.push({ type, reference: row.id, target: match.id, reason, evidence: [row.evidence, match.evidence] });
+    }
+    unmatchedTarget[type] = b.rows.filter(c => !used.has(c.row.id)).map(c => c.row.id);
+    if (type !== 'assertions' || mapping.size) behavior[type] = [...mapping];
+    return (id, side) => side === left ? mapping.get(id) : used.has(id) ? id : undefined;
+  }
+
+  const scene = pair('scenes', row => ({ parts: [normalize(row.label)],
+    issue: row.basis !== 'OBSERVED' && 'UNOBSERVED_SCENE' }), 'UNIQUE_SCENE_LABEL');
+  const component = pair('components', (row, side) => ({ parts: [normalize(row.kind), normalize(row.label)],
+    issue: !normalize(row.label) ? 'UNLABELED' : row.basis === 'INFERRED' || !side.observed.has(row.id) ?
+      'UNOBSERVED_COMPONENT' : null }), 'UNIQUE_KIND_LABEL');
+  const action = pair('actions', (row, side) => {
+    const before = side.frames.get(row.before);
+    return { parts: [scene(before?.scene, side), normalize(row.kind), component(row.target, side)],
+      issue: !before?.controls.has(row.target) && 'UNOBSERVED_TRIGGER' };
+  }, 'UNIQUE_START_KIND_TRIGGER');
+  pair('assertions', (row, side) => ({
+    parts: [action(row.action, side), normalize(row.kind), component(row.target, side)]
+  }), 'UNIQUE_ACTION_KIND_TARGET');
+  return { schemaVersion: 1, reviewRequired: true, behavior, suggestions, review, unmatchedTarget };
+}
+
 export async function main(args) {
-  if (args.length !== 4) throw new Error('Expected two graphs then two snapshot IDs');
+  const behavior = args.length === 3 && args[2] === '--behavior';
+  if (!behavior && args.length !== 4) throw new Error('Expected two graphs then two snapshot IDs or --behavior');
   const graphs = await Promise.all(args.slice(0, 2).map(async path => JSON.parse(await readFile(path, 'utf8'))));
-  console.log(JSON.stringify(draftMapping(...graphs, args[2], args[3]), null, 2));
+  const draft = behavior ? draftBehavior(...graphs) : draftMapping(...graphs, args[2], args[3]);
+  console.log(JSON.stringify(draft, null, 2));
   return 0;
 }
