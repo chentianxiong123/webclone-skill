@@ -32,19 +32,27 @@ export function scoreMatch(reference, target, { from, to, pairs }) {
     const draft = draftMapping(baseline(reference, mode), baseline(target, mode), from, to);
     const review = new Map(draft.review.map(row => [row.reference, row]));
     const counts = { present: 0, top1: 0, top5: 0, wrongFirst: 0, tied: 0, empty: 0, contested: 0,
-      reranked: 0, missing: 0, missingWithCandidates: 0, missingWithVisualBoost: 0 };
+      reranked: 0, missing: 0, missingWithCandidates: 0, missingWithVisualBoost: 0,
+      recommendedCorrect: 0, recommendedWrong: 0, withheldCorrect: 0, withheldWrong: 0, missingRecommended: 0 };
     const cases = pairs.map(([id, expected]) => {
       const row = review.get(id);
       if (!row) throw new Error('Not a review candidate in this snapshot: ' + id);
-      const { candidates, tied, contested, visualMatches, candidateCount } = row;
+      const { candidates, tied, contested, visualMatches, candidateCount, visualReview } = row;
       if (row.rerank) counts.reranked++;
       const rank = candidates.findIndex(c => c.id === expected) + 1 || null;
       if (expected === null) {
         counts.missing++;
+        if (visualReview.target !== null) counts.missingRecommended++;
         if (candidateCount) counts.missingWithCandidates++;
         if (visualMatches) counts.missingWithVisualBoost++;
       } else {
         counts.present++;
+        if (visualReview.target === expected) counts.recommendedCorrect++;
+        else if (visualReview.target !== null) counts.recommendedWrong++;
+        else if (!tied && candidateCount) {
+          if (rank === 1) counts.withheldCorrect++;
+          else counts.withheldWrong++;
+        }
         if (rank) counts.top5++;
         if (!candidateCount) counts.empty++;
         else if (tied) counts.tied++;
@@ -52,7 +60,7 @@ export function scoreMatch(reference, target, { from, to, pairs }) {
         else counts.wrongFirst++;
         if (contested) counts.contested++;
       }
-      return { reference: id, expected, rank, tied, contested, candidateCount, visualMatches, rerank: row.rerank,
+      return { reference: id, expected, rank, tied, contested, candidateCount, visualMatches, visualReview, rerank: row.rerank,
         candidates: candidates.map(({ id, visualScore, colorScore, distance }) => ({ id, visualScore, colorScore, distance })) };
     });
     results[mode] = { counts, cases };

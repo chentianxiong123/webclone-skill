@@ -103,6 +103,24 @@ function resolveCollisions(review) {
   for (const row of review) row.contested = !row.tied && final.get(row.candidates[0]?.id)?.length > 1;
 }
 
+// Keep the ranked evidence even when it cannot support a visual recommendation.
+function visualReview(row) {
+  const [first, ...others] = row.candidates;
+  if (!first) return { target: null, blockers: ['NO_CANDIDATE'] };
+  const blockers = [];
+  if (first.issue || !['UNLABELED', 'REVIEW_IDENTITY'].includes(row.reason)) blockers.push('UNRELIABLE_OBSERVATION');
+  if (row.tied) blockers.push('TIED');
+  if (row.contested) blockers.push('CONTESTED');
+  if (!visualBoost(first)) blockers.push(first.visualScore === null ? 'NO_VISUAL_EVIDENCE' : 'WEAK_SHAPE');
+  if (first.colorScore !== null && first.colorScore < 0.25) blockers.push('COLOR_CONFLICT');
+  if (visualBoost(first) && others.some(c => !c.issue && c.sameLabel === first.sameLabel &&
+      c.sameParent === first.sameParent && c.sameAnchor === first.sameAnchor &&
+      Math.abs(c.visualScore - first.visualScore) < 1e-6 && colorBoost(c) === colorBoost(first))) {
+    blockers.push('INDISTINGUISHABLE');
+  }
+  return { target: blockers.length ? null : first.id, blockers };
+}
+
 export function draftMapping(reference, target, from, to) {
   const a = inventory(reference, from, 'reference'), b = inventory(target, to, 'target');
   const left = groups(a.rows), right = groups(b.rows);
@@ -156,6 +174,7 @@ export function draftMapping(reference, target, from, to) {
       evidence: l.evidence, candidateCount, candidates, tied, visualMatches });
   }
   resolveCollisions(review);
+  for (const row of review) row.visualReview = visualReview(row);
   return { schemaVersion: 1, reviewRequired: true, frames: [{ reference: from, target: to, components: [...pairs] }],
     scenes: [a.scene, b.scene], suggestions, review,
     unmatchedTarget: b.rows.filter(r => !used.has(r.id)).map(({ id, label, kind, issue }) => ({ id, label, kind, issue })) };

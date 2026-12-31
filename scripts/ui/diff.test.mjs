@@ -557,6 +557,43 @@ test('color breaks strong shape ties but cannot override a different outline', (
   assert.equal(rank(['vertical', 'horizontal']).review[0].candidates[0].id, 'target0');
 });
 
+test('visual review withholds contradictory or indistinguishable candidates without hiding the ranking', () => {
+  const red = [255, 0, 0], blue = [0, 0, 255];
+  const a = coloredIcons('reference', ['vertical'], [red]);
+  const target = colors => coloredIcons('target', colors.map(() => 'vertical'), colors);
+  const review = colors => draftMapping(a, target(colors), 'reference', 'target').review[0];
+  assert.deepEqual(review([blue]).visualReview, { target: null, blockers: ['COLOR_CONFLICT'] });
+  assert.deepEqual(review([blue, red]).visualReview, { target: 'target1', blockers: [] });
+  const duplicate = review([red, red]);
+  assert.equal(duplicate.tied, false);
+  assert.deepEqual(duplicate.visualReview, { target: null, blockers: ['INDISTINGUISHABLE'] });
+  assert.equal(duplicate.candidates.length, 2);
+  const score = (colors, expected) => scoreMatch(a, target(colors), {
+    from: 'reference', to: 'target', pairs: [['reference0', expected]],
+  }).current.counts;
+  assert.equal(score([red, red], 'target1').withheldWrong, 1);
+  assert.equal(score([red, red], 'target0').withheldCorrect, 1);
+  assert.equal(score([blue, red], 'target1').recommendedCorrect, 1);
+  assert.equal(score([blue, red], 'target0').recommendedWrong, 1);
+  assert.equal(score([blue], null).missingRecommended, 0);
+  assert.equal(score([red], null).missingRecommended, 1);
+});
+
+test('weak or missing visual evidence and unresolved collisions cannot produce recommendations', () => {
+  const a = icons('reference', 1, ['vertical']);
+  const review = shapes => draftMapping(a, icons('target', 1, shapes), 'reference', 'target').review[0].visualReview;
+  assert.deepEqual(review([]).blockers, ['NO_CANDIDATE']);
+  assert.deepEqual(review([null]).blockers, ['NO_VISUAL_EVIDENCE']);
+  assert.deepEqual(review(['horizontal']).blockers, ['WEAK_SHAPE']);
+  const rivals = icons('reference', 1, ['vertical', 'vertical']);
+  const b = icons('target', 1, ['vertical']);
+  const draft = draftMapping(rivals, b, 'reference', 'target');
+  assert.ok(draft.review.every(r => r.visualReview.target === null && r.visualReview.blockers.includes('CONTESTED')));
+  b.snapshots[0].observations[1].basis = 'INFERRED';
+  const uncertain = draftMapping(a, b, 'reference', 'target').review[0];
+  assert.deepEqual(uncertain.visualReview.blockers, ['UNRELIABLE_OBSERVATION']);
+});
+
 test('a stable V2 leader can displace a weak rival only to an unclaimed same-position candidate', () => {
   const a = icons('reference', 1, ['horizontal', 'vertical']);
   const b = icons('target', 1, ['horizontal', 'vertical']);

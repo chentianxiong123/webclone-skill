@@ -63,4 +63,8 @@ for (const [name, scale, invert] of [['swap', 1, false], ['2x', 2, false], ['neg
   run('synthetic/' + name, a, strip('target', [7, 2, 1, 4, 3, 6, 5, 0], scale, invert), [7, 2, 1, 4, 3, 6, 5, 0]);
 }
 run('synthetic/missing-duplicate', a, strip('target', [7, 7, 1, 2, 0, 3, 4, 5]), [4, 2, 3, 5, 6, 7, null, 0]);
+// Missing controls without a competing owner: same shape/different color, unrelated, identical replacement.
+for (const [name, tile] of [['recolored', 6], ['unrelated', 7], ['identical', 5]]) {
+  run('missing/' + name, strip('reference', [5]), strip('target', [tile]), [null]);
+}
 console.log(JSON.stringify(reports, null, 2));

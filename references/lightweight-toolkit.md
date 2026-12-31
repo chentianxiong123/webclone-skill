@@ -38,6 +38,22 @@ from/to 为快照 ID。只标注 match 的 review 中要评测的参考控件；
 
 改排只交换 review 前两项，不写入映射。rerank.reason 为 STABLE_POSITION_CONFLICT，rerank.previous 保留原首选 ID，contested 以最终排序为准。score-match 的 counts.reranked 包含所有标注行的改排次数（含缺失），逐项详情可核对是否改错。
 
+### 区分排序与视觉推荐
+
+读取 match 或 remap 的快照控件 review 时，先看 visualReview.target，不要直接取 candidates[0]。非空表示值得优先复核的目标 ID，仍须核对身份；null 表示不推荐，不能推断控件已删除。完整候选排名不变，推荐不会写入 frames 或 suggestions。行为配对不使用该字段。
+
+visualReview.blockers 列出放弃推荐的依据：
+
+- NO_CANDIDATE、UNRELIABLE_OBSERVATION：没有候选或观测不可靠。先检查快照与定位。
+- TIED、CONTESTED：首选并列或仍有竞争。核对相邻控件与所属区域。
+- NO_VISUAL_EVIDENCE、WEAK_SHAPE：没有有效指纹或形状分低于 0.65。纯几何仍有排名，但不算视觉推荐。
+- COLOR_CONFLICT：色相重叠低于 0.25。换肤或反色也可能触发；缺少颜色信息不触发。
+- INDISTINGUISHABLE：展示候选中还有同语义与邻居匹配条件、形状几乎同分、颜色加权相同的候选。仅凭距离不选定重复图标。
+
+score-match 中 recommendedCorrect / recommendedWrong 只统计目标存在时的正确 / 错误推荐；withheldCorrect / withheldWrong 统计放弃的正确 / 错误唯一首选，并列和空列表沿用 tied 和 empty。目标不存在时单独统计 missingRecommended，不能混入前述分母。
+
+current 回归样本：原帧 12 项全部保留；合成 31 项保留 26 个正确首选，放弃 3 个错误和 2 个正确首选。另有 4 项合成缺失样本，竞争、异色、异形三项不推荐；唯一的同像素替代品仍误推荐。要验证这种替代品，需要独立的动作结果或语义证据，不能靠单帧判定功能相同。
+
 ### 可选：给无文字控件添加视觉指纹
 
     node clone.mjs fingerprint reference.json preview-open reference.png > reference-visual.json
