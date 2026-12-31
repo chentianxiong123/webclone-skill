@@ -8,6 +8,30 @@
 
 ## 跨项目结构化 Diff
 
+### 用人工真值检查候选排序
+
+    node clone.mjs score-match reference-visual.json target-visual.json truth.json
+
+truth.json 示例：
+
+    {"from":"preview-open","to":"player-visible","pairs":[["play","button-7"],["removed",null]]}
+
+from/to 为快照 ID。只标注 match 的 review 中要评测的参考控件；目标填该帧观测 ID，确实不存在才填 null。可只标一部分，非空目标须一对一。人工按功能确认，不从候选反推答案。命令只读 JSON，不需要 sharp。输入应先加指纹，否则 current 不会自动生成图像特征。
+
+同一批图分别跑 noHints（去指纹，保留语义和几何）、v1（V2 仅保留边缘分布）和 current（原样）。每组 cases 可追踪候选分数、距离和实际名次 rank（未入榜为 null）。分母 present = top1（首位正确且不并列）+ wrongFirst + tied + empty。top5 统计实际返回列表包含真值，含并列；contested 是与其他行争同一首选的额外标志，不扣分。missing 单列，missingWithCandidates 表示仍有候选，missingWithVisualBoost 表示至少一个候选达到视觉加权阈值。以上衡量已给定控件框的候选排序，不是检测率或自动接线成功率。
+
+仓库内运行 pnpm --silent bench:match（需要 sharp），追加 --details 查看逐项 JSON。首次基线如下，表内为首选命中数，括号内为前五命中数：
+
+| 场景 | present | noHints | V1 | V2 |
+| --- | ---: | ---: | ---: | ---: |
+| 录屏原帧，鼠标遮挡 | 12 | 12 (12) | 8 (12) | 8 (12) |
+| 合成换位 | 8 | 0 (6) | 4 (8) | 8 (8) |
+| 合成换位 + 2 倍最近邻缩放 | 8 | 0 (6) | 4 (8) | 8 (8) |
+| 合成换位 + RGB 反相 | 8 | 0 (6) | 4 (8) | 6 (8) |
+| 合成缺失与重复 | 7 | 0 (6) | 5 (7) | 6 (7) |
+
+录屏取 examples/ui-graph/bcut-visual 的 f0 对 f3、f4、f5、f7，同三个图标重复测量，位置不变且只有三个候选。V2 四次错选都在鼠标遮挡处，均有首选冲突。合成条带把三个原图裁片与五个方向、色相、形状样本混排。反相后同形异色的两个控件错选；重复组约定第一个副本为原件，像素无法区分。另有一个缺失目标，V2 仍给同形异色候选视觉加权。不能据此推断跨设备准确率，也不能直接采纳第一名。
+
 ### 可选：给无文字控件添加视觉指纹
 
     node clone.mjs fingerprint reference.json preview-open reference.png > reference-visual.json

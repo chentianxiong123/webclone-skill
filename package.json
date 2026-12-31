@@ -6,6 +6,7 @@
   "description": "Monorepo for web-clone snapshot tool",
   "scripts": {
     "toolkit": "node clone.mjs",
+    "bench:match": "node examples/ui-graph/benchmark.mjs",
     "build": "turbo run build",
     "dev": "turbo run dev",
     "dev:cli": "pnpm --filter web-clone-cli dev",

@@ -11,6 +11,7 @@ import { draftTasks } from './tasks.mjs';
 import { recheck } from './recheck.mjs';
 import { draftRemap } from './remap.mjs';
 import { fingerprint } from '../recognition/fingerprint.mjs';
+import { scoreMatch } from '../recognition/score-match.mjs';
 import { draftBehavior, draftMapping } from './match.mjs';
 
 // Synthetic graphs exercise the interchange contract, not native device drivers.
@@ -556,6 +557,38 @@ test('color breaks strong shape ties but cannot override a different outline', (
   assert.equal(rank(['vertical', 'horizontal']).review[0].candidates[0].id, 'target0');
 });
 
+test('score review ranks without leaking truth or mutating hints', () => {
+  const a = icons('reference', 1, ['columns', 'rows']);
+  const b = icons('target', 1, ['rows', 'columns']);
+  const score = pairs => scoreMatch(a, b, { from: 'reference', to: 'target', pairs });
+  const truth = [['reference0', 'target1'], ['reference1', 'target0']];
+  const { noHints, v1, current } = score(truth);
+  assert.equal(noHints.counts.wrongFirst, 2);
+  assert.equal(v1.counts.top1, 0);
+  assert.equal(current.counts.top1, 2);
+  assert.deepEqual(score(truth).current, current);
+  assert.throws(() => score([truth[0], truth[0]]), /unique/);
+  assert.throws(() => score([['reference0', 'unknown']]), /unique/);
+  assert.throws(() => score([['unknown', null]]), /review candidate/);
+  b.snapshots[0].observations.pop();
+  const missing = score([['reference0', null]]).current.counts;
+  assert.equal(missing.present, 0);
+  assert.equal(missing.missingWithCandidates, 1);
+  b.components[1].kind = 'input';
+  assert.equal(score([truth[1]]).current.counts.empty, 1);
+});
+
+test('score does not credit alphabetical tie breaks as top1', () => {
+  const a = icons('reference', 1, [null]);
+  const b = icons('target', 1, [null, null]);
+  const rows = b.snapshots[0].observations;
+  rows[2].rect = { ...rows[1].rect };
+  const { current } = scoreMatch(a, b, { from: 'reference', to: 'target', pairs: [['reference0', 'target0']] });
+  assert.equal(current.counts.tied, 1);
+  assert.equal(current.counts.top1, 0);
+  assert.equal(current.counts.top5, 1);
+});
+
 test('portable diff CLI runs without optional dependencies', async t => {
   const root = await mkdtemp(join(tmpdir(), 'graph-diff-'));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -578,6 +611,11 @@ test('portable diff CLI runs without optional dependencies', async t => {
   assert.equal(JSON.parse(remap.stdout).reviewRequired, true);
   const match = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'match', ...files.slice(0, 2), 'macos', 'android']);
   assert.equal(JSON.parse(match.stdout).review.length, 1);
+  const truth = join(root, 'truth.json');
+  await writeFile(truth, JSON.stringify({ from: 'macos', to: 'android',
+    pairs: [[JSON.parse(match.stdout).review[0].reference, null]] }));
+  const scores = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'score-match', ...files.slice(0, 2), truth]);
+  assert.equal(JSON.parse(scores.stdout).current.counts.missing, 1);
   const behavior = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'match', ...files.slice(0, 2), '--behavior']);
   assert.deepEqual(JSON.parse(behavior.stdout).behavior.assertions, [['macos', 'android']]);
 });
