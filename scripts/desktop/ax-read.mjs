@@ -6,7 +6,7 @@ import { promisify } from 'node:util';
 import { assertUiGraph } from '../../contracts/ui-graph.mjs';
 import { renderIndex, renderMarks } from '../recognition/marks.mjs';
 
-const validBundle = s => typeof s === 'string' && /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/.test(s);
+export const validBundle = s => typeof s === 'string' && /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/.test(s);
 const positive = n => Number.isFinite(n) && n > 0;
 const script = fileURLToPath(new URL('./ax-read.swift', import.meta.url));
 

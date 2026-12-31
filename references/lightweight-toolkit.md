@@ -36,6 +36,21 @@ cmp /tmp/ax-01/marks.json /tmp/ax-review/marks.json
 cmp /tmp/ax-01/preview.png /tmp/ax-review/preview.png
 ~~~
 
+## 同窗连续采样与离线重算
+
+权限和隐私要求同 ax-read。示例先切到计算器，采集期间手动或由 Computer Use 输入数字、清除；每个状态停留数秒。命令本身不操作窗口，不记录按键。
+
+~~~sh
+sleep 3 && node clone.mjs ax-series com.apple.calculator 8 1800 /tmp/calc-series
+node clone.mjs ax-series --check /tmp/calc-series
+~~~
+
+采集 2 至 20 帧，帧间等待 100 至 5000 毫秒，不含扫描和截图时间。series.json 记录各帧校验结束的相对毫秒和重读次数。保持原进程、聚焦窗口和边界；采样检查发现切窗或移动则中止并清理。单帧内 AX 不一致时丢弃该图，最多再读两次。采样间的瞬时变化可能漏掉，不适合测动画帧率。
+
+f0.json、f0.png 等是原始证据。graph.json 记录摘要、坐标和各帧独立节点；report.json 的 transitions 分列像素变化区域、相交节点和候选配对。仅相邻两帧中角色和规范化名称唯一且未截断时推测对应关系。改名、缺名、重复等列入 unresolved，不推断新增、删除或操作因果。可用 marks 命令指定 graph.json、f0、f0.png 单独标注。
+
+--check 仅需 Node 和 sharp，按原始证据重算并比较图和报告；不一致返回非零。MATCH 只证明结果可复算，不证明证据来源、采样完整性或业务通过。保留整目录，勿上传含隐私的截图。
+
 ## 给视觉模型的控件编号图
 
 源码仓库示例（需要 sharp）：

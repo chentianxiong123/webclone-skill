@@ -19,7 +19,7 @@ func rect(_ node: AXUIElement) -> CGRect? {
 }
 
 let args = CommandLine.arguments
-guard args.count == 3, AXIsProcessTrusted(), CGPreflightScreenCaptureAccess() else {
+guard [3, 5].contains(args.count), AXIsProcessTrusted(), CGPreflightScreenCaptureAccess() else {
     fail("Requires Accessibility and Screen Recording permissions")
 }
 guard let owner = NSWorkspace.shared.frontmostApplication, owner.bundleIdentifier == args[1] else {
@@ -83,15 +83,45 @@ func scan() -> Data {
     return try! JSONSerialization.data(withJSONObject: result, options: [.sortedKeys])
 }
 let id = windowID()
-let before = scan()
-guard windowID() == id else { fail("Window changed before capture") }
-let process = Process()
-process.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-process.arguments = ["-x", "-o", "-l", String(id), args[2]]
-try process.run()
-process.waitUntilExit()
-guard process.terminationStatus == 0 else { fail("Window capture failed") }
-guard windowID() == id else { fail("Window changed during capture") }
-guard scan() == before else { fail("AX state changed during capture") }
-guard windowID() == id else { fail("Window changed during verification") }
-FileHandle.standardOutput.write(before)
+func capture(_ path: String) throws -> Data? {
+    guard windowID() == id else { fail("Window changed between samples") }
+    let before = scan()
+    guard windowID() == id else { fail("Window changed before capture") }
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+    process.arguments = ["-x", "-o", "-l", String(id), path]
+    try process.run()
+    process.waitUntilExit()
+    guard process.terminationStatus == 0 else { fail("Window capture failed") }
+    guard windowID() == id else { fail("Window changed during capture") }
+    let stable = scan() == before
+    guard windowID() == id else { fail("Window changed during verification") }
+    if !stable {
+        try FileManager.default.removeItem(atPath: path)
+        return nil
+    }
+    return before
+}
+
+if args.count == 3 {
+    guard let data = try capture(args[2]) else { fail("AX state changed during capture") }
+    FileHandle.standardOutput.write(data)
+} else {
+    guard let count = Int(args[3]), (2...20).contains(count),
+          let gap = Int(args[4]), (100...5000).contains(gap) else { fail("Invalid sampling limits") }
+    let start = ProcessInfo.processInfo.systemUptime
+    for i in 0..<count {
+        if i > 0 { Thread.sleep(forTimeInterval: Double(gap) / 1000) }
+        let stem = args[2] + "/f" + String(i)
+        var retries = 0
+        var sample = try capture(stem + ".png")
+        while sample == nil && retries < 2 {
+            retries += 1
+            Thread.sleep(forTimeInterval: 0.15)
+            sample = try capture(stem + ".png")
+        }
+        guard let data = sample else { fail("AX state did not stabilize") }
+        try data.write(to: URL(fileURLWithPath: stem + ".json"), options: .withoutOverwriting)
+        print(Int((ProcessInfo.processInfo.systemUptime - start) * 1000), retries)
+    }
+}

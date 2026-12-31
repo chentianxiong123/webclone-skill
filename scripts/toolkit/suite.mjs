@@ -19,7 +19,7 @@ function validate(plan) {
     const { id, command, executable, args, needs = [], timeoutMs = 120000, expect } = step;
     if (!text(id) || !/^[a-z][a-z0-9-]{0,63}$/.test(id) || seen.has(id)) throw new Error('Invalid or duplicate step id');
     if ((command === undefined) === (executable === undefined) || (command !== undefined
-      ? !text(command) || !Object.hasOwn(commands, command) || ['suite', 'export', 'ax-read'].includes(command)
+      ? !text(command) || !Object.hasOwn(commands, command) || ['suite', 'export', 'ax-read', 'ax-series'].includes(command)
       : !text(executable))) throw new Error('Expected one supported command or executable: ' + id);
     if (!Array.isArray(args) || !args.every(text) || !Array.isArray(needs) || !needs.every(n => seen.has(n)) ||
         !Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 3600000) throw new Error('Invalid args, dependencies or timeout: ' + id);

@@ -1,5 +1,6 @@
 // One shallow command table; no parser framework, plugins or workflow execution.
 export const commands = {
+  'ax-series': { module: './scripts/desktop/ax-series.mjs', description: 'Record one macOS window or replay offline (sharp)', usage: '<bundle-id> <frames> <gap-ms> <new-directory> | --check <directory>', dependency: { name: 'sharp', version: '0.35.6' } },
   'ax-read': { module: './scripts/desktop/ax-read.mjs', description: 'Review the focused macOS window without clicking (Swift, sharp)', usage: '<bundle-id> <new-directory>', dependency: { name: 'sharp', version: '0.35.6' } },
   marks: { module: './scripts/recognition/marks.mjs', description: 'Number UI graph controls for visual review (sharp)', usage: '<graph.json> <snapshot> <screenshot> <new-directory> [x y width height]', dependency: { name: 'sharp', version: '0.35.6' } },
   'cua-check': { module: './scripts/desktop/cua-check.mjs', description: 'Verify recorded Computer Use AX toggles offline', usage: '<record.json> <new-directory>' },
