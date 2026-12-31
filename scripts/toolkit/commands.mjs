@@ -1,5 +1,6 @@
 // One shallow command table; no parser framework, plugins or workflow execution.
 export const commands = {
+  'scene-discover': { module: './scripts/ui/scene-discover.mjs', description: 'Group recorded layouts for offline review without routes', usage: '<graph.json>' },
   frontier: { module: './scripts/ui/frontier.mjs', description: 'List recorded controls still needing review without clicking', usage: '<graph.json>' },
   'session-check': { module: './scripts/ui/recorded-session.mjs', description: 'Recompute recorded marked-session graphs and pixel changes offline (sharp)', usage: '<recording-directory>', dependency: { name: 'sharp', version: '0.35.6' } },
   'ax-events': { module: './scripts/desktop/ax-events.mjs', description: 'Link declared clicks to verified frame pairs offline (sharp)', usage: '--inspect <series> | <series> <events.json> <new-directory> | --check <directory>', dependency: { name: 'sharp', version: '0.35.6' } },

@@ -5,6 +5,7 @@ import { launchWithSystemBrowser } from '../../packages/adapter-common/src/brows
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { discoverScenes } from '../ui/scene-discover.mjs';
 import { exploreRecorded } from '../ui/explore-recorded.mjs';
 import { createRecordedSession, main as check } from '../ui/recorded-session.mjs';
 import { adapter, routes, observe, select, makeGraph } from '../ui/marked-fixture.mjs';
@@ -89,6 +90,7 @@ test('Chromium: numbered screenshot to trusted click, verified return and reject
   assert.deepEqual(frontier.queue.map(item => [item.scene, item.control, item.samples.length]),
     [['home', 'other', 2], ['panel', 'other', 2]]);
   assert.equal(graph.snapshots.length, 4);
+  assert.deepEqual(discoverScenes(graph).candidates.map(g => g.frames), [['f0', 'f3'], ['f1', 'f2']]);
   assert.deepEqual(map.edges.map(e => [e.from, e.to]), [['home','panel'], ['panel','home']]);
   assert.deepEqual(report.transitions.map(t => t.pixels.status), ['CHANGED','CHANGED']);
   assert.equal(await check([out]), 0);
