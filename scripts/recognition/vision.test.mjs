@@ -1,11 +1,86 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { analyzeRegions } from './vision.mjs';
+import { analyzeRegions, main } from './vision.mjs';
+import { snapBox, splitFrame } from './boundaries.mjs';
 
 const bytes = await readFile(new URL('../../examples/ui-graph/bcut-storyline-run/preview.jpg', import.meta.url));
 const region = (box, split = true) => ({ name: 'panel', confidence: 0.6, box, split });
+
+test('strong dividers refine estimates but isolated marks leave the box unchanged', () => {
+  const frame = { width: 100, height: 80, channels: 1, data: new Uint8Array(8000) };
+  const box = [37, 0, 100, 80];
+  frame.data[40] = 255;
+  assert.deepEqual(snapBox(frame, box).fitted, box);
+  assert.deepEqual(splitFrame(frame), []);
+  for (let y = 0; y < 80; y++) frame.data.fill(255, y * 100 + 40, y * 100 + 100);
+  assert.deepEqual(snapBox(frame, box).fitted, [40, 0, 100, 80]);
+  assert.deepEqual(splitFrame(frame).map(r => r.box), [[0, 0, 40, 80], [40, 0, 100, 80]]);
+});
+
+test('local preview subdivisions preserve exact parent areas', async () => {
+  const { readFrame } = await import('./changes.mjs');
+  const { nodes } = await analyzeRegions(bytes, { model: 'local-divider-v1',
+    recognize: async task => splitFrame(await readFrame(task.png)) });
+  assert.ok(nodes.length > 1);
+  for (const node of nodes.filter(n => n.status === 'SPLIT')) {
+    const [a, b] = nodes.filter(n => n.parent === node.id).map(n => n.rect);
+    assert.ok(a.x + a.width === b.x || a.y + a.height === b.y);
+    assert.equal(a.width * a.height + b.width * b.height, node.rect.width * node.rect.height);
+  }
+});
+
+test('CLI adapter sends the PNG once and replays cached answers without network input', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'vision-'));
+  const original = process.env.OLLAMA_VISION_MODEL;
+  process.env.OLLAMA_VISION_MODEL = 'fixture';
+  t.after(async () => {
+    if (original === undefined) delete process.env.OLLAMA_VISION_MODEL;
+    else process.env.OLLAMA_VISION_MODEL = original;
+    await rm(dir, { recursive: true, force: true });
+  });
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls++;
+    assert.equal(url, 'http://127.0.0.1:11434/api/generate');
+    const payload = JSON.parse(options.body);
+    assert.equal(payload.model, 'fixture');
+    assert.equal((await sharp(Buffer.from(payload.images[0], 'base64')).metadata()).width, 474);
+    return { ok: true, json: async () => ({ response: JSON.stringify({ regions: [region([10, 280, 464, 318], false)] }) }) };
+  });
+  const path = name => fileURLToPath(new URL('../../examples/ui-graph/' + name, import.meta.url));
+  const args = ['--image', path('bcut-storyline-run/preview.jpg'), '--adapter', path('ollama-vision.mjs'), '--snap'];
+  await main([...args, '--out', join(dir, 'first')]);
+  await main([...args, '--answers', join(dir, 'first/answers.json'), '--out', join(dir, 'second')]);
+  assert.equal(calls, 1);
+  const report = JSON.parse(await readFile(join(dir, 'second/tree.json'), 'utf8'));
+  assert.equal(report.stats.hits, 1);
+  assert.equal(report.nodes[1].originalBox[1], 280);
+  assert.equal(report.nodes[1].box[1], 275);
+});
+
+test('invalid adapter responses preserve progress and stop further uncached requests', async () => {
+  const cache = new Map();
+  const model = 'recovery-fixture';
+  const crops = [];
+  const partial = await analyzeRegions(bytes, { model, cache, recover: true, emit: task => crops.push(task.id),
+    recognize: ({ depth }) => depth ? [region([-1, 0, 1, 1])] :
+      [region([0, 0, 200, 200]), region([200, 0, 474, 200])] });
+  assert.equal(partial.failedTask, 'r1');
+  assert.equal(partial.nodes[1].status, 'ADAPTER_ERROR');
+  assert.equal(partial.stats.calls, 2);
+  assert.equal(cache.size, 1);
+  assert.deepEqual(crops, ['r1', 'r2']);
+  const resumed = await analyzeRegions(bytes, { model, cache, recognize: () => [] });
+  assert.equal(resumed.failedTask, undefined);
+  assert.equal(resumed.stats.hits, 1);
+  assert.equal(resumed.stats.calls, 2);
+  assert.deepEqual(resumed.tasks, []);
+});
 
 test('nested preview coordinates map back to original pixels and cache is model-specific', async () => {
   const cache = new Map();

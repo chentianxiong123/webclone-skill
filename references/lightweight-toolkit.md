@@ -50,7 +50,7 @@ node clone.mjs --help
 | --- | --- | --- |
 | 帮助、导出、材料校验/查阅、解读草稿/说明、结构子包、状态整理、验收记录 | 无 | 不安装 |
 | 浏览器采集 capture | 优先复用现有 Playwright + 系统 Chrome/Chromium/Edge；也可连接已有 CDP 会话 | 当前仓库或导出的工具目录 |
-| PNG 区域切片 regions | sharp 0.35.6；要求 Node >=20.9 | 导出的工具目录 |
+| PNG 区域切片 regions、分层截图识别 vision | sharp 0.35.6；要求 Node >=20.9 | 导出的工具目录 |
 
 在源仓库中，若 Playwright 已随工作区安装，采集不需要另装框架；工具会优先发现系统浏览器。仅当复制后的精简目录没有可解析的 Playwright 时，才在**导出目录**按需执行：
 
@@ -58,11 +58,13 @@ node clone.mjs --help
 npm install --no-save --package-lock=false playwright@1.58.2
 ```
 
-需要切图才执行：
+需要切图或做分层截图识别时执行：
 
 ```bash
 npm install --no-save --package-lock=false sharp@0.35.6
 ```
+
+运行 `node clone.mjs vision --image screen.png --local --out /tmp/vision-tree` 可离线提取几何区域树。省略 `--local` 则生成供人工标注的裁图任务。`--adapter` 需要另外提供可信 JS 模块；导出目录不包含模型、模型示例或截图。区域树仅供复核，不是点击计划。
 
 两项都需要时一次传入两个包，避免 npm 的后一次无保存安装清理前一次依赖：
 

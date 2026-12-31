@@ -128,6 +128,20 @@ node clone.mjs vision --image examples/ui-graph/bcut-storyline-run/preview.jpg -
 
 宿主可从 scripts/recognition/vision.mjs 导入 analyzeRegions(bytes, { model, recognize, cache })。recognize 接收包含 png、width、height、name 和 depth 的请求，返回上述子区域数组或 undefined（留待审核）。cache 为可复用 Map，换模型或提示词时更新 model。默认按层处理，最多 16 次调用、80 个节点、深度 4，短边小于 12 个原图像素停止。相同原图矩形仅保留一次。缓存键包含任务图内容，编码变化可能需要重标。
 
+已有 Web 或桌面截图时，也可先跑离线像素基线，或显式接入视觉模型：
+
+```bash
+node clone.mjs vision --image screen.png --local --out vision-local
+OLLAMA_VISION_MODEL='已安装的模型标签' node clone.mjs vision --image screen.png --adapter examples/ui-graph/ollama-vision.mjs --snap --max-calls 4 --out vision-model
+```
+
+- `--local` 按贯穿区域的强像素分隔线递归切分，不依赖 DOM、AX 或模型。输出 `PIXEL_DIVIDER` 几何节点，不猜控件名称或功能。对没有明显分隔线的界面，可能只返回整图。
+- `--adapter` 加载并执行指定 JS 模块，只使用可信代码。模块导出 `model` 和 `recognize(task)`，同一模型与提示词版本应使用稳定标识。仓库示例仅向 `127.0.0.1:11434` 发请求，需要自行启动 Ollama 并准备能接收图像的模型。当前仅验证模拟 HTTP 及缓存，尚未验收真实模型。
+- `--snap` 用任务图的长像素边缘对视觉框做小范围修正，保留 `originalBox` 和 `adjustments` 供复核。它不是语义证据，对 `--local` 无效。修正若改变子区域裁剪，旧子任务缓存不会命中；保持相同选项重跑即可复用仍匹配的答案。
+- `--max-calls` 限制一轮新分析请求数，默认 16，缓存命中不占额度。模型报错或返回无效框时，停止发新请求，记录 `failedTask` 并以退出码 1 保存树、待补的裁图和有效答案。修复后用原图、同一适配器及 `--answers` 指向该轮的 `answers.json`，输出至新目录。如果导入模块或读取图片本身失败，可能只留下空目录，不是可续跑报告。
+
+所有模式的 `tree.json` 都是 `REVIEW_ONLY`，不能用来证明控件能点击、功能已验收或自动操作已获授权。
+
 ### 未知控件清单
 
 运行 node examples/ui-graph/session-demo.mjs --discover scan.json 可在零授权路线下只读回放必剪 AX 数据。用 node clone.mjs resume scan.json 查看记录。NO_ROUTES 和存在待审核控件可以同时成立。

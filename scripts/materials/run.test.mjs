@@ -532,6 +532,13 @@ test('practical pipeline browser integration', async (t) => {
       await mkdir(join(destination, 'node_modules'));
       // Reuse the installed framework rather than installing into a test fixture.
       await symlink(dirname(fileURLToPath(import.meta.resolve('playwright/package.json'))), join(destination, 'node_modules/playwright'), 'dir');
+      await symlink(fileURLToPath(new URL('../', import.meta.resolve('sharp'))), join(destination, 'node_modules/sharp'), 'dir');
+      const image = fileURLToPath(new URL('../../examples/ui-graph/bcut-storyline-run/preview.jpg', import.meta.url));
+      const vision = join(root, 'exported-vision');
+      await exec(process.execPath, [join(destination, 'clone.mjs'), 'vision', '--image', image, '--out', vision, '--local']);
+      const tree = await readJson(join(vision, 'tree.json'));
+      assert.equal(tree.mode, 'REVIEW_ONLY');
+      assert.ok(tree.nodes.some(node => node.basis === 'PIXEL_DIVIDER'));
       const recipe = join(root, 'recipe.json');
       await writeFile(recipe, JSON.stringify(config));
       const { stdout } = await exec(process.execPath, [join(destination, 'clone.mjs'), 'run', '--config', recipe, '--out', join(root, 'exported-run'), '--side', 'target'], { timeout: 60000 });
