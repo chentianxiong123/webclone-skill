@@ -70,8 +70,8 @@ for (const [name, tile] of [['recolored', 6], ['unrelated', 7], ['identical', 5]
 // Same pixels, synthetic action traces. Keep the no-trace counterexample above.
 function traced(side, label) {
   const g = strip(side, [5]), evidence = ['frame'], id = side + '-result';
-  g.scenes.push({ id, label, basis: 'OBSERVED', evidence });
-  g.snapshots.push({ id, scene: id, status: 'CAPTURED', observations: [], evidence });
+  if (label) g.scenes.push({ id, label, basis: 'OBSERVED', evidence });
+  g.snapshots.push({ id, scene: label ? id : g.snapshots[0].scene, status: 'CAPTURED', observations: [], evidence });
   g.actions.push({ id, before: side, after: id, target: side + '0', kind: 'click',
     execution: 'COMPLETED', causality: 'UNPROVEN', evidence });
   return g;
@@ -79,4 +79,16 @@ function traced(side, label) {
 run('trace/same', traced('reference', 'Preview'), traced('target', 'Preview'), [0]);
 run('trace/replacement', traced('reference', 'Preview'), traced('target', 'Settings'), [null]);
 run('trace/regression', traced('reference', 'Preview'), traced('target', 'Settings'), [0]);
+function panel(side, before, after) {
+  const g = traced(side), id = side + '-panel', evidence = ['frame'];
+  g.components.push({ id, kind: 'panel', label: 'Details', locators: [], evidence });
+  for (const [i, visible] of [before, after].entries()) {
+    if (visible !== null) g.snapshots[i].observations.push({ id, basis: 'OBSERVED', match: 'UNIQUE', visible, evidence });
+  }
+  return g;
+}
+run('panel/open', panel('reference', false, true), panel('target', false, true), [0]);
+run('panel/stuck-closed', panel('reference', false, true), panel('target', false, false), [0]);
+run('panel/stuck-open', panel('reference', true, false), panel('target', true, true), [0]);
+run('panel/unobserved', panel('reference', false, true), panel('target', false, null), [0]);
 console.log(JSON.stringify(reports, null, 2));

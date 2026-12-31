@@ -147,10 +147,39 @@ function transitions(graph, snapshot) {
     }
     index.set(id, results);
   }
-  return { start, index };
+  const cache = new Map();
+  function visibility(frame) {
+    if (!cache.has(frame)) {
+      const rows = frames.get(frame).observations.filter(o => o.basis === 'OBSERVED' &&
+        o.match === 'UNIQUE' && typeof o.visible === 'boolean');
+      cache.set(frame, new Map(rows.map(o => [o.id, o])));
+    }
+    return cache.get(frame);
+  }
+  return { start, index, snapshot, visibility };
 }
 
-function checkTransitions(review, left, right) {
+// Compare only pre-existing pairs and the trigger under review. Absence is not hidden.
+function visibilityCheck(left, right, reference, target, pairs, trigger, candidate) {
+  const a = left.visibility(left.snapshot), b = right.visibility(right.snapshot);
+  const nextA = left.visibility(reference.after), nextB = right.visibility(target.after);
+  const changes = [];
+  let compared = 0;
+  function compare(id, other) {
+    const before = a.get(id), initial = b.get(other), after = nextA.get(id), result = nextB.get(other);
+    if (!before || !initial || !after || !result || before.visible !== initial.visible) return;
+    compared++;
+    if (before.visible === after.visible && initial.visible === result.visible) return;
+    changes.push({ before: before.visible, different: after.visible !== result.visible,
+      reference: { id, after: after.visible, evidence: [before.evidence, after.evidence] },
+      target: { id: other, after: result.visible, evidence: [initial.evidence, result.evidence] } });
+  }
+  for (const [id, other] of pairs) compare(id, other);
+  compare(trigger, candidate);
+  return { compared, changes, different: compared ? changes.some(c => c.different) : null };
+}
+
+function checkTransitions(review, left, right, pairs) {
   if (!left.start || left.start !== right.start) return;
   for (const row of review) {
     const a = left.index.get(row.reference), b = right.index.get(row.visualReview.target);
@@ -158,13 +187,22 @@ function checkTransitions(review, left, right) {
     const checks = [];
     for (const [kind, reference] of a) {
       const target = b.get(kind);
-      if (target) checks.push({ kind, reference, target, different: reference.destination !== target.destination });
+      if (!target) continue;
+      const check = { kind, reference, target, different: reference.destination !== target.destination };
+      if (!check.different && reference.destination === left.start) {
+        check.visibility = visibilityCheck(left, right, reference, target, pairs, row.reference, row.visualReview.target);
+      }
+      checks.push(check);
     }
     if (!checks.length) continue;
     row.transitionReview = { start: left.start, candidate: row.visualReview.target, checks, causality: 'UNPROVEN' };
     if (checks.some(c => c.different)) {
       row.visualReview.target = null;
       row.visualReview.blockers.push('DESTINATION_CONFLICT');
+    }
+    if (checks.some(c => c.visibility?.different)) {
+      row.visualReview.target = null;
+      row.visualReview.blockers.push('VISIBILITY_CONFLICT');
     }
   }
 }
@@ -224,7 +262,7 @@ export function draftMapping(reference, target, from, to) {
   resolveCollisions(review);
   for (const row of review) row.visualReview = visualReview(row);
   if (reference.actions.length && target.actions.length) {
-    checkTransitions(review, transitions(reference, from), transitions(target, to));
+    checkTransitions(review, transitions(reference, from), transitions(target, to), pairs);
   }
   return { schemaVersion: 1, reviewRequired: true, frames: [{ reference: from, target: to, components: [...pairs] }],
     scenes: [a.scene, b.scene], suggestions, review,

@@ -64,6 +64,16 @@ transitionReview 保留原候选、起始场景和 checks（动作类型、两�
 
 score-match 的 transitionChecked 和 transitionBlocked 按标注行计数。bench:match 新增三组合成轨迹：同图标同去向保留推荐；同图标不同去向拦下替代品；同一按钮发生错误跳转也暂停推荐，需按已确认映射运行 diff 检查回归。无轨迹的 missing/identical 仍会误推荐，作为独立对照。
 
+### 同页弹窗与面板显隐
+
+当两侧操作后均停留在起始场景时，读取 transitionReview.checks[].visibility。外层 different 只比较去向；同页也要检查 visibility.different。仅比较起始快照已配对的控件，以及正在复核的触发控件。要求每侧沿用自己的控件 ID、操作前显隐一致、四次观测均为 OBSERVED + UNIQUE 且显式记录 visible。未采集、未匹配和未写 visible 都不等于隐藏。
+
+- compared 是可比较控件数；为 0 时 different 为 null。否则 false 仅表示已比较部分未见显隐冲突。
+- changes 只列至少一侧发生变化的控件，含共同初始状态、两侧 ID、操作后状态和前后证据 ID。显隐结果不同时，VISIBILITY_CONFLICT 暂停推荐，不改变原排名。无关浮层也可能触发，须回看动作记录，不能推断因果。
+- score-match 的 visibilityChecked / visibilityBlocked 按有显隐比较 / 冲突的标注行计数。bench:match 的 panel/open 正常保留，stuck-closed 和 stuck-open 暂停推荐，unobserved 返回未知。均为合成轨迹。
+
+只在打开后才创建的弹窗若没有操作前的明确隐藏记录，本检查不会判断其显隐变化。始终可见的按钮是否选中、是否禁用，也不能靠 visible 判断。
+
 ### 可选：给无文字控件添加视觉指纹
 
     node clone.mjs fingerprint reference.json preview-open reference.png > reference-visual.json

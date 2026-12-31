@@ -567,6 +567,66 @@ function tracedIcons() {
   return [a, b];
 }
 
+function sameSceneIcons() {
+  const graphs = tracedIcons();
+  for (const graph of graphs) {
+    const [before, after] = graph.snapshots;
+    after.scene = before.scene;
+    after.observations = structuredClone(before.observations);
+    before.observations[0].visible = false;
+    delete after.observations[1].visible;
+  }
+  return graphs;
+}
+
+test('same-scene panel changes use paired IDs and leave the visual ranking intact', () => {
+  const [a, b] = sameSceneIcons();
+  const score = () => scoreMatch(a, b, { from: 'macos', to: 'android', pairs: [['macos-play', 'android-play']] }).current;
+  const open = score();
+  assert.equal(open.counts.visibilityChecked, 1);
+  assert.equal(open.counts.recommendedCorrect, 1);
+  assert.equal(open.cases[0].transitionReview.checks[0].visibility.changes[0].different, false);
+  b.snapshots[1].observations[0].visible = false;
+  const blocked = score();
+  assert.equal(blocked.counts.visibilityBlocked, 1);
+  assert.equal(blocked.counts.transitionBlocked, 0);
+  assert.equal(blocked.cases[0].rank, 1);
+  assert.deepEqual(blocked.cases[0].visualReview, { target: null, blockers: ['VISIBILITY_CONFLICT'] });
+  const [change] = blocked.cases[0].transitionReview.checks[0].visibility.changes;
+  assert.equal(change.reference.id, 'macos-panel');
+  assert.equal(change.target.id, 'android-panel');
+  assert.deepEqual(change.target.evidence, [['frame'], ['frame']]);
+  for (const g of [a, b]) g.snapshots[0].observations[0].visible = true;
+  assert.equal(score().counts.visibilityBlocked, 1);
+});
+
+test('missing, inferred, unpaired or initially different observations are not negative evidence', () => {
+  for (const change of [
+    g => g.snapshots[1].observations.shift(),
+    g => { delete g.snapshots[1].observations[0].visible; },
+    g => { g.snapshots[1].observations[0].basis = 'INFERRED'; },
+    g => { g.components[0].label = 'Other'; },
+    g => { g.snapshots[0].observations[0].visible = true; },
+  ]) {
+    const [a, b] = sameSceneIcons();
+    b.snapshots[1].observations[0].visible = false;
+    change(b);
+    const row = draftMapping(a, b, 'macos', 'android').review.find(r => r.reference === 'macos-play');
+    assert.equal(row.visualReview.target, 'android-play');
+    assert.deepEqual(row.transitionReview.checks[0].visibility, { compared: 0, changes: [], different: null });
+  }
+});
+
+test('a disappearing trigger is comparable even without its own confirmed mapping', () => {
+  const [a, b] = sameSceneIcons();
+  a.snapshots[1].observations[1].visible = false;
+  b.snapshots[1].observations[1].visible = true;
+  const result = draftMapping(a, b, 'macos', 'android');
+  assert.equal(result.frames[0].components.length, 1);
+  assert.equal(result.review[0].transitionReview.checks[0].visibility.compared, 2);
+  assert.deepEqual(result.review[0].visualReview.blockers, ['VISIBILITY_CONFLICT']);
+});
+
 test('recorded destinations can veto a recommendation without rewriting identity or suppressing a regression', () => {
   const [a, b] = tracedIcons();
   const truth = { from: 'macos', to: 'android', pairs: [['macos-play', 'android-play']] };

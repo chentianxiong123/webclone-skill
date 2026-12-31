@@ -33,6 +33,7 @@ export function scoreMatch(reference, target, { from, to, pairs }) {
     const review = new Map(draft.review.map(row => [row.reference, row]));
     const counts = { present: 0, top1: 0, top5: 0, wrongFirst: 0, tied: 0, empty: 0, contested: 0,
       reranked: 0, transitionChecked: 0, transitionBlocked: 0,
+      visibilityChecked: 0, visibilityBlocked: 0,
       missing: 0, missingWithCandidates: 0, missingWithVisualBoost: 0,
       recommendedCorrect: 0, recommendedWrong: 0, withheldCorrect: 0, withheldWrong: 0, missingRecommended: 0 };
     const cases = pairs.map(([id, expected]) => {
@@ -42,6 +43,8 @@ export function scoreMatch(reference, target, { from, to, pairs }) {
       if (row.rerank) counts.reranked++;
       if (row.transitionReview) counts.transitionChecked++;
       if (visualReview.blockers.includes('DESTINATION_CONFLICT')) counts.transitionBlocked++;
+      if (row.transitionReview?.checks.some(c => c.visibility?.compared > 0)) counts.visibilityChecked++;
+      if (visualReview.blockers.includes('VISIBILITY_CONFLICT')) counts.visibilityBlocked++;
       const rank = candidates.findIndex(c => c.id === expected) + 1 || null;
       if (expected === null) {
         counts.missing++;
