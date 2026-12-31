@@ -8,6 +8,8 @@ description: >-
 
 ## Choose the input first
 
+For two UI graphs, select corresponding snapshot IDs and [draft pairs](references/lightweight-toolkit.md#先生成配对草稿) with node clone.mjs match. Review identities and unresolved candidates before running diff. Never infer equivalence from matching IDs or proximity alone.
+
 1. **Existing evidence:** inspect START_HERE.md if present. Use node clone.mjs handoff with --bundle for Web materials or --discovery for a recorded exploration directory. Historical state is not a live window.
 2. **Screenshot only:** run node clone.mjs vision --image screen.png --local --out vision-new. Inspect tree.json against the original. Geometry is not a locator, a route or permission to click. No model is needed.
 3. **Web page:** start with [materials](references/lightweight-toolkit.md). Review the recipe before any actions. For an existing frontend compare matching states using [paired measurements](references/measurement-workflow.md).

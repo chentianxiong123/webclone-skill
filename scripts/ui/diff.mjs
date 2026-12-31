@@ -72,6 +72,7 @@ function compareFrame(frame, left, right, mode, tolerance) {
 }
 
 export function diffGraphs(reference, target, plan) {
+  if (plan?.reviewRequired) throw new Error('Review suggested pairs before using the mapping in diff');
   const sides = [reference, target].map(graph => {
     assertUiGraph(graph);
     return { components: index(graph.components), snapshots: index(graph.snapshots) };

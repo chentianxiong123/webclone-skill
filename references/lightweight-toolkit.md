@@ -8,6 +8,20 @@
 
 ## 跨项目结构化 Diff
 
+### 先生成配对草稿
+
+先在两份图的 snapshots 中选出语义相同的两个状态，最后两个参数分别传入快照 ID。例：
+
+    node clone.mjs match reference.json target.json preview-open player-visible
+
+命令只输出 JSON，不修改图。它先按组件类型和名称查找双向唯一的组合（统一字符宽度、大小写和空白）。同名控件只有在父组件已配对、且同一父级内双方各自唯一时才建议配对。不会按 ID、列表顺序或坐标直接认定身份。
+
+1. 检查 scenes 和 suggestions 的理由、证据。名称是图中提供的元数据，不代表已核实功能。仅对唯一观测提出建议，推测组件不自动配对。
+2. 检查 review 和 unmatchedTarget。每个待审项最多显示 5 个同类候选，distance 按两帧各自宽高归一化后计算中心距离；缺少坐标时为 null。候选只是排查线索，不能视作删除、新增或已匹配。
+3. 核对并修正 frames 中的 components。每帧至少保留一对可信映射，确认后将 reviewRequired 改为 false，按需设置 mode 和 tolerance，再作为 mapping.json 传给 diff。草稿不能直接作为验收输入。若没有可信映射，先补证据。
+
+### 比较已审核的映射
+
 输入两份 [UI Graph v1](../contracts/ui-graph.mjs) 和一份显式映射。第一份 side 为 reference，第二份为 target。两边都可以来自任意平台，不必共享组件 ID 或实现语言。命令仅读 JSON，不需要浏览器、模型或 Python，也不改写证据。
 
     node clone.mjs diff reference.json target.json mapping.json

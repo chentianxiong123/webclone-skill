@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { exportToolkit } from '../toolkit/export.mjs';
 import { diffGraphs } from './diff.mjs';
+import { draftMapping } from './match.mjs';
 
 // Synthetic graphs exercise the interchange contract, not native device drivers.
 function fixture(side, platform, unit, scale) {
@@ -100,6 +101,53 @@ test('exact mode compares native coordinates and preserves separate frame result
   assert.equal(report.frames[1].checks.find(c => c.status === 'DIFFERENT').delta, -3);
 });
 
+test('matching uses labels across IDs, keeps drift and requires review before diff', () => {
+  const [a, b] = inputs();
+  for (const g of [a, b]) g.components[0].label = 'Player';
+  a.components[1].label = ' ＰＬＡＹ  now ';
+  b.components[1].label = 'play now';
+  b.snapshots[0].observations[1].rect.x += 50;
+  const draft = draftMapping(a, b, 'macos', 'android');
+  assert.equal(draft.suggestions.length, 2);
+  assert.throws(() => diffGraphs(a, b, draft), /Review/);
+  const report = diffGraphs(a, b, { ...draft, reviewRequired: false, mode: 'relative' });
+  assert.equal(report.counts.DIFFERENT, 1);
+  const drift = report.frames[0].checks.find(c => c.status === 'DIFFERENT');
+  assert.equal(drift.field, 'rect.x');
+  assert.ok(Math.abs(drift.delta - 0.25) < Number.EPSILON);
+});
+
+test('duplicate buttons need paired parents, not list order or identical coordinates', () => {
+  const [a, b] = inputs();
+  for (const g of [a, b]) {
+    const [panel, button] = g.components;
+    panel.label = 'Main';
+    button.label = 'Play';
+    const rows = g.snapshots[0].observations;
+    g.components.push({ ...panel, id: 'other', label: 'Sidebar' }, { ...button, id: 'another', parent: 'other' });
+    rows.push({ ...rows[0], id: 'other' }, { ...rows[1], id: 'another' });
+  }
+  b.snapshots[0].observations.reverse();
+  const draft = () => draftMapping(a, b, 'macos', 'android');
+  assert.equal(draft().suggestions.filter(s => s.reason === 'PAIRED_PARENT_KIND_LABEL').length, 2);
+  b.components[3].parent = 'android-panel';
+  assert.equal(draft().review.length, 2);
+  assert.equal(draft().review[0].candidateCount, 2);
+});
+
+test('unlabeled, inferred and ambiguous rows stay outside proposed pairs', () => {
+  const [a, b] = inputs();
+  const draft = () => draftMapping(a, b, 'macos', 'android');
+  assert.equal(draft().review[1].candidates[0].distance, 0);
+  for (const g of [a, b]) g.components[1].label = 'Play';
+  b.snapshots[0].observations[1].basis = 'INFERRED';
+  assert.equal(draft().suggestions.length, 0);
+  b.snapshots[0].observations[1] = { id: 'android-play', basis: 'OBSERVED', evidence: ['frame'], match: 'AMBIGUOUS' };
+  assert.equal(draft().review[1].candidates[0].issue, 'AMBIGUOUS');
+  assert.equal(draft().unmatchedTarget.length, 2);
+  assert.throws(() => draftMapping(a, b, 'missing', 'android'), /Unknown reference snapshot/);
+});
+
 test('portable diff CLI runs without optional dependencies', async t => {
   const root = await mkdtemp(join(tmpdir(), 'graph-diff-'));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -111,4 +159,6 @@ test('portable diff CLI runs without optional dependencies', async t => {
   }));
   const { stdout } = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'diff', ...files]);
   assert.equal(JSON.parse(stdout).status, 'EQUAL_IN_SCOPE');
+  const match = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'match', ...files.slice(0, 2), 'macos', 'android']);
+  assert.equal(JSON.parse(match.stdout).review.length, 2);
 });
