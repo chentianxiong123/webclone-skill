@@ -1,5 +1,7 @@
 // One shallow command table; no parser framework, plugins or workflow execution.
 export const commands = {
+  'motion-run': { module: './scripts/materials/motion-run.mjs', description: 'Click once per page and compare recorded component paths', usage: '<recipe.json> <new-directory>', dependency: { name: 'playwright', version: '1.58.2' } },
+  motion: { module: './scripts/ui/motion.mjs', description: 'Compare timed component paths and settling across UI graphs (offline)', usage: '[--check] <reference.json> <target.json> <motion.json>' },
   'score-match': { module: './scripts/recognition/score-match.mjs', description: 'Evaluate review rankings against annotated pairs (offline)', usage: '<reference.json> <target.json> <truth.json>' },
   fingerprint: { module: './scripts/recognition/fingerprint.mjs', description: 'Add visual review hints to one UI graph snapshot (sharp)', usage: '<graph.json> <snapshot> <screenshot>', dependency: { name: 'sharp', version: '0.35.6' } },
   match: { module: './scripts/ui/match.mjs', description: 'Draft snapshot or behavior mappings for review (offline)', usage: '<reference.json> <target.json> (<reference-snapshot> <target-snapshot> | --behavior)' },

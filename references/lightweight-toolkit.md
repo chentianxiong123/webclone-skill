@@ -90,6 +90,25 @@ compared 按可比较的控件字段计数，为 0 时 different 为 null。GEOM
 
 这里只比较两帧，不执行拖动或验证中间轨迹。滚动、响应式布局和不同的拖动距离也可能造成差异，需核对输入与截图。静态位置偏差仍使用 diff 检查。
 
+### 连续采帧与离线动态验收
+
+先确认两侧的触发器和被测组件对应，且操作可安全重复。采集会真的在两个独立页面各点击一次，不要给它付款、发布、删除等操作。示例只打开本地 HTML：
+
+~~~sh
+node clone.mjs motion-run examples/motion/recipe.json motion-01
+node clone.mjs motion --check motion-01/reference.json motion-01/target.json motion-01/motion.json
+~~~
+
+第一条需要 Playwright 和 Chromium，输出目录必须不存在。第二条仅需 Node，可在另一台机器复验。两条验收命令退出码 0 表示范围内一致，1 表示有差异或证据不足，2 表示执行错误。去掉 --check 只输出分析，差异不导致非零退出。源码仓库用 pnpm test:motion 运行真实点击和离线回归。
+
+修改 examples/motion/recipe.json 的 reference、target，每侧提供 url（相对配方文件解析）、click 和 watch（唯一 CSS 选择器），可选 viewport 如 {"width":390,"height":844}。把 target.url 改成 ./panel.html#bounce 在新目录重跑，可看到终点相同但中途回弹的 DIFFERENT。#missing 模拟移除，#stuck 模拟不动。修复后用原阈值重新采集，不覆盖旧证据。
+
+* 每侧 *.raw.json 保留点击选择器、相对点击时刻的毫秒数、视口、实测矩形或缺测原因。*.json 是 UI Graph，motion.json 保存配对、阈值和时间索引，report.json 保存差异。采集异常检查 failure.json。分享前检查路径和选择器是否敏感。
+* 其他平台可用 scripts/ui/motion-record.mjs 的 motionRecord(side, {platform, adapter, action:{kind}, frames})。每帧为 {ms, space, rect}，仅传唯一、可见且实测的矩形；失踪或身份不确定改传 issue。保存原始输入为对应侧的 *.raw.json，返回的 graph 和 track 分别作为图和计划中该侧的值。也可直接给已有图提供计划：每侧 {component, samples:[[0,"f0"],[50,"f1"],[100,"f2"]]}，至少三帧，时间严格递增。
+* windowMs 是从点击开始的共同分析窗口（自动采集默认 1000），两边都要覆盖。离线省略时要求等长才能通过。按各自宽高归一化相对首帧的 x/y/width/height，在时间并集线性插值，不外推。peaks 给出最大偏差及时间，tolerance 默认 0.005，至少一个坐标单位。示例针对浏览器调度抖动使用 0.025，并非所有项目的验收标准。
+* maxGapMs 默认 100。末段至少三帧且持续 quietMs（默认 100）在终点容差内才估计 settledAtMs；允许差 timingToleranceMs 默认 50。自动采集要求参考侧有可测运动（requireMovement）。缺帧、身份变化、坐标系不稳或无法确认稳定尾段时不可判通过。
+* 范围是单页单组件的几何轨迹。浏览器在 click 捕获阶段读首帧，此前的 pointerdown 效果、颜色、遮挡、业务结果不在验收范围。采样间隔内仍可能漏掉短暂变化。稳定时间不是动画结束事件，causality 始终为 UNPROVEN。
+
 ### 可选：给无文字控件添加视觉指纹
 
     node clone.mjs fingerprint reference.json preview-open reference.png > reference-visual.json

@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Motion fixture</title>
+<style>
+  #panel { width: 120px; height: 80px; background: teal; transition: transform 400ms linear; }
+  #panel.open { transform: translateX(18vw); }
+  #panel.bounce { animation: bounce 400ms linear forwards; }
+  @keyframes bounce { 60% { transform: translateX(32vw); } to { transform: translateX(18vw); } }
+</style>
+<button id="open">Open</button>
+<div id="panel"></div>
+<script>
+  document.querySelector('#open').onclick = () => {
+    const panel = document.querySelector('#panel');
+    if (location.hash === '#missing') panel.remove();
+    else if (location.hash !== '#stuck') panel.className = location.hash === '#bounce' ? 'bounce' : 'open';
+  };
+</script>

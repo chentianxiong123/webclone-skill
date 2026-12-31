@@ -1,0 +1,7 @@
+{
+  "reference": { "url": "./panel.html", "click": "#open", "watch": "#panel" },
+  "target": { "url": "./panel.html", "click": "#open", "watch": "#panel" },
+  "windowMs": 850,
+  "tolerance": 0.025,
+  "timingToleranceMs": 90
+}

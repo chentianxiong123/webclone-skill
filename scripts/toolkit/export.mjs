@@ -8,6 +8,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 // Explicit allowlist: never copy node_modules, browser profiles, captures or history.
 const files = [...new Set([
   'clone.mjs', 'scripts/toolkit/commands.mjs',
+  'scripts/ui/motion-record.mjs', 'examples/motion/recipe.json', 'examples/motion/panel.html',
   ...Object.values(commands).map((command) => command.module.slice(2)),
   ...['browser', 'bundle', 'model', 'regional-input', 'ui-graph'].map((name) => 'scripts/materials/' + name + '.mjs'),
   'contracts/ui-graph.mjs', 'scripts/ui/scene-map.mjs', 'scripts/ui/control-tracks.mjs', 'scripts/ui/layout-rules.mjs',
