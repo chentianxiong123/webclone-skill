@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout checkpoints</title>
+<style>
+  body { font: 16px system-ui; margin: 24px; }
+  button { min-height: 44px; min-width: 44px; }
+  #menu { display: none; }
+  #scaled, #fluid, #capped { display: block; box-sizing: border-box; }
+  #scaled { width: 40vw; height: 20vw; }
+  #fluid { width: calc(100vw - 48px); }
+  #capped { width: min(50vw, 500px); }
+  #floored { display: block; width: max(50vw, 200px); }
+  #rail { width: clamp(390px, 50vw, 550px); }
+  #inside { display: block; width: calc(100% - 16px); }
+  #actions { display: flex; justify-content: space-between; padding: 0 12px; }
+  #actions button { width: 64px; }
+  #tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; }
+  @media (max-width: 711px) { #tiles { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 711px) { #rail { width: 100%; } }
+  @media (max-width: 711px) { #menu { display: inline-block; } #library { display: none; } }
+  @media (max-width: 359px) { main { width: 400px; } }
+  @media (pointer: coarse) { #help { min-width: 0; min-height: 0; width: 20px; height: 20px; } }
+</style>
+<main>
+  <button id="library">Media library</button>
+  <button id="menu">Menu</button>
+  <button id="help">?</button>
+</main>
+<button id="scaled">Scale</button>
+<button id="fluid">Fluid</button>
+<button id="capped">Cap</button>
+<button id="floored">Floor</button>
+<div id="rail"><button id="inside">Inside</button></div>
+<div id="actions">
+  <button id="start">Start</button><button id="middle">Middle</button><button id="end">End</button>
+</div>
+<div id="tiles">
+  <button id="one">One</button><button id="two">Two</button><button id="three">Three</button>
+</div>

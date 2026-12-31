@@ -1,0 +1,11 @@
+{
+  "id": "materials-roundtrips",
+  "steps": [
+    { "from": "storyline.edit.materials.library", "target": "storyline.preview.open", "to": "storyline.preview" },
+    { "from": "storyline.preview", "target": "storyline.preview.close", "to": "storyline.edit.materials.library", "check": "scene-restored" },
+    { "from": "storyline.edit.materials.library", "target": "materials.local", "to": "storyline.edit.materials.local", "check": "panel-changed" },
+    { "from": "storyline.edit.materials.local", "target": "materials.library", "to": "storyline.edit.materials.library", "check": "panel-changed" },
+    { "from": "storyline.edit.materials.library", "target": "materials.memes", "to": "storyline.edit.materials.memes", "check": "panel-changed" },
+    { "from": "storyline.edit.materials.memes", "target": "materials.library", "to": "storyline.edit.materials.library", "check": "panel-changed" }
+  ]
+}

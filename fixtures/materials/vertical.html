@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Height and scroll checkpoints</title>
+<style>
+  body { margin: 0; padding-top: 80px; min-height: 2000px; }
+  button { display: block; width: 96px; height: 40px; }
+  #footer { position: fixed; bottom: 12px; right: 0; }
+  #stretch { position: fixed; top: 20px; right: 104px; height: calc(100vh - 60px); }
+  #headline, #pin { position: sticky; top: 0; }
+  #list { height: 240px; width: 158px; overflow-y: auto; margin-top: 12px; }
+  #list::before, #list::after { display: block; content: ''; height: 100px; }
+  #list::after { height: 1200px; }
+</style>
+<button id="headline">Heading</button>
+<button id="regular">Content</button>
+<div id="list"><button id="pin">Pinned</button><button id="child">Item</button></div>
+<button id="footer">Footer</button>
+<button id="stretch">Panel</button>

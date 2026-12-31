@@ -1,0 +1,22 @@
+{
+  "edit": [
+    "4 按钮 预览, Secondary Actions: Raise",
+    "11 text 镜头：2个 时长：10.0s"
+  ],
+  "preview": [
+    "0 对话框 Secondary Actions: Raise",
+    "1 text 故事线预览 00:00:00.00 00:00:10.00"
+  ],
+  "playing-1": [
+    "0 对话框 Secondary Actions: Raise",
+    "1 text 故事线预览 00:00:00.08 00:00:10.00"
+  ],
+  "playing-2": [
+    "0 对话框 Secondary Actions: Raise",
+    "1 text 故事线预览 00:00:00.12 00:00:10.00"
+  ],
+  "playing-3": [
+    "0 对话框 Secondary Actions: Raise",
+    "1 text 故事线预览 00:00:00.16 00:00:10.00"
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "side": "reference",
+  "source": {
+    "platform": "macos",
+    "adapter": "bcut-storyline-v1",
+    "origin": "com.bilibili.bcutcreator",
+    "status": "PARTIAL"
+  },
+  "evidence": [
+    {
+      "id": "run",
+      "kind": "ax-action-log",
+      "ref": "run.json",
+      "basis": "RECORDED"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "storyline.edit",
+      "label": "故事线编辑",
+      "basis": "DECLARED",
+      "evidence": []
+    },
+    {
+      "id": "storyline.preview",
+      "label": "故事线预览",
+      "basis": "DECLARED",
+      "evidence": []
+    }
+  ],
+  "components": [
+    {
+      "id": "storyline.preview.open",
+      "kind": "button",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "storyline.preview.dialog",
+      "kind": "dialog",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "storyline.preview.play",
+      "kind": "button",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "storyline.preview.timecode",
+      "kind": "output",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "initial",
+      "at": "2026-12-30T13:19:33.202Z",
+      "status": "PARTIAL",
+      "scene": "storyline.edit",
+      "observations": [
+        {
+          "id": "storyline.preview.open",
+          "basis": "OBSERVED",
+          "match": "UNIQUE",
+          "evidence": [
+            "run"
+          ]
+        }
+      ],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "open-preview-1",
+      "at": "2026-12-30T13:19:33.886Z",
+      "status": "PARTIAL",
+      "scene": "storyline.preview",
+      "observations": [
+        {
+          "id": "storyline.preview.dialog",
+          "basis": "OBSERVED",
+          "match": "UNIQUE",
+          "evidence": [
+            "run"
+          ]
+        },
+        {
+          "id": "storyline.preview.timecode",
+          "basis": "OBSERVED",
+          "match": "UNIQUE",
+          "evidence": [
+            "run"
+          ],
+          "value": {
+            "current": "00:00:00.00",
+            "total": "00:00:10.00"
+          }
+        }
+      ],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "play-preview-1",
+      "at": "2026-12-30T13:19:34.366Z",
+      "status": "PARTIAL",
+      "scene": "storyline.preview",
+      "observations": [
+        {
+          "id": "storyline.preview.dialog",
+          "basis": "OBSERVED",
+          "match": "UNIQUE",
+          "evidence": [
+            "run"
+          ]
+        },
+        {
+          "id": "storyline.preview.timecode",
+          "basis": "OBSERVED",
+          "match": "UNIQUE",
+          "evidence": [
+            "run"
+          ],
+          "value": {
+            "current": "00:00:00.05",
+            "total": "00:00:10.00"
+          }
+        }
+      ],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "play-preview-2",
+      "at": "2026-12-30T13:19:34.507Z",
+      "status": "PARTIAL",
+      "scene": "storyline.preview",
+      "observations": [
+        {
+          "id": "storyline.preview.dialog",
+          "basis": "OBSERVED",
+          "match": "UNIQUE",
+          "evidence": [
+            "run"
+          ]
+        },
+        {
+          "id": "storyline.preview.timecode",
+          "basis": "OBSERVED",
+          "match": "UNIQUE",
+          "evidence": [
+            "run"
+          ],
+          "value": {
+            "current": "00:00:00.09",
+            "total": "00:00:10.00"
+          }
+        }
+      ],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "play-preview-3",
+      "at": "2026-12-30T13:19:34.623Z",
+      "status": "PARTIAL",
+      "scene": "storyline.preview",
+      "observations": [
+        {
+          "id": "storyline.preview.dialog",
+          "basis": "OBSERVED",
+          "match": "UNIQUE",
+          "evidence": [
+            "run"
+          ]
+        },
+        {
+          "id": "storyline.preview.timecode",
+          "basis": "OBSERVED",
+          "match": "UNIQUE",
+          "evidence": [
+            "run"
+          ],
+          "value": {
+            "current": "00:00:00.13",
+            "total": "00:00:10.00"
+          }
+        }
+      ],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "play-preview-4",
+      "at": "2026-12-30T13:19:34.741Z",
+      "status": "PARTIAL",
+      "scene": "storyline.preview",
+      "observations": [
+        {
+          "id": "storyline.preview.dialog",
+          "basis": "OBSERVED",
+          "match": "UNIQUE",
+          "evidence": [
+            "run"
+          ]
+        },
+        {
+          "id": "storyline.preview.timecode",
+          "basis": "OBSERVED",
+          "match": "UNIQUE",
+          "evidence": [
+            "run"
+          ],
+          "value": {
+            "current": "00:00:00.17",
+            "total": "00:00:10.00"
+          }
+        }
+      ],
+      "evidence": [
+        "run"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "open-preview",
+      "kind": "click",
+      "target": "storyline.preview.open",
+      "before": "initial",
+      "after": "open-preview-1",
+      "execution": "COMPLETED",
+      "samples": [
+        "open-preview-1"
+      ],
+      "causality": "UNPROVEN",
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "play-preview",
+      "kind": "click",
+      "target": "storyline.preview.play",
+      "before": "open-preview-1",
+      "after": "play-preview-4",
+      "execution": "COMPLETED",
+      "samples": [
+        "play-preview-1",
+        "play-preview-2",
+        "play-preview-3",
+        "play-preview-4"
+      ],
+      "causality": "UNPROVEN",
+      "evidence": [
+        "run"
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "id": "dialog-appears",
+      "action": "open-preview",
+      "target": "storyline.preview.dialog",
+      "kind": "ax-dialog-present",
+      "expected": true,
+      "status": "PASS",
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "playback-advances",
+      "action": "play-preview",
+      "target": "storyline.preview.timecode",
+      "kind": "timecode-advances",
+      "expected": true,
+      "status": "PASS",
+      "evidence": [
+        "run"
+      ]
+    }
+  ],
+  "relations": []
+}

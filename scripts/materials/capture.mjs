@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { launchWithSystemBrowser } from '../../packages/adapter-common/src/browser-runtime.js';
 import { collectDocument } from './browser.mjs';
+import { ClickBlocked } from '../ui/hit-evidence.mjs';
 import { validateConfig, declaredRelations, checkExpectations, compareCaptures, captureFingerprints, digest } from './model.mjs';
 
 const json = (file, value) => writeFile(file, JSON.stringify(value, null, 2) + '\n');
@@ -56,7 +57,25 @@ function archiveAssets(page, out) {
   };
 }
 
-async function performAction(page, action, entities, timeout) {
+function explorationActions(branches) {
+  const actions = [], active = new Set();
+  function visit(branch) {
+    const { target, id } = branch;
+    function toggle(open) {
+      if (open) active.add(id);
+      else active.delete(id);
+      actions.push({ id: (open ? 'open-' : 'close-') + target, target, action: 'click',
+        expect: Object.fromEntries(branches.map(b => [b.id, active.has(b.id)])) });
+    }
+    toggle(true);
+    branches.filter(b => b.parent === target).forEach(visit);
+    toggle(false);
+  }
+  branches.filter(b => !b.parent).forEach(visit);
+  return actions;
+}
+
+export async function performAction(page, action, entities, timeout, guard) {
   if (action.action === 'scroll') {
     await page.evaluate(({ x, y }) => window.scrollTo({ left: x ?? 0, top: y, behavior: 'instant' }), action);
     return;
@@ -64,14 +83,54 @@ async function performAction(page, action, entities, timeout) {
   const selector = entities.find((e) => e.id === action.target).selector;
   // querySelectorAll and the handle share the same main-document/light-DOM scope
   // as the material snapshot. Reacquire for every action; never reuse stale handles.
-  const handle = await page.evaluateHandle((css) => {
+  const handle = await page.evaluateHandle(({ css, guard }) => {
     const nodes = document.querySelectorAll(css);
     if (nodes.length !== 1) throw new Error('Action selector must match exactly one node; got ' + nodes.length);
+    if (guard) {
+      const el = nodes[0], panels = document.querySelectorAll(guard.selector), panel = panels[0];
+      const visible = node => {
+        const rect = node.getBoundingClientRect();
+        return Boolean(rect.width && rect.height && node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }));
+      };
+      const details = el.matches('details:not([name]) > summary:first-child') && !el.querySelector('a,button,input,select,textarea') && el.nextElementSibling === panel;
+      const popover = el.matches('button[type=button][popovertarget]:enabled') && !el.form && el.popoverTargetAction === 'toggle' && el.popoverTargetElement === panel;
+      const aria = el.matches('button[type=button]:enabled,div[role=button],span[role=button]') && !el.form &&
+        !el.matches('[popovertarget],[disabled],[commandfor]') && !el.querySelector('a,button,input,select,textarea,[role=button]') &&
+        el.getAttribute('aria-controls') === panel?.id && el.getAttribute('aria-expanded') === String(guard.open);
+      if (location.href !== guard.url || !el.matches(guard.approved) || el.closest('a,form,[inert],[aria-disabled=true]') ||
+          (guard.identity && JSON.stringify(guard.identity) !== JSON.stringify([el.tagName, el.id, el.getAttribute('aria-label'), el.textContent])) ||
+          panels.length !== 1 || !visible(el) || (guard.parentSelector && !el.closest(guard.parentSelector)) ||
+          !(guard.mode === 'details' ? details && el.parentElement.open === guard.open :
+            guard.mode === 'popover' ? popover && panel.matches(':popover-open') === guard.open :
+            guard.mode === 'aria' && aria && visible(panel) === guard.open)) {
+        throw new Error('Toggle target or state changed before input');
+      }
+    }
     return nodes[0];
-  }, selector);
+  }, { css: selector, guard });
   try {
     const element = handle.asElement();
     if (!element) throw new Error('Action target is not an element');
+    if (guard && ['click', 'scrollIntoView'].includes(action.action)) {
+      const reason = await page.evaluate(({ el, rect, scroll }) => {
+        const r = el.getBoundingClientRect();
+        if (!el.isConnected || (rect && ['x', 'y', 'width', 'height'].some(k => r[k] !== rect[k]))) return 'MOVED';
+        if (el.matches(':disabled') || el.closest('[aria-disabled=true]')) return 'DISABLED';
+        if (el.closest('[inert]')) return 'INERT';
+        if (document.querySelector('dialog:modal') && !el.closest('dialog:modal')) return 'MODAL_BACKGROUND';
+        if (getComputedStyle(el).pointerEvents === 'none') return 'POINTER_EVENTS_NONE';
+        if (scroll) {
+          el.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' });
+          return null;
+        }
+        const x = r.left + r.width / 2, y = r.top + r.height / 2;
+        if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return 'OFFSCREEN';
+        const stack = document.elementsFromPoint(x, y);
+        if (stack[0] && el.contains(stack[0]) && stack[0].closest('button,a[href],input,select,textarea,summary,[role=button],[role=tab],[role=menuitem]') === el) return null;
+        return stack.includes(el) ? 'COVERED' : 'CLIPPED';
+      }, { el: element, rect: guard.rect, scroll: action.action === 'scrollIntoView' });
+      if (reason) throw new ClickBlocked(reason);
+    }
     if (action.action === 'hover') await element.hover({ timeout });
     else if (action.action === 'click') await element.click({ timeout });
     else if (action.action === 'focus') await element.focus();
@@ -91,6 +150,7 @@ async function waitForExpected(page, entities, expected, timeout) {
         const el = matches[0], rect = el.getBoundingClientRect();
         let visible = Boolean(rect.width && rect.height);
         for (let p = el; p; p = p.parentElement) {
+          if (p.matches('details:not([open])') && p !== el && !p.querySelector(':scope > summary')?.contains(el)) return false === wanted;
           const cs = getComputedStyle(p);
           if (cs.display === 'none' || ['hidden', 'collapse'].includes(cs.visibility) || Number(cs.opacity) === 0) visible = false;
         }
@@ -104,6 +164,8 @@ async function waitForExpected(page, entities, expected, timeout) {
 
 export async function captureMaterials(config, output, options = {}) {
   validateConfig(config);
+  if (options.explore !== undefined && (!options.discoverControls || typeof options.explore !== 'string' || !options.explore.trim())) throw new Error('Exploration requires URL discovery and a trigger selector');
+  if (options.discoverControls && (config.entities.length || config.actions?.length)) throw new Error('Automatic control discovery requires empty entities and actions');
   const out = resolve(output);
   // Refuse nonempty destinations rather than mixing or overwriting evidence runs.
   await mkdir(out, { recursive: true });
@@ -137,14 +199,32 @@ export async function captureMaterials(config, output, options = {}) {
     await json(join(out, 'transitions.json'), transitions);
     await json(join(out, 'manifest.json'), manifest);
   };
-  const capture = async (id) => {
+  const capture = async (id, opened) => {
     const dir = join(out, 'captures', id);
     await mkdir(dir);
     const startedAt = new Date().toISOString();
     const data = await page.evaluate(collectDocument, {
-      entities: config.entities, maxNodes: config.maxNodes ?? 15000, maxDepth: config.maxDepth ?? 80,
+      entities: config.entities, discoverControls: options.discoverControls && (id === '000-initial' || Boolean(opened)),
+      opened, frame: id, knownBranches: manifest.branches, explore: options.explore, maxNodes: config.maxNodes ?? 15000, maxDepth: config.maxDepth ?? 80,
       maxTextLength: config.maxTextLength ?? 2000, maxCssBytes: config.maxCssBytes ?? 1000000,
     });
+    if (data.controls) {
+      const recipe = { ...config, entities: data.controls, actions: [] };
+      if (options.explore) {
+        manifest.branches = [...(manifest.branches ?? []), ...data.branches];
+        if (!manifest.branches.length) manifest.issues.push({ type: 'no-branches', message: 'No eligible closed toggles matched the selector' });
+        recipe.actions = explorationActions(manifest.branches);
+        manifest.coverage.requestedActions = recipe.actions.length;
+        config = recipe;
+      }
+      validateConfig(recipe);
+      // A generic recipe replay would lack the live exploration guards.
+      await json(join(out, 'recipe.json'), { ...recipe, actions: [] });
+      await json(join(out, 'entities.json'), data.controls.map(({ selector, ...control }) => ({
+        ...control, locator: { selector, document: 'main', tree: 'light-dom' }, basis: 'INFERRED',
+      })));
+      manifest.limits.automaticComponentDiscovery = options.explore ? 'initial-and-opened-panel-controls' : 'visible-control-candidates-only';
+    }
     const screenshot = 'captures/' + id + '/screenshot.png';
     // Hiding carets can leave empty style attributes on inputs and contaminate
     // later DOM diffs. Keep native carets/animations for first-hand observation.
@@ -193,31 +273,47 @@ export async function captureMaterials(config, output, options = {}) {
     }
     await page.waitForTimeout(settleMs);
     let previous = await capture('000-initial');
-    for (const [index, action] of (config.actions ?? []).entries()) {
+    // Opening a panel can insert new children before its pending close action.
+    for (let index = 0; index < (config.actions?.length ?? 0); index++) {
+      const action = config.actions[index];
       const id = String(index + 1).padStart(3, '0') + '-' + action.id;
       const record = { id: action.id, action: action.action, ...(action.target ? { target: action.target } : {}),
         ...(action.key ? { key: action.key } : {}), ...(action.action === 'scroll' ? { x: action.x ?? 0, y: action.y } : {}),
         ...(action.action === 'fill' ? { valueLength: action.value.length, inputLogging: 'VALUE_OMITTED' } : {}), startedAt: new Date().toISOString(), before: previous.id };
       await appendFile(join(out, 'actions.jsonl'), JSON.stringify({ ...record, phase: 'STARTED' }) + '\n');
       let execution = 'COMPLETED', error, waitError;
+      const branch = manifest.branches?.find(b => b.target === action.target);
       try {
-        await performAction(page, action, config.entities, timeout);
+        if (options.explore && !branch) throw new Error('Missing exploration branch');
+        await performAction(page, action, config.entities, timeout, branch && {
+          ...branch, approved: options.explore, url: new URL(config.url).href, open: !action.expect[branch.id],
+          parentSelector: manifest.branches.find(b => b.target === branch.parent)?.selector,
+        });
         waitError = await waitForExpected(page, config.entities, action.expect, timeout);
         await page.waitForTimeout(settleMs);
         manifest.coverage.completedActions += 1;
       } catch (failure) { execution = 'BLOCKED'; error = errorText(failure); }
+      const next = await capture(id, branch && action.expect[branch.id] && !waitError && !error ? branch : undefined);
+      if (execution === 'COMPLETED' && branch?.mode === 'aria') {
+        const trigger = next.observations[branch.target]?.attrs;
+        const panel = next.observations[branch.id]?.attrs;
+        if (!panel?.id || trigger?.['aria-controls'] !== panel.id || trigger?.['aria-expanded'] !== String(action.expect[branch.id])) {
+          waitError ??= 'ARIA toggle state or association disagrees with captured panel';
+        }
+      }
       await appendFile(join(out, 'actions.jsonl'), JSON.stringify({ ...record, phase: 'FINISHED', completedAt: new Date().toISOString(), execution, ...(error ? { error } : {}), ...(waitError ? { waitError } : {}) }) + '\n');
-      const next = await capture(id);
       const expectation = execution === 'BLOCKED' ? { status: 'BLOCKED', checks: [] } : checkExpectations(next.observations, action.expect);
       if (waitError && expectation.status === 'PASS') expectation.status = 'BLOCKED';
       const transition = { id: action.id, before: previous.id, after: next.id, execution, observation: compareCaptures(previous, next), expectation,
         ...(action.expect ? { expectedVisibility: action.expect } : {}), ...(error ? { error } : {}), ...(waitError ? { waitError } : {}) };
       transitions.push(transition);
       manifest.transitions.push({ id: action.id, before: previous.id, after: next.id, execution, expectation: expectation.status });
+      const navigated = options.explore && next.context.url !== previous.context.url;
+      if (navigated) manifest.issues.push({ type: 'navigation', message: 'URL changed after ' + action.id });
       previous = next;
       await persist();
       // A failed action invalidates the remainder of this sequential recipe.
-      if (execution === 'BLOCKED') break;
+      if (execution === 'BLOCKED' || navigated || (options.explore && expectation.status !== 'PASS')) break;
     }
     manifest.status = manifest.coverage.completedActions !== manifest.coverage.requestedActions ? 'BLOCKED'
       : manifest.captures.some((c) => c.status === 'PARTIAL') || transitions.some((t) => ['FAIL', 'BLOCKED'].includes(t.expectation.status)) ? 'PARTIAL' : 'COMPLETE';

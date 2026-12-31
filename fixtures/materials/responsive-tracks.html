@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Responsive control tracks</title>
+<style>
+  button { width: 100px; height: 44px; }
+  nav { display: flex; }
+  #more { display: none; }
+  @media (max-width: 1100px) { nav { flex-direction: column; } }
+  @media (max-width: 800px) { #library span { display: none; } }
+  @media (max-width: 500px) { #library { display: none; } #more { display: block; } }
+</style>
+<nav>
+  <button data-ui-goal="library" id="library" aria-label="Library"><svg width="16" height="16" aria-hidden="true"><rect width="16" height="16"/></svg><span>Library</span></button>
+  <button id="more" aria-expanded="false" aria-controls="tools">More</button>
+  <button>Details</button>
+  <button>Details</button>
+</nav>
+<div id="tools" hidden><button data-ui-goal="library" role="menuitem">Browse media</button></div>
+<script>
+  const more = document.querySelector('#more');
+  const tools = document.querySelector('#tools');
+  more.onclick = () => {
+    tools.hidden = !tools.hidden;
+    more.setAttribute('aria-expanded', String(!tools.hidden));
+  };
+</script>

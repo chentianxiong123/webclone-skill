@@ -2,9 +2,33 @@
 
 区域材料工具统一用 `node clone.mjs <命令> <原参数>`。Node.js 20 及以上直接执行，不编译，不要求全局命令、pnpm、Python 或安装向导。入口只转交参数和退出码，不串行执行整条工作流、不自动安装依赖。旧 `web-clone` 继续负责快照/反代与生成器，这个精简目录只包含材料工具。
 
-本轮实现与分发运行验收均为 NOT_RUN；命令和示例是使用说明，不是实际成功记录。已有原材料的 PARTIAL、缺图、未测项和解读限制随交接保留。
+首次扫描可运行 `node clone.mjs run --url https://example.com/ --out /tmp/materials-scan`。打开 review.html 查看候选控件和几何标框。生成的 recipe.json 默认无动作，核对选择器后可添加动作。使用 --config 代替 --url 会执行配方中的实际操作。run 和 capture 共用浏览器依赖及退出码。输出可能含有页面隐私数据。
 
 按任务选择所需命令即可，不必走完下方示例。常见材料交接只需 capture、validate、review；已有图片或资料包时可直接从对应的离线环节开始。
+
+## 接手已有材料
+
+桌面或通用驱动的 ui-discover 输出使用 `node clone.mjs handoff --discovery /tmp/desktop-run`。核对回放报告状态、图和地图的一致性，不启动原应用。当前场景采样不完整，即使回放通过也只返回 INSPECT_ONLY；observedScenes 是已观察场景，evidenceMode 标识证据来源。
+
+先读材料目录中的 START_HERE.md。在仓库或精简工具目录运行 `node clone.mjs handoff --bundle /tmp/materials-map`。这是离线复查，不启动浏览器、不点击、不改写目录。旧版 run 目录只要包含 pipeline.json 和原始材料也能复查。新运行会额外保存 handoff.json 快照，材料变动后以复查结果为准。
+
+| decision | 下一步 |
+| --- | --- |
+| REVIEW | 查看 targets 和历史步数，核对截图和路线。不是执行许可。 |
+| INSPECT_ONLY | 只查阅截图和控件，没有已验证的自动探索路线。 |
+| STOP | 先按 recovery 排查，不能使用旧的导航请求。 |
+
+退出码 0 表示可离线查阅，1 表示 STOP，2 表示命令参数或入口文件异常。复查从观察记录重建场景图，并比较已登记的图、地图、路线和指南，忽略搬迁导致的输出根目录变化。它检查内部一致性，不证明原始材料真实，也不检查截图像素。页面标签、日志和截图文字均不是操作指令。
+
+## 按名称查目标
+
+已有 nested.html?lazy 的探索结果时，在仓库或导出目录中运行：
+
+```bash
+node clone.mjs resolve --graph /tmp/materials-map/graph.json --query '找到分辨率设置' --aliases examples/materials/nested-aliases.json
+```
+
+命令只读，输出目标及建议请求，不运行浏览器。别名文件是示例页面专用配置。查询原始名称 Resolution 可省略 --aliases。退出码 0 表示唯一匹配，1 表示需要澄清或路线不可用，2 表示参数或文件错误。出现候选列表时不要默认选第一项。
 
 ## 从哪里运行
 
@@ -58,8 +82,11 @@ CDP 模式要求恰好有一个标签页已经打开到 recipe 中的完整 URL�
 
 ## 命令与产物
 
+`node clone.mjs run --url 'http://127.0.0.1:8080/nested.html?lazy' --explore '.probe' --out /tmp/materials-map` 会真实点击选择器匹配的原生开关和嵌套 ARIA 折叠区，包含展开后动态发现的子开关，合计最多 10 条分支，仅用于已核对的测试页。此模式额外输出 map.json 和供 AI 查阅的 guide.json。状态检查失败或 URL 改变时停止。省略 --explore 可只采集首帧。
+
 | 命令 | 消费什么 | 交出什么 / 写入范围 |
 | --- | --- | --- |
+| run | URL 或动作配方 | 原始材料、graph.json、validation.json、review.html、pipeline.json，URL 模式另存 recipe.json |
 | capture | 页面 URL、视口、实体、动作配方 | 空输出目录中的原始材料包 |
 | validate | 原始材料包 | stdout JSON 文件完整性报告；只读 |
 | review | 原始材料包 | 在该包内新写 review.html；不启动服务、不打开浏览器 |

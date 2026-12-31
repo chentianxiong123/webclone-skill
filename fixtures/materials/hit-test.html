@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pointer checkpoints</title>
+<style>
+  button, .row { display: block; width: 120px; height: 40px; }
+  .row { position: relative; }
+  .mask { position: absolute; inset: 0; background: #444; }
+  #half { left: 40%; }
+  #edge { left: 4px; }
+  #decor, #ignored { pointer-events: none; }
+  #clip { height: 12px; overflow: hidden; }
+  #below { margin-top: 1000px; }
+</style>
+<div class="row"><button id="covered">Covered</button><div class="mask" role="dialog" id="overlay"></div></div>
+<div class="row"><button id="partial">Partial</button><div class="mask" id="half"></div></div>
+<div class="row"><button id="thin">Thin</button><div class="mask" id="edge"></div></div>
+<div class="row"><button id="clear"><span>Clear</span></button><div class="mask" id="decor"></div></div>
+<button disabled id="disabled">Disabled</button>
+<button aria-disabled="true" id="aria">Unavailable</button>
+<button inert id="inert">Inert</button>
+<button id="ignored">Ignored</button>
+<div id="clip"><button id="clipped">Clipped</button></div>
+<button id="below">Below</button>
+<dialog id="modal"><button id="inside">Inside</button></dialog>
+<script>
+  if (matchMedia('(pointer: coarse)').matches) document.querySelector('#modal').showModal();
+  document.addEventListener('click', event => document.body.dataset.clicked = event.target.closest('button')?.id || 'mask');
+</script>

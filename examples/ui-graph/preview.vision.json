@@ -1,0 +1,18 @@
+{
+  "d140ec3ff06d8a84469264401df0580b2f3240fcce5ca3506a54aa734aa8409a": [
+    {"name":"标题栏","box":[0,0,474,40],"split":false,"confidence":0.98},
+    {"name":"预览画布","box":[13,40,461,275],"split":false,"confidence":0.98},
+    {"name":"播放控制条","box":[10,280,464,318],"split":true,"confidence":0.94},
+    {"name":"时间线","box":[13,318,461,400],"split":true,"confidence":0.94}
+  ],
+  "a76b0d5d0c650e164e976fba083606943f9bc91c8588e7615afe3b1427e61b12": [
+    {"name":"当前时间","box":[9,36,196,70],"split":false,"confidence":0.98},
+    {"name":"总时长","box":[259,36,453,70],"split":false,"confidence":0.98},
+    {"name":"疑似指针遮挡","box":[620,28,672,86],"split":false,"confidence":0.54}
+  ],
+  "533e5052b6dc6312d808c01fbb06bf615413e84b9797ea81caead633e86d658b": [
+    {"name":"场景1","box":[11,5,144,64],"split":false,"confidence":0.98},
+    {"name":"片段边框","box":[33,70,1248,217],"split":false,"confidence":0.93},
+    {"name":"播放头","box":[76,75,82,213],"split":false,"confidence":0.89}
+  ]
+}

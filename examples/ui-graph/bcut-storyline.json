@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "side": "reference",
+  "source": { "platform": "macos", "adapter": "manual-notes", "origin": "Bcut", "status": "NEEDS_REPLAY" },
+  "evidence": [
+    { "id": "notes", "kind": "historical-note", "ref": "../../references/ui-graph.md#desktop-example", "basis": "HISTORICAL" }
+  ],
+  "scenes": [
+    { "id": "storyline.edit", "label": "故事线编辑", "basis": "INFERRED", "evidence": ["notes"] },
+    { "id": "storyline.preview", "label": "整条故事线预览", "basis": "INFERRED", "evidence": ["notes"] }
+  ],
+  "components": [
+    { "id": "storyline.preview.open", "kind": "button", "label": "预览", "locators": [], "evidence": ["notes"] },
+    { "id": "storyline.preview.dialog", "kind": "dialog", "locators": [], "evidence": ["notes"] },
+    { "id": "storyline.preview.play", "kind": "button", "label": "播放", "parent": "storyline.preview.dialog", "locators": [], "evidence": ["notes"] },
+    { "id": "storyline.preview.timecode", "kind": "output", "parent": "storyline.preview.dialog", "locators": [], "evidence": ["notes"] }
+  ],
+  "relations": [
+    { "from": "storyline.preview.open", "to": "storyline.preview.dialog", "type": "opens", "basis": "INFERRED", "evidence": ["notes"] }
+  ],
+  "snapshots": [
+    { "id": "planned-edit", "scene": "storyline.edit", "status": "NEEDS_REPLAY", "space": null, "evidence": ["notes"], "observations": [] },
+    { "id": "planned-preview", "scene": "storyline.preview", "status": "NEEDS_REPLAY", "space": null, "evidence": ["notes"], "observations": [] }
+  ],
+  "actions": [
+    { "id": "open-preview", "kind": "click", "target": "storyline.preview.open", "before": "planned-edit", "after": null, "expectedScene": "storyline.preview", "execution": "NOT_RUN", "causality": "UNKNOWN", "evidence": ["notes"] },
+    { "id": "play-preview", "kind": "click", "target": "storyline.preview.play", "before": "planned-preview", "after": null, "execution": "NOT_RUN", "causality": "UNKNOWN", "evidence": ["notes"] }
+  ],
+  "assertions": [
+    { "id": "dialog-appears", "action": "open-preview", "target": "storyline.preview.dialog", "kind": "visible", "expected": true, "status": "NOT_RUN", "evidence": ["notes"] },
+    { "id": "playback-advances", "action": "play-preview", "target": "storyline.preview.timecode", "kind": "timecode-advances", "expected": true, "status": "NOT_RUN", "evidence": ["notes"] }
+  ]
+}

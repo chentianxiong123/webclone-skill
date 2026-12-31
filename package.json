@@ -33,6 +33,7 @@
     "test:e2e:regression": "bash scripts/e2e-regression-check.sh",
     "test:capabilities": "node --test scripts/js/validate-extraction.test.mjs scripts/js/browser-runtime.test.mjs scripts/js/extract-links.test.mjs scripts/js/extract-page.test.mjs scripts/wrappers/wrappers.test.mjs scripts/lib/capability-catalog.test.mjs scripts/plan/validate.test.mjs scripts/materials/materials.test.mjs scripts/materials/bundle.test.mjs",
     "materials:capture": "node scripts/materials/capture.mjs",
+    "materials:run": "node scripts/materials/run.mjs",
     "materials:validate": "node scripts/materials/validate.mjs",
     "materials:review": "node scripts/materials/review.mjs",
     "materials:regions": "node scripts/materials/regions.mjs",
@@ -40,7 +41,7 @@
     "materials:subset": "node scripts/materials/subset.mjs",
     "materials:states": "node scripts/materials/states.mjs",
     "materials:state-interpret": "node scripts/materials/state-interpretation.mjs",
-    "test:materials": "node --test scripts/materials/materials.test.mjs scripts/materials/bundle.test.mjs",
+    "test:materials": "node --test scripts/materials/materials.test.mjs scripts/materials/bundle.test.mjs scripts/materials/run.test.mjs",
     "plan:validate": "node scripts/plan/validate.mjs",
     "test:plan": "node --test scripts/plan/validate.test.mjs",
     "capabilities:validate": "node scripts/capabilities.mjs validate",
@@ -54,7 +55,9 @@
     "test:audit:advanced": "node --test scripts/audit/advanced.test.mjs",
     "test:audit:visual": "python3 -m unittest discover -s scripts/audit -p test_visual_board.py",
     "flat:stage": "node scripts/flatten-staging.mjs",
-    "materials:state-verify": "node scripts/materials/state-verification.mjs"
+    "materials:state-verify": "node scripts/materials/state-verification.mjs",
+    "ui:discover": "node scripts/ui-discover.mjs",
+    "test:ui": "node --test scripts/ui-discover.test.mjs scripts/ui/*.test.mjs scripts/desktop/*.test.mjs scripts/recognition/*.test.mjs scripts/materials/bundle.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

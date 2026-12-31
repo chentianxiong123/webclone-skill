@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Nested controls</title>
+<style>
+  body { font: 18px system-ui; margin: 48px; color: #192d39; }
+  section { padding: 16px; margin: 12px; border-left: 3px solid #249c87; }
+  button, [role=button] { font: inherit; background: #edf5f4; padding: 8px 16px; border: none; cursor: pointer; width: fit-content; }
+</style>
+<h1>Video settings</h1>
+<button class="probe" type="button" aria-controls="video" aria-expanded="false">Video</button>
+<section hidden id="video">
+  <div id="advanced" class="probe" role="button" tabindex="0" aria-controls="quality" aria-expanded="false">Quality</div>
+  <section hidden id="quality">
+    <details><summary class="probe">Resolution</summary><p>1920 x 1080</p></details>
+  </section>
+  <button class="probe" type="button" onclick="throw Error('Unexpected export')">Export</button>
+</section>
+<button class="probe" type="button" aria-controls="duplicate" aria-expanded="false" onclick="throw Error('Ambiguous')">Invalid</button>
+<div hidden id="duplicate"></div><div hidden id="duplicate"></div>
+<script>
+  const lazy = location.search === '?lazy';
+  const children = new Map(['video', 'quality'].map(id => [id, [...document.getElementById(id).children]]));
+  for (const trigger of document.querySelectorAll('[aria-controls]:not([onclick])')) {
+    trigger.onclick = () => {
+      const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+      if (location.search === '?stuck' && panel.id === 'quality' && !panel.hidden) return;
+      trigger.setAttribute('aria-expanded', String(panel.hidden));
+      panel.hidden = !panel.hidden;
+      if (lazy) panel.replaceChildren(...(panel.hidden ? [] : children.get(panel.id)));
+      if (location.search === '?stale' && panel.hidden) trigger.setAttribute('aria-expanded', 'true');
+      if (location.search === '?retarget') document.querySelector('#advanced').setAttribute('aria-controls', 'video');
+      if (location.search === '?mismatch') document.querySelector('#advanced').setAttribute('aria-expanded', 'true');
+    };
+  }
+  if (lazy) for (const id of children.keys()) children.get(id).forEach(child => child.remove());
+</script>

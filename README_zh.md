@@ -1,10 +1,17 @@
 # webclone-skill
 
+[跨平台 UI 自动化指导书](references/ui-automation-zh.md)：公共执行器、平台驱动、应用适配、桌面实机验收和场景图回放。
+
 直接从 `node clone.mjs --help` 开始。[简单材料入口](references/lightweight-toolkit.md)无需构建，可导出为可复制的精简目录；离线 JSON 工具只需 Node，采集和 PNG 切片各自在使用时才需要额外依赖。不提供安装向导，不自动下载依赖。运行验收仍为 NOT_RUN。
 
 区域工作按[产物交接环节](references/region-workflow.md)独立进行：切片、DOM/样式子包、单帧/跨状态解读、实现简报和目标验收记录。新增区域能力仍未运行验证；它们提供材料与说明，不代替 agent 调度或自动宣布复刻通过。
 
 当前优先取得**第一手界面原材料**，目标源码生成放到后面。[材料采集](references/materials.md)将结构、样式、截图、资源及操作关联状态保存为可移动文件包。源码工作区执行 `node scripts/materials/capture.mjs --config recipe.json --out /tmp/materials-run`；agent 调度由外部系统负责。
+
+[跨平台 UI 图 v1](references/ui-graph.md)把场景、组件、坐标、动作和验收结果放到同一数据契约中。现有 Web 材料包可转换为第一种输入；仓库附有必剪故事线的待复验桌面样例。
+
+
+两张截图即可运行 `node scripts/ui-graph.mjs changes before.png after.png`。已有场景图时，用 `node scripts/ui-graph.mjs analyze graph.json <截图根目录>` 逐动作定位变化区域和关联控件。无需应用专用模板，详见[输入要求和结果说明](references/ui-graph.md#template-free-change-recognition)。
 
 功能清单、验证边界和未完成工作见[能力地图](references/capability-map.md)。当前对齐主流程使用 Node；已退役的 Python 聚合入口和平台同步入口不属于运行链路。
 
@@ -30,12 +37,40 @@ node scripts/audit/capture.mjs --config /path/audit.json --out /path/evidence/ru
 
 输出数字误差、同状态物理截图、JSON 报告和查看器。此路径验证视口变化及已配置的真实交互；原生缩放和真实账号分别验收。现有工具问题、已修项和下一步见[整理反馈](references/toolkit-review.md)。旧 states-capture 已停用，改走状态配方。
 
+## 通用场景探索入口
+
+已绑定的 Web、桌面或其他宿主都可以复用同一个探索入口。宿主只需提供 `driver`，应用只需提供 `adapter`，每次使用一个新的输出目录：
+
+```bash
+node scripts/ui-discover.mjs \
+  --adapter /path/to/adapter.mjs \
+  --driver /path/to/bound-driver.mjs \
+  --out /tmp/ui-run-001 \
+  --depth 2 --limit 4 --samples 3
+```
+
+它会把探索、覆盖率、场景用例、回归执行、场景图、地图和报告串起来。CLI 不发现窗口、不发送全局输入，也不启动目标应用；这些权限留在外部宿主。
+
+驱动最低只需实现 `read()` 和 `click(locator)`。截图、悬停、输入、按键、等待稳定和释放资源都是显式可选能力；用 `capabilities` 数组声明的子集会在装配阶段校验，不能把未实现的桌面或视觉能力伪装成可用。
+
 ## 快速开始
 
 ```bash
 # 材料工具：Node >=20，帮助和离线 JSON 整理无需安装
 node clone.mjs --help
 node clone.mjs validate --bundle /path/to/materials
+
+# 自动列出候选控件，生成 review.html、graph.json 和无动作的 recipe.json
+node clone.mjs run --url https://example.com/ --out /tmp/materials-scan
+
+# 在自己的测试页实际点击指定的原生开关或嵌套 ARIA 折叠区，生成 map.json
+node clone.mjs run --url http://127.0.0.1:8080/toggles.html --explore '.probe' --out /tmp/materials-map
+
+# AI 接手：先看材料目录的 START_HERE.md，再离线复查，不会点击
+node clone.mjs handoff --bundle /tmp/materials-map
+
+# 执行已核对的配方，包含其中指定的页面操作
+node clone.mjs run --config /path/to/recipe.json --out /tmp/materials-run
 
 # 可选：只导出材料工具到仓库外的新目录
 node clone.mjs export --out /tmp/webclone-tools

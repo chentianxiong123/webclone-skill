@@ -1,0 +1,7 @@
+{
+  "id": "preview-roundtrip",
+  "steps": [
+    { "from": "storyline.edit.materials.library", "target": "storyline.preview.open", "to": "storyline.preview", "samples": 3 },
+    { "from": "storyline.preview", "target": "storyline.preview.close", "to": "storyline.edit.materials.library", "samples": 3 }
+  ]
+}

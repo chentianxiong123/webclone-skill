@@ -9,10 +9,13 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const files = [...new Set([
   'clone.mjs', 'scripts/toolkit/commands.mjs',
   ...Object.values(commands).map((command) => command.module.slice(2)),
-  ...['browser', 'bundle', 'model', 'regional-input'].map((name) => 'scripts/materials/' + name + '.mjs'),
+  ...['browser', 'bundle', 'model', 'regional-input', 'ui-graph'].map((name) => 'scripts/materials/' + name + '.mjs'),
+  'contracts/ui-graph.mjs', 'scripts/ui/scene-map.mjs', 'scripts/ui/control-tracks.mjs', 'scripts/ui/layout-rules.mjs',
+  'scripts/materials/session.mjs', 'scripts/ui/session.mjs', 'scripts/ui/scenario.mjs',
+  'scripts/ui/explore.mjs', 'scripts/ui/driver-capabilities.mjs', 'scripts/ui/hit-evidence.mjs',
   'packages/adapter-common/src/browser-runtime.js',
   ...['region-dom-binding', 'region-interpretation', 'region-state-plan', 'region-state-interpretation', 'region-state-verification'].map((name) => 'contracts/' + name + '.schema.json'),
-  'examples/materials/recipe.json', 'examples/materials/regions.json',
+  'examples/materials/recipe.json', 'examples/materials/regions.json', 'examples/materials/nested-aliases.json',
   'references/lightweight-toolkit.md', 'LICENSE',
 ])];
 

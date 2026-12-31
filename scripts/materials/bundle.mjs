@@ -124,6 +124,12 @@ export async function inspectBundle(directory) {
     }
   }
   const captureData = new Map();
+  const firstSeen = new Map();
+  for (const entity of data.entities) {
+    if (entity?.firstSeen === undefined) continue;
+    if (entity.basis !== 'INFERRED' || !captureIds.has(entity.firstSeen)) issue('ENTITY', manifest.files.entities, 'Invalid firstSeen: ' + entity.id);
+    firstSeen.set(entity.id, entity.firstSeen);
+  }
   for (const capture of manifest.captures) {
     if (!object(capture) || !object(capture.files)) { issue('SCHEMA', 'manifest.json', 'Capture needs files'); continue; }
     const sample = { meta: capture };
@@ -163,7 +169,14 @@ export async function inspectBundle(directory) {
       if (!observation.error && (!Number.isInteger(observation.count) || observation.count < 0)) issue('OBSERVATION', capture.files.observations, 'Invalid count: ' + id);
       if (observation.count === 1 && (!rect(observation.rect) || typeof observation.visible !== 'boolean')) issue('OBSERVATION', capture.files.observations, 'Missing visibility/geometry: ' + id);
     }
-    for (const id of entityIds) if (!own(observations, id)) issue('OBSERVATION', capture.files.observations, 'Missing entity observation: ' + id);
+    for (const id of entityIds) {
+      const start = firstSeen.get(id);
+      if (start && !captureData.has(start)) {
+        if (own(observations, id)) issue('OBSERVATION', capture.files.observations, 'Observation before discovery: ' + id);
+      } else if (!own(observations, id) || (start === capture.id && observations[id]?.count !== 1)) {
+        issue('OBSERVATION', capture.files.observations, 'Missing entity observation: ' + id);
+      }
+    }
     if (!object(dom.limits) || !Array.isArray(dom.gaps) || stylesheets.some((s) => !object(s) || !Array.isArray(s.rules) || !['CAPTURED', 'UNAVAILABLE', 'TRUNCATED'].includes(s.status))) issue('SCHEMA', capture.id, 'Malformed capture limits/gaps/stylesheets');
     else {
       const incomplete = Object.values(dom.limits).some(Boolean) || dom.gaps.length || Object.values(observations).some((o) => o?.error || o?.count > 1) || stylesheets.some((s) => s.status !== 'CAPTURED');

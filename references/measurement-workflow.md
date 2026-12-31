@@ -74,6 +74,79 @@ node scripts/audit/capture.mjs --config /path/audit.json \
 
 ## 视口与断点
 
+运行 `node clone.mjs responsive --url http://127.0.0.1:8080/responsive.html --out /tmp/layout-check`。输出目录必须不存在。只读测试页在 fixtures/materials 下。查看 responsive.json 和编号截图。退出码 0 表示完成采样无告警，1 表示需复核，2 表示运行失败。
+
+- 桌面：同页从 1440 到 320 CSS px 分档缩窄，高度固定 900，再回到 1440。按控件身份、角色、标签、可见文字和相邻控件纵向重叠关系的变化，对最多四个区间二分补点至相邻像素。结果只代表观察到的切换，不等于枚举所有 CSS 断点。
+- 移动模拟：独立 Chromium 上下文，DPR 2，启用移动视口和触控能力，390×844 → 844×390 → 390×844。记录视口、文档横向溢出、控件矩形和往返差异。小于 24 CSS px 的目标仅提示复核，不直接判定可用性失败。
+- 边界：主文档可见与隐藏候选各最多 300 个，等待 120 ms。连续缩放、两个采样点之间短暂出现的变化、延迟挂载都可能漏检。没有模拟手机 UA、真实设备旋转、键盘、安全区或手势。
+
+### 遮挡、弹窗与候选点击点
+
+先看 hitTesting.counts。计数单位是每帧的控件观测次数，同一个按钮会重复出现。状态 SAMPLED 只说明采样完成。弹窗遮住背景、滚动区裁剪子项都可能符合设计，命中统计独立于全局告警。按 tracks 的帧号和控件索引查 frames[].controls[].hit。
+
+浏览器按控件矩形横纵各 20%、50%、80% 的交点采样，先检查中心。hits 统计最上层元素属于目标控件的点，图标等普通子元素也算命中。covered 表示目标仍在该点的命中栈中，但上方元素拦截指针。blocker 给出第一个拦截点和元素。outside 表示采样点在视口外。misses 表示视口内未命中且缺少直接遮挡证据，可能来自裁剪、异形边界等因素。
+
+首轮九点全漏且控件与视口相交时，对允许操作的候选补采。先尝试首个遮挡矩形与控件边界之间的中点，再探测视口内交集的边缘和内部间隙。最多补 16 点，首次命中就停止。hit.samples 记录实际采样点数，hitTesting.refined 和 recovered 分别统计补采次数和补采成功的控件观测次数。补采后命中比例不能用来估算可点击面积。
+
+- HIT、PARTIAL 分别表示全中和部分命中。point 是第一个命中点的视口 CSS 坐标。移动模拟中不要直接当作物理截图像素使用。
+- COVERED、NO_HIT、OFFSCREEN 均无命中点。只有 COVERED 有其他元素拦截的直接证据。有限采样可能遗漏狭窄区域。
+- DISABLED、INERT、POINTER_EVENTS_NONE、MODAL_BACKGROUND 均不输出候选点。原生禁用和 aria-disabled 都按禁用处理。只有原生模态对话框触发背景限制，单独声明 aria-modal 时仍需结合命中结果判断。
+
+hit.layer 和 hit.blocker.layer 索引同帧 layers，-1 表示未关联到已记录的弹窗。列表按 DOM 顺序记录对话框和已打开的 popover。跨层叠上下文比较 zIndex 不能确定遮挡顺序，优先查看具体点的 blocker。透明且允许指针穿透的遮罩可能影响画面，需另看截图。
+
+候选点只适用于当前帧。滚动、弹窗或布局改变后需要重新测量。responsive 不派发点击，actionsVerified 保持 false。fixtures/materials/hit-test.html 的独立测试会在新页面点击局部遮挡按钮的中心和候选点，核对实际事件接收者。
+
+### 桌面命中接口
+
+macOS 的 axDriver(app, { queryPoints }) 仅在宿主提供 queryPoints 时声明 hitTest 能力。传入 driver.hitTest({ index, rect, windowSize })，矩形和窗口尺寸使用同一窗口内的逻辑坐标。宿主收到 queryPoints(app, { index, points })，需对同一份最新辅助功能树确认目标身份，返回目标 enabled 布尔值和与 points 等长、同序的 indices。每项填写命中控件索引，未知填 null。布局变化或索引失效时返回空结果，适配器将报告 INCONCLUSIVE。
+
+桌面一次查询最多 21 个窗口内采样点，复用 Web 的命中状态分类。不同控件索引表示该点落到别的控件，不能据此还原窗口层叠次序。当前仓库用模拟宿主验证接口，实际系统命中仍依赖外部宿主绑定。hitTest 不发送输入，也不改变点击权限。
+
+### 高度变化与滚动
+
+默认运行会追加两组 phase 为 height 的截图。桌面固定宽度 1440，高度依次为 900、800、720、600、900。触摸模拟固定宽度 390，高度依次为 844、740、667、568、844。这两组单独写入 layout.vertical，避免影响横向公式。按 key 查询 anchor 的 TOP、BOTTOM、BOTH 或 CENTER，height 使用视口高度作为自变量。仅收录各帧都唯一可见、回程高度和纵坐标一致的强标识控件。若实际布局高度与请求不符或页面滚动位置发生变化，会标记 INCONCLUSIVE。缩短视口无法覆盖真机键盘、安全区和动态地址栏行为。
+
+主动滚动可能触发加载数据。默认不滚动。以下命令适用于已在本机提供的 fixtures/materials/vertical.html 测试页，分别测试整页和列表。带井号的参数要加引号。
+
+```sh
+node clone.mjs responsive --url http://127.0.0.1:8080/vertical.html --out /tmp/document-check --scroll document
+node clone.mjs responsive --url http://127.0.0.1:8080/vertical.html --out /tmp/list-check --scroll '#list'
+```
+
+先看 probes 的目标、profile、frames 和实际 offsets。每组从当前滚动位置向下最多 600 CSS px，在 25%、60%、100% 三处采样，再回到起点。RESTORED 表示目标滚动位置和采集的控件记录恢复，无法证明应用数据也恢复。目标不可用、滚动距离不足、空结果或回程发生变化时查看 warnings。
+
+observations 中的 position 来自控件自身的计算样式，y 是相对视口的纵坐标序列。FOLLOWS_SCROLL 表示控件跟随滚动，STATIONARY 表示采样期间位置稳定，STICKS_AFTER_MOVING 表示 sticky 控件先移动后停住，UNRESOLVED 表示证据不足。只比较各帧均有唯一 DOM id 且定位类型一致的控件。指定列表时仅比较最近可滚动祖先为该列表的控件。视口外或被裁剪的元素仍可有几何记录。需要结合截图判断可见性。
+
+### 跨尺寸查入口
+
+先看 responsive.json 的 tracking，再按 tracks[].key 找 samples。优先用页面明确提供的 data-ui-goal，其次 DOM id，最后是角色和标签组成的弱候选。不同 ID 不靠相似文字强行合并；同名多入口看 AMBIGUOUS，无标识样本看 unkeyed。标签是启发式提取，不是完整无障碍名称计算。
+
+- VISIBLE：用 frames[sample.frame].controls[sample.control] 查矩形和文字。渲染有尺寸不代表没被遮挡或可以点击。
+- INFERRED_MENU：查同帧 controls[sample.via[0].trigger] 和 hidden[sample.hidden]。只有可见的折叠入口通过 aria-controls 指向隐藏目标的祖先时才推测路径。不是动作授权。
+- HIDDEN 表示已挂载但不可见，NOT_OBSERVED 表示没采到，INCOMPLETE 表示候选截断。都不能断言功能缺失。tracking 和布局告警分别判断，SAMPLED 不等于路径验收通过。
+
+示例 responsive-tracks.html：1100px 开始换行，800px 开始隐藏文字，500px 开始收进 More。仅集成测试在该固定页面模拟触摸展开和收回；responsive 本身不点击，actionsVerified 始终为 false。
+
+### 读取连续布局规律
+
+在 responsive.json 的 layout.rules 中按 key 找组件。仅使用固定高度的桌面采样，跳过纯标签候选和有歧义的轨迹。按已知断点分段；隐藏、缺测、截断或相同视口重复测量尺寸不一致时中断。每段至少三个不同宽度，跨度至少 64 CSS px，否则为 INSUFFICIENT。
+
+先用区间两端推导「尺寸 = a × 视口宽度 + b」，单位 CSS px。width 和 height 分别计算。FIXED 是固定值，PROPORTIONAL 是按比例变化，AFFINE 是带偏移量的线性变化。两轴均变化且比例稳定时附 aspectRatio（宽除以高）。
+
+宽度用直线解释不了时，再检查两端的固定区。每个固定区需跨至少 32px 的视口宽度。中间增长区至少三个宽度、跨度至少 64px。用 lineFrames 两点估算增长公式，再按 MIN_WIDTH 取下限 min、MAX_WIDTH 取上限 max、CLAMP 同时取两者。minUntil 和 maxFrom 是公式交点的估算值，可能受像素取整影响。要确认精确切换位置，需在交点两侧补采。
+
+fitFrames 列出用于计算系数和限值的帧。checkFrames 是其余复核帧。固定区的划分参考了整段数据，独立验收应另采新宽度。FITS_SAMPLES 仅表示本段采样误差不超过 1px。REVIEW 时找 UNRESOLVED 轴的 worstFrame 对照截图和 maxError。分段结论独立于命令的全局采样状态。
+
+parentRelation 记录具有相同 DOM id 的直接父容器与控件之间的稳定宽差，按两者的边界矩形计算。要求控件两端宽度至少相差 8px。以 responsive.html 为例，视口宽 712 至 1440px 时，inside 的宽度在 374 至 534px 之间，始终比 rail 窄 16px。再看 parentAnchor 可知左侧相距 0px，右侧相距 16px。确定哪一层声明了限宽还需结合样式来源。
+
+### 横向定位与排列
+
+在 layout.rules 的分段里分别读 viewportAnchor 和 parentAnchor。前者以视口为参照，后者以同一 id 的直接父容器边界为参照。参照宽度在区间两端至少相差 8px 才判断。LEFT、RIGHT、BOTH 表示对应边距在采样中稳定。CENTER 的 offset 是控件中心相对参照中心的水平偏移，向右为正。两侧距离都稳定时优先记 BOTH。UNRESOLVED 表示没有匹配的规律。字段缺失表示证据不足。尺寸的 FITS_SAMPLES 单独判断，不能代替位置验收。
+
+在 frames[].containers 中按 id 或 indices 找直接父容器。indices 引用同帧 controls，rows 按从上到下、从左到右排列有共同纵向交集的控件。gaps 记录同一行相邻矩形间距，负值表示横向重叠。gapAbove 是该行顶部与上一行底部的距离。这里只包含采集到的可见控件，跨行元素、遮挡和未采集的兄弟元素都可能影响解释。
+
+Web 采集同时记录浏览器计算出的 display、Flex 方向和换行方式、Grid 列轨道和自动排列方式，以及样式间距。对照实测 gaps 和样式 columnGap 时要考虑剩余空间分配。示例中 actions 用 space-between 分配空白，按钮间距随视口变化。tiles 在 712px 时一行三个，711px 时首行两个、次行一个。Grid 的 columns 可能已解析成像素，无法直接还原原始比例。
+
 第一轮测宽/中/窄三个视口。出现变化后查媒体查询和动态 inline 值，在断点左右补点，并让一个未参与推导的尺寸验证规则。视频页面独立变化宽度和高度，检查播放器内容、控制条、右栏分别受哪个约束。
 
 比较顺序：共同祖先 → 内容画布 → 列宽和间距 → 卡片 → 字体和图标 → 浮层。根因假设例子：

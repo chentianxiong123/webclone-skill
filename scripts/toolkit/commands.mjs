@@ -1,5 +1,12 @@
 // One shallow command table; no parser framework, plugins or workflow execution.
 export const commands = {
+  vision: { module: './scripts/recognition/vision.mjs', description: 'Prepare hierarchical screenshot tasks and map local boxes to source pixels', usage: '--image <file> --out <new-directory> [--answers <answers.json>]', dependency: { name: 'sharp', version: '0.35.6' } },
+  resume: { module: './scripts/ui/resume.mjs', description: 'Review session checkpoints in chronological order (offline)', usage: '<oldest.json> ... <latest.json>' },
+  responsive: { module: './scripts/materials/responsive.mjs', description: 'Sample layout, height and optional scroll behavior', usage: '--url <URL> --out <new-directory> [--scroll document|#id]', dependency: { name: 'playwright', version: '1.58.2' } },
+  handoff: { module: './scripts/materials/handoff.mjs', description: 'Recheck saved materials and print a compact AI handoff (offline)', usage: '--bundle <directory> | --discovery <directory>' },
+  resolve: { module: './scripts/ui/resolve.mjs', description: 'Look up a scene by label or alias without clicking', usage: '--graph <graph.json> --query <text> [--aliases <aliases.json>]' },
+  routes: { module: './scripts/ui/routes.mjs', description: 'Draft checked round trips from a saved graph (no input dispatched)', usage: '--graph <graph.json>' },
+  run: { module: './scripts/materials/run.mjs', description: 'Discover controls from a URL or execute a recipe and generate an offline review', usage: '(--url <URL> [--explore <trigger-css>] | --config <recipe.json>) --out <empty-directory> [--side reference|target] [--cdp <endpoint>] [--executable <chrome>] [--storage-state <private-session.json>]', dependency: { name: 'playwright', version: '1.58.2' } },
   capture: { module: './scripts/materials/capture.mjs', description: 'Capture a page with the existing Playwright/browser session', usage: '--config <recipe.json> --out <empty-directory> [--cdp <endpoint>] [--executable <chrome>] [--storage-state <private-session.json>]', dependency: { name: 'playwright', version: '1.58.2' } },
   validate: { module: './scripts/materials/validate.mjs', description: 'Check a saved material bundle', usage: '--bundle <directory>' },
   review: { module: './scripts/materials/review.mjs', description: 'Write review.html inside a saved bundle', usage: '--bundle <directory> (writes a new review.html inside the bundle)' },

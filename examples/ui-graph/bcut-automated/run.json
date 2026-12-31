@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "recipe": "bcut-storyline-v1",
+  "frames": [
+    {
+      "id": "initial",
+      "at": "2026-12-30T13:19:33.202Z",
+      "lines": [
+        "2 文本 故事线分镜表",
+        "3 按钮 Secondary Actions: Raise",
+        "4 按钮 预览, Secondary Actions: Raise",
+        "6 按钮 Secondary Actions: Raise",
+        "12 按钮 Secondary Actions: Raise",
+        "19 按钮 Secondary Actions: Raise",
+        "62 按钮 Secondary Actions: Raise",
+        "95 按钮 Secondary Actions: Raise"
+      ]
+    },
+    {
+      "id": "open-preview-1",
+      "at": "2026-12-30T13:19:33.886Z",
+      "lines": [
+        "0 对话框 Secondary Actions: Raise",
+        "1 text 故事线预览 00:00:00.00 00:00:10.00",
+        "2 按钮 Secondary Actions: Raise"
+      ]
+    },
+    {
+      "id": "play-preview-1",
+      "at": "2026-12-30T13:19:34.366Z",
+      "lines": [
+        "0 对话框 Secondary Actions: Raise",
+        "1 text 故事线预览 00:00:00.05 00:00:10.00",
+        "2 按钮 Secondary Actions: Raise"
+      ]
+    },
+    {
+      "id": "play-preview-2",
+      "at": "2026-12-30T13:19:34.507Z",
+      "lines": [
+        "0 对话框 Secondary Actions: Raise",
+        "1 text 故事线预览 00:00:00.09 00:00:10.00",
+        "2 按钮 Secondary Actions: Raise"
+      ]
+    },
+    {
+      "id": "play-preview-3",
+      "at": "2026-12-30T13:19:34.623Z",
+      "lines": [
+        "0 对话框 Secondary Actions: Raise",
+        "1 text 故事线预览 00:00:00.13 00:00:10.00",
+        "2 按钮 Secondary Actions: Raise"
+      ]
+    },
+    {
+      "id": "play-preview-4",
+      "at": "2026-12-30T13:19:34.741Z",
+      "lines": [
+        "0 对话框 Secondary Actions: Raise",
+        "1 text 故事线预览 00:00:00.17 00:00:10.00",
+        "2 按钮 Secondary Actions: Raise"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "open-preview",
+      "before": "initial",
+      "samples": [
+        "open-preview-1"
+      ],
+      "execution": "COMPLETED",
+      "index": 4
+    },
+    {
+      "id": "play-preview",
+      "before": "open-preview-1",
+      "samples": [
+        "play-preview-1",
+        "play-preview-2",
+        "play-preview-3",
+        "play-preview-4"
+      ],
+      "execution": "COMPLETED",
+      "index": 2
+    }
+  ]
+}

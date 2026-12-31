@@ -18,7 +18,7 @@ function reviewClient() {
   show('validation', data.report);
   for (const capture of data.captures) option($('capture'), capture.meta.id, capture.meta.id);
   option($('entity'), '', '整页 / 不标记区域');
-  for (const entity of data.entities) option($('entity'), entity.id, entity.id + ' · ' + entity.kind);
+  for (const entity of data.entities) option($('entity'), entity.id, [entity.label, entity.id, entity.kind].filter(Boolean).join(' · '));
   option($('action'), '', '单状态查看');
   for (const action of data.transitions) option($('action'), action.id, action.id + ' · ' + action.execution + ' · 预期 ' + action.expectation.status);
   const params = new URLSearchParams(location.hash.slice(1));

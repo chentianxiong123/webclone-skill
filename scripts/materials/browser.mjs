@@ -1,5 +1,5 @@
 // Runs inside the page; keep dependencies and filesystem access outside this function.
-export function collectDocument({ entities, maxNodes, maxDepth, maxTextLength, maxCssBytes }) {
+export function collectDocument({ entities, maxNodes, maxDepth, maxTextLength, maxCssBytes, discoverControls, explore, opened, knownBranches = [], frame }) {
   const styleKeys = [
     'display', 'visibility', 'opacity', 'position', 'box-sizing', 'width', 'height', 'min-width', 'max-width', 'min-height', 'max-height',
     'top', 'right', 'bottom', 'left', 'margin', 'padding', 'gap', 'row-gap', 'column-gap', 'overflow', 'overflow-x', 'overflow-y',
@@ -35,6 +35,7 @@ export function collectDocument({ entities, maxNodes, maxDepth, maxTextLength, m
     const r = bounds(el);
     if (!r.width || !r.height || style.display === 'none' || ['hidden', 'collapse'].includes(style.visibility)) return false;
     for (let p = el; p; p = p.parentElement) {
+      if (p.matches('details:not([open])') && p !== el && !p.querySelector(':scope > summary')?.contains(el)) return false;
       const cs = getComputedStyle(p);
       if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
     }
@@ -74,6 +75,83 @@ export function collectDocument({ entities, maxNodes, maxDepth, maxTextLength, m
     return id;
   }
   const root = visit(document.documentElement, null, 0);
+  // Resolve candidates and selectors in the same DOM sample as their geometry.
+  const branches = [];
+  if (discoverControls) {
+    const scope = opened ? document.querySelector(opened.selector) : document;
+    const known = new Set(entities.map(e => e.selector));
+    const approved = explore ? new Set(document.querySelectorAll(explore)) : null;
+    const candidates = [], owners = new Map();
+    const native = 'a[href],button,input,select,textarea,summary,[contenteditable=true],[onclick]';
+    const roles = new Set('button link checkbox radio switch tab menuitem menuitemcheckbox menuitemradio combobox textbox searchbox slider option spinbutton treeitem'.split(' '));
+    for (const el of scope?.querySelectorAll(native + ',[tabindex],[role]') ?? []) {
+      if (!refs.has(el)) continue;
+      const shown = visible(el, getComputedStyle(el));
+      if (!shown && (opened || !approved?.has(el))) continue;
+      const role = el.getAttribute('role')?.trim().split(/\s+/)[0];
+      if (!roles.has(role) && !el.matches(native) && el.tabIndex < 0) continue;
+      if (entities.length >= 500) { limits.controls = true; break; }
+      let selector = '';
+      for (let node = el; node; node = node.parentElement) {
+        const anchor = node.id && '#' + CSS.escape(node.id);
+        if (anchor && document.querySelectorAll(anchor).length === 1) { selector = anchor + selector; break; }
+        if (!node.parentElement) { selector = ':root' + selector; break; }
+        const index = Array.prototype.indexOf.call(node.parentElement.children, node) + 1;
+        selector = ' > :nth-child(' + index + ')' + selector;
+      }
+      if (known.has(selector)) continue;
+      const label = [el.getAttribute('aria-label'), el.labels?.[0]?.innerText, el.innerText, el.title, el.placeholder, el.querySelector('img')?.alt]
+        .find(value => typeof value === 'string' && value.trim())?.trim().replace(/\s+/g, ' ').slice(0, 120);
+      const kind = roles.has(role) ? role : el.localName === 'a' ? 'link' : el.localName;
+      const control = { id: 'control-' + (entities.length + 1), kind, selector, ...(label ? { label } : {}) };
+      if (opened) control.firstSeen = frame;
+      if (shown) entities.push(control);
+      if (!approved?.has(el) || el.closest('a,form,[inert],[aria-disabled=true]')) continue;
+      let panel, panelSelector, mode = 'details';
+      if (el.matches('details:not([open]):not([name]) > summary:first-child') && !el.querySelector('a,button,input,select,textarea')) {
+        panel = el.nextElementSibling;
+        panelSelector = selector + ' + *';
+      } else if (el.matches('button[type=button][popovertarget]:enabled') && el.popoverTargetAction === 'toggle' && !el.form) {
+        mode = 'popover';
+        panel = el.popoverTargetElement;
+        if (!panel?.matches('[popover]:not(:popover-open)')) continue;
+        panelSelector = '#' + CSS.escape(panel.id);
+      } else if (el.matches('button[type=button]:enabled,div[role=button],span[role=button]') && !el.form &&
+          !el.matches('[popovertarget],[disabled],[commandfor]') && !el.querySelector('a,button,input,select,textarea,[role=button]') &&
+          el.getAttribute('aria-expanded') === 'false') {
+        const id = el.getAttribute('aria-controls');
+        if (!id || /s/.test(id)) continue;
+        mode = 'aria';
+        panel = document.getElementById(id);
+        panelSelector = '#' + CSS.escape(id);
+      }
+      if (!panel || !refs.has(panel) || visible(panel, getComputedStyle(panel)) || document.querySelectorAll(panelSelector).length !== 1) continue;
+      if (panel.contains(el) || el.contains(panel)) continue;
+      if (opened && (!scope.contains(panel) || knownBranches.some(b => document.querySelector(b.selector) === panel))) continue;
+      if (!shown) entities.push(control);
+      const candidate = { el, panel, shown, control, panelSelector, mode };
+      candidates.push(candidate);
+      owners.set(panel, owners.has(panel) ? null : candidate);
+    }
+    // Only descend through a unique, reachable owner. Never promote an unrelated hidden control.
+    for (const item of candidates) {
+      let parent = item.el.parentElement;
+      while (parent && !owners.has(parent)) parent = parent.parentElement;
+      item.parent = parent ? owners.get(parent) : undefined;
+    }
+    function addChildren(parent) {
+      for (const item of candidates) {
+        if (item.parent !== parent || owners.get(item.panel) !== item || (!parent && !item.shown)) continue;
+        if (branches.length + knownBranches.length >= 10) { limits.branches = true; return; }
+        const { id: target, label } = item.control;
+        branches.push({ target, selector: item.panelSelector, mode: item.mode, id: 'panel-' + target,
+          parent: parent?.control.id ?? opened?.target ?? null, label: label || target, ...(opened ? { firstSeen: frame } : {}) });
+        addChildren(item);
+      }
+    }
+    addChildren(undefined);
+    for (const { id, selector, label } of branches) entities.push({ id, selector, label, kind: 'panel', ...(opened ? { firstSeen: frame } : {}) });
+  }
   const observations = {};
   for (const entity of entities) {
     let matches;
@@ -121,6 +199,7 @@ export function collectDocument({ entities, maxNodes, maxDepth, maxTextLength, m
       fonts: document.fonts.status, language: navigator.language,
       images: { total: document.images.length, pending: [...document.images].filter((img) => !img.complete).length, broken: [...document.images].filter((img) => img.complete && !img.naturalWidth).length } },
     dom: { root, nodes, scope: 'main-document-light-dom', omittedTags: [...omittedTags], whitespaceOnlyText: 'OMITTED', attributePolicy: 'presentation-and-accessibility-allowlist', limits, gaps },
+    ...(discoverControls ? { controls: entities, branches } : {}),
     styles: { properties: styleKeys, entries: styles }, observations, stylesheets, resources,
   };
 }

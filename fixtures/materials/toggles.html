@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>面板交互测试</title>
+<style>
+  body { margin: 48px auto; max-width: 640px; font: 16px/1.6 system-ui; color: #242731; }
+  details { padding: 16px 0; border-block: 1px solid #ccc; margin-bottom: 24px; }
+  button { padding: 8px 16px; font: inherit; }
+  [popover] { border: 1px solid #999; padding: 28px; }
+</style>
+<h1>导出设置</h1>
+<details><summary class="probe">视频参数</summary><div>1920 × 1080 · 30 fps</div></details>
+<button class="probe" type="button" popovertarget="help">格式说明</button>
+<div id="help" popover>MP4 · H.264</div>
+<button class="probe" onclick="throw Error('unexpected click')">开始导出</button>
+<details><summary>其他选项</summary><div>未选中</div></details>
+<script>
+  if (location.search === '?stuck') document.querySelector('summary').onclick = event => {
+    if (event.target.parentElement.open) event.preventDefault();
+  };
+</script>
+</html>

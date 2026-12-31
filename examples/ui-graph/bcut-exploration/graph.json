@@ -1,0 +1,3596 @@
+{
+  "schemaVersion": 1,
+  "side": "reference",
+  "source": {
+    "platform": "macos",
+    "origin": "com.bilibili.bcutcreator",
+    "adapter": "bcut-explore-v1",
+    "status": "PARTIAL"
+  },
+  "evidence": [
+    {
+      "id": "run",
+      "kind": "ax-exploration",
+      "ref": "run.json",
+      "basis": "RECORDED"
+    }
+  ],
+  "components": [
+    {
+      "id": "editor.按钮.unnamed",
+      "label": "按钮",
+      "kind": "按钮",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "storyline.preview.open",
+      "label": "预览",
+      "kind": "按钮",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.按钮.去剪辑",
+      "label": "去剪辑",
+      "kind": "按钮",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.unnamed",
+      "label": "复选框",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "materials.local",
+      "label": "本地素材",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "materials.library",
+      "label": "素材库",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "materials.memes",
+      "label": "B站热梗",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.我的收藏",
+      "label": "我的收藏",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.热门",
+      "label": "热门",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.UP必备",
+      "label": "UP必备",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.一键三连",
+      "label": "一键三连",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.热梗",
+      "label": "热梗",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.动漫",
+      "label": "动漫",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.英雄联盟",
+      "label": "英雄联盟",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.节日氛围",
+      "label": "节日氛围",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.背景",
+      "label": "背景",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.影视",
+      "label": "影视",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.片头片尾",
+      "label": "片头片尾",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.校园📖",
+      "label": "校园📖",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.绿幕",
+      "label": "绿幕",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.原神",
+      "label": "原神",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.王者荣耀",
+      "label": "王者荣耀",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.游戏",
+      "label": "游戏",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.鬼畜",
+      "label": "鬼畜",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.夏日",
+      "label": "夏日",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.动物圈",
+      "label": "动物圈",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.自然",
+      "label": "自然",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.娱乐",
+      "label": "娱乐",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.知识",
+      "label": "知识",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.人文空镜",
+      "label": "人文空镜",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.足球盛宴",
+      "label": "足球盛宴",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.图片库",
+      "label": "图片库",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.假日",
+      "label": "假日",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.运动",
+      "label": "运动",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.配音专辑",
+      "label": "配音专辑",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.歌曲MV",
+      "label": "歌曲MV",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.同心抗疫",
+      "label": "同心抗疫",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.虚拟UP主",
+      "label": "虚拟UP主",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.学院素材",
+      "label": "学院素材",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.秋日",
+      "label": "秋日",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.冬日",
+      "label": "冬日",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.复选框.春日",
+      "label": "春日",
+      "kind": "复选框",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.关闭按钮.unnamed",
+      "label": "关闭按钮",
+      "kind": "关闭按钮",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "editor.最小化按钮.unnamed",
+      "label": "最小化按钮",
+      "kind": "最小化按钮",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "preview.按钮.unnamed",
+      "label": "按钮",
+      "kind": "按钮",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "storyline.preview.close",
+      "label": "关闭按钮",
+      "kind": "关闭按钮",
+      "locators": [],
+      "evidence": [
+        "run"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "id": "storyline.edit.materials.memes",
+      "label": "故事线分镜表 / B站热梗",
+      "basis": "OBSERVED",
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "storyline.preview",
+      "label": "故事线预览",
+      "basis": "OBSERVED",
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "storyline.edit.materials.local",
+      "label": "故事线分镜表 / 本地素材",
+      "basis": "OBSERVED",
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "storyline.edit.materials.library",
+      "label": "故事线分镜表 / 素材库",
+      "basis": "OBSERVED",
+      "evidence": [
+        "run"
+      ]
+    }
+  ],
+  "relations": [],
+  "snapshots": [
+    {
+      "id": "f0",
+      "scene": "storyline.edit.materials.memes",
+      "observations": [
+        {
+          "id": "editor.按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "AMBIGUOUS",
+          "count": 6,
+          "branch": false
+        },
+        {
+          "id": "storyline.preview.open",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": true
+        },
+        {
+          "id": "editor.按钮.去剪辑",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        },
+        {
+          "id": "editor.复选框.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": true
+        },
+        {
+          "id": "materials.local",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": true,
+          "checked": false
+        },
+        {
+          "id": "materials.library",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": true,
+          "checked": false
+        },
+        {
+          "id": "materials.memes",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": true
+        },
+        {
+          "id": "editor.复选框.我的收藏",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.热门",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.UP必备",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.一键三连",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.热梗",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": true
+        },
+        {
+          "id": "editor.复选框.动漫",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.英雄联盟",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.节日氛围",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.背景",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.影视",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.片头片尾",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.校园📖",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.绿幕",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.原神",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.王者荣耀",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.游戏",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.鬼畜",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.夏日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.动物圈",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.自然",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.娱乐",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.知识",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.人文空镜",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.足球盛宴",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.图片库",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.假日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.运动",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.配音专辑",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.歌曲MV",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.同心抗疫",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.虚拟UP主",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.学院素材",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.秋日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.冬日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.春日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.关闭按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        },
+        {
+          "id": "editor.最小化按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        }
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "f1",
+      "scene": "storyline.preview",
+      "observations": [
+        {
+          "id": "preview.按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        },
+        {
+          "id": "storyline.preview.close",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        }
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "f2",
+      "scene": "storyline.edit.materials.memes",
+      "observations": [
+        {
+          "id": "editor.按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "AMBIGUOUS",
+          "count": 6,
+          "branch": false
+        },
+        {
+          "id": "storyline.preview.open",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": true
+        },
+        {
+          "id": "editor.按钮.去剪辑",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        },
+        {
+          "id": "editor.复选框.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": true
+        },
+        {
+          "id": "materials.local",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": true,
+          "checked": false
+        },
+        {
+          "id": "materials.library",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": true,
+          "checked": false
+        },
+        {
+          "id": "materials.memes",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": true
+        },
+        {
+          "id": "editor.复选框.我的收藏",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.热门",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.UP必备",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.一键三连",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.热梗",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": true
+        },
+        {
+          "id": "editor.复选框.动漫",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.英雄联盟",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.节日氛围",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.背景",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.影视",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.片头片尾",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.校园📖",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.绿幕",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.原神",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.王者荣耀",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.游戏",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.鬼畜",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.夏日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.动物圈",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.自然",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.娱乐",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.知识",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.人文空镜",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.足球盛宴",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.图片库",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.假日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.运动",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.配音专辑",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.歌曲MV",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.同心抗疫",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.虚拟UP主",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.学院素材",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.秋日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.冬日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.春日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.关闭按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        },
+        {
+          "id": "editor.最小化按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        }
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "f3",
+      "scene": "storyline.edit.materials.local",
+      "observations": [
+        {
+          "id": "editor.按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "AMBIGUOUS",
+          "count": 6,
+          "branch": false
+        },
+        {
+          "id": "storyline.preview.open",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": true
+        },
+        {
+          "id": "editor.按钮.去剪辑",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        },
+        {
+          "id": "editor.复选框.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": true
+        },
+        {
+          "id": "materials.local",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": true
+        },
+        {
+          "id": "materials.library",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": true,
+          "checked": false
+        },
+        {
+          "id": "materials.memes",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": true,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.我的收藏",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.热门",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.UP必备",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.一键三连",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.热梗",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": true
+        },
+        {
+          "id": "editor.复选框.动漫",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.英雄联盟",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.节日氛围",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.背景",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.影视",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.片头片尾",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.校园📖",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.绿幕",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.原神",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.王者荣耀",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.游戏",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.鬼畜",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.夏日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.动物圈",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.自然",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.娱乐",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.知识",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.人文空镜",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.足球盛宴",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.图片库",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.假日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.运动",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.配音专辑",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.歌曲MV",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.同心抗疫",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.虚拟UP主",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.学院素材",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.秋日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.冬日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.春日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.关闭按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        },
+        {
+          "id": "editor.最小化按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        }
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "f4",
+      "scene": "storyline.edit.materials.memes",
+      "observations": [
+        {
+          "id": "editor.按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "AMBIGUOUS",
+          "count": 6,
+          "branch": false
+        },
+        {
+          "id": "storyline.preview.open",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": true
+        },
+        {
+          "id": "editor.按钮.去剪辑",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        },
+        {
+          "id": "editor.复选框.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": true
+        },
+        {
+          "id": "materials.local",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": true,
+          "checked": false
+        },
+        {
+          "id": "materials.library",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": true,
+          "checked": false
+        },
+        {
+          "id": "materials.memes",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": true
+        },
+        {
+          "id": "editor.复选框.我的收藏",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.热门",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.UP必备",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.一键三连",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.热梗",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": true
+        },
+        {
+          "id": "editor.复选框.动漫",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.英雄联盟",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.节日氛围",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.背景",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.影视",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.片头片尾",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.校园📖",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.绿幕",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.原神",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.王者荣耀",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.游戏",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.鬼畜",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.夏日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.动物圈",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.自然",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.娱乐",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.知识",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.人文空镜",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.足球盛宴",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.图片库",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.假日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.运动",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.配音专辑",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.歌曲MV",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.同心抗疫",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.虚拟UP主",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.学院素材",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.秋日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.冬日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.春日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.关闭按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        },
+        {
+          "id": "editor.最小化按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        }
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "f5",
+      "scene": "storyline.edit.materials.library",
+      "observations": [
+        {
+          "id": "editor.按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "AMBIGUOUS",
+          "count": 6,
+          "branch": false
+        },
+        {
+          "id": "storyline.preview.open",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": true
+        },
+        {
+          "id": "editor.按钮.去剪辑",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        },
+        {
+          "id": "editor.复选框.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": true
+        },
+        {
+          "id": "materials.local",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": true,
+          "checked": false
+        },
+        {
+          "id": "materials.library",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": true
+        },
+        {
+          "id": "materials.memes",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": true,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.我的收藏",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.热门",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.UP必备",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.一键三连",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.热梗",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": true
+        },
+        {
+          "id": "editor.复选框.动漫",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.英雄联盟",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.节日氛围",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.背景",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.影视",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.片头片尾",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.校园📖",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.绿幕",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.原神",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.王者荣耀",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.游戏",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.鬼畜",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.夏日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.动物圈",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.自然",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.娱乐",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.知识",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.人文空镜",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.足球盛宴",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.图片库",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.假日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.运动",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.配音专辑",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.歌曲MV",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.同心抗疫",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.虚拟UP主",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.学院素材",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.秋日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.冬日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.春日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.关闭按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        },
+        {
+          "id": "editor.最小化按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        }
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "f6",
+      "scene": "storyline.edit.materials.memes",
+      "observations": [
+        {
+          "id": "editor.按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "AMBIGUOUS",
+          "count": 6,
+          "branch": false
+        },
+        {
+          "id": "storyline.preview.open",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": true
+        },
+        {
+          "id": "editor.按钮.去剪辑",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        },
+        {
+          "id": "editor.复选框.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": true
+        },
+        {
+          "id": "materials.local",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": true,
+          "checked": false
+        },
+        {
+          "id": "materials.library",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": true,
+          "checked": false
+        },
+        {
+          "id": "materials.memes",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": true
+        },
+        {
+          "id": "editor.复选框.我的收藏",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.热门",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.UP必备",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.一键三连",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.热梗",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": true
+        },
+        {
+          "id": "editor.复选框.动漫",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.英雄联盟",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.节日氛围",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.背景",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.影视",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.片头片尾",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.校园📖",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.绿幕",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.原神",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.王者荣耀",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.游戏",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.鬼畜",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.夏日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.动物圈",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.自然",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.娱乐",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.知识",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.人文空镜",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.足球盛宴",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.图片库",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.假日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.运动",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.配音专辑",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.歌曲MV",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.同心抗疫",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.虚拟UP主",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.学院素材",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.秋日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.冬日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.复选框.春日",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false,
+          "checked": false
+        },
+        {
+          "id": "editor.关闭按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        },
+        {
+          "id": "editor.最小化按钮.unnamed",
+          "basis": "OBSERVED",
+          "evidence": [
+            "run"
+          ],
+          "match": "UNIQUE",
+          "count": 1,
+          "branch": false
+        }
+      ],
+      "status": "PARTIAL",
+      "evidence": [
+        "run"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "before": "f0",
+      "after": "f1",
+      "target": "storyline.preview.open",
+      "execution": "COMPLETED",
+      "id": "click-0",
+      "kind": "click",
+      "purpose": "explore",
+      "causality": "UNPROVEN",
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "before": "f1",
+      "after": "f2",
+      "target": "storyline.preview.close",
+      "execution": "COMPLETED",
+      "id": "click-1",
+      "kind": "click",
+      "purpose": "return",
+      "causality": "UNPROVEN",
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "before": "f2",
+      "after": "f3",
+      "target": "materials.local",
+      "execution": "COMPLETED",
+      "id": "click-2",
+      "kind": "click",
+      "purpose": "explore",
+      "causality": "UNPROVEN",
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "before": "f3",
+      "after": "f4",
+      "target": "materials.memes",
+      "execution": "COMPLETED",
+      "id": "click-3",
+      "kind": "click",
+      "purpose": "return",
+      "causality": "UNPROVEN",
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "before": "f4",
+      "after": "f5",
+      "target": "materials.library",
+      "execution": "COMPLETED",
+      "id": "click-4",
+      "kind": "click",
+      "purpose": "explore",
+      "causality": "UNPROVEN",
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "before": "f5",
+      "after": "f6",
+      "target": "materials.memes",
+      "execution": "COMPLETED",
+      "id": "click-5",
+      "kind": "click",
+      "purpose": "return",
+      "causality": "UNPROVEN",
+      "evidence": [
+        "run"
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "id": "back-1",
+      "action": "click-1",
+      "target": "storyline.preview.close",
+      "kind": "scene-restored",
+      "expected": "storyline.edit.materials.memes",
+      "status": "PASS",
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "back-3",
+      "action": "click-3",
+      "target": "materials.memes",
+      "kind": "scene-restored",
+      "expected": "storyline.edit.materials.memes",
+      "status": "PASS",
+      "evidence": [
+        "run"
+      ]
+    },
+    {
+      "id": "back-5",
+      "action": "click-5",
+      "target": "materials.memes",
+      "kind": "scene-restored",
+      "expected": "storyline.edit.materials.memes",
+      "status": "PASS",
+      "evidence": [
+        "run"
+      ]
+    }
+  ],
+  "exploration": {
+    "stop": "EXHAUSTED",
+    "unclicked": [
+      "editor.按钮.unnamed",
+      "editor.按钮.去剪辑",
+      "editor.复选框.unnamed",
+      "editor.复选框.我的收藏",
+      "editor.复选框.热门",
+      "editor.复选框.UP必备",
+      "editor.复选框.一键三连",
+      "editor.复选框.热梗",
+      "editor.复选框.动漫",
+      "editor.复选框.英雄联盟",
+      "editor.复选框.节日氛围",
+      "editor.复选框.背景",
+      "editor.复选框.影视",
+      "editor.复选框.片头片尾",
+      "editor.复选框.校园📖",
+      "editor.复选框.绿幕",
+      "editor.复选框.原神",
+      "editor.复选框.王者荣耀",
+      "editor.复选框.游戏",
+      "editor.复选框.鬼畜",
+      "editor.复选框.夏日",
+      "editor.复选框.动物圈",
+      "editor.复选框.自然",
+      "editor.复选框.娱乐",
+      "editor.复选框.知识",
+      "editor.复选框.人文空镜",
+      "editor.复选框.足球盛宴",
+      "editor.复选框.图片库",
+      "editor.复选框.假日",
+      "editor.复选框.运动",
+      "editor.复选框.配音专辑",
+      "editor.复选框.歌曲MV",
+      "editor.复选框.同心抗疫",
+      "editor.复选框.虚拟UP主",
+      "editor.复选框.学院素材",
+      "editor.复选框.秋日",
+      "editor.复选框.冬日",
+      "editor.复选框.春日",
+      "editor.关闭按钮.unnamed",
+      "editor.最小化按钮.unnamed",
+      "preview.按钮.unnamed"
+    ]
+  }
+}

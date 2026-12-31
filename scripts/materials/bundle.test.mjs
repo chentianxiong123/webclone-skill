@@ -6,6 +6,8 @@ import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { inspectBundle } from './bundle.mjs';
 import { generateReview } from './review.mjs';
+import { convertWebBundle } from './ui-graph.mjs';
+import { validateUiGraph } from '../../contracts/ui-graph.mjs';
 import { captureFingerprints, checkExpectations, compareCaptures, digest } from './model.mjs';
 
 const json = (file) => readFile(file, 'utf8').then(JSON.parse);
@@ -119,4 +121,101 @@ test('validator CLI distinguishes valid, corrupt, and invalid invocations', asyn
     assert.equal(run('--bundle', join(root, 'missing')).status, 2);
     assert.equal(run('--unknown').status, 2);
   } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('UI graph imports locator evidence without inventing scenes or causality', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'webclone-graph-'));
+  try {
+    await fixture(root, 'PARTIAL');
+    const graph = await convertWebBundle(root, 'target');
+    assert.equal(graph.side, 'target');
+    assert.equal(graph.source.status, 'PARTIAL');
+    assert.deepEqual(graph.scenes, []);
+    assert.equal(graph.snapshots[0].scene, null);
+    assert.equal(graph.snapshots[0].space.unit, 'css-px');
+    assert.deepEqual(graph.snapshots[0].observations[0].rect, { x: 0, y: 0, width: 1, height: 1 });
+    assert.equal(graph.snapshots[0].observations[0].nodeRef, undefined);
+    assert.equal(graph.actions[0].causality, 'UNPROVEN');
+    assert.equal(graph.assertions[0].status, 'PASS');
+    assert.equal(graph.assertions[0].kind, 'locator-visible');
+    await writeFile(join(root, 'entities.json'), '{');
+    await assert.rejects(() => convertWebBundle(root), /Bundle validation failed/);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('UI graph preserves no-match, blocked and unfinished evidence', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'webclone-graph-blocked-'));
+  try {
+    const manifest = await fixture(root, 'BLOCKED');
+    const [before, after] = manifest.captures;
+    await put(join(root, before.files.observations), { button: { count: 0 } });
+    const sample = async (meta) => ({ context: await json(join(root, meta.files.context)),
+      observations: await json(join(root, meta.files.observations)), fingerprints: meta.fingerprints, incomplete: false });
+    await edit(root, 'transitions.json', ([edge]) => {
+      edge.execution = 'BLOCKED'; edge.expectation = { status: 'BLOCKED', checks: [] };
+    });
+    const observation = compareCaptures(await sample(before), await sample(after));
+    await edit(root, 'transitions.json', ([edge]) => { edge.observation = observation; });
+    manifest.transitions[0].execution = manifest.transitions[0].expectation = 'BLOCKED';
+    manifest.coverage = { requestedActions: 2, completedActions: 0 };
+    await put(join(root, 'manifest.json'), manifest);
+    await writeFile(join(root, 'actions.jsonl'), [
+      { id: 'click', phase: 'STARTED', action: 'click', target: 'button', before: 'initial' },
+      { id: 'click', phase: 'FINISHED', action: 'click', target: 'button', before: 'initial', execution: 'BLOCKED' },
+      { id: 'next', phase: 'STARTED', action: 'hover', target: 'button', before: 'after' },
+    ].map(JSON.stringify).join('\n'));
+    const graph = await convertWebBundle(root);
+    assert.equal(graph.snapshots[0].observations[0].match, 'NO_MATCH');
+    assert.equal(graph.snapshots[0].observations[0].rect, undefined);
+    assert.deepEqual(graph.actions.map((edge) => [edge.execution, edge.after]), [['BLOCKED', 'after'], ['IN_PROGRESS', null]]);
+    assert.equal(graph.assertions[0].status, 'BLOCKED');
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('UI graph accepts historical desktop example and rejects unsupported claims', async () => {
+  const graph = await json(new URL('../../examples/ui-graph/bcut-storyline.json', import.meta.url));
+  assert.deepEqual(validateUiGraph(graph), []);
+  graph.components.push(graph.components[0]);
+  graph.actions[0].after = 'missing';
+  graph.snapshots[0].observations.push({ id: graph.components[0].id, match: 'ERROR', basis: 'OBSERVED',
+    evidence: ['notes'], rect: { x: 0, y: 0, width: -1, height: 1 } });
+  graph.assertions[0].status = 'PASS';
+  const errors = validateUiGraph(graph);
+  for (const path of ['components.4', 'actions.open-preview.after', 'snapshots.planned-edit.observations.storyline.preview.open.rect',
+    'snapshots.planned-edit.observations.storyline.preview.open.evidence', 'assertions.dialog-appears.status']) {
+    assert.ok(errors.some((error) => error.path === path), JSON.stringify(errors));
+  }
+});
+
+test('UI graph supports window-relative desktop points without equating them with CSS pixels', async () => {
+  const graph = await json(new URL('../../examples/ui-graph/bcut-storyline.json', import.meta.url));
+  graph.source.status = 'PARTIAL';
+  graph.evidence.push({ id: 'ax', kind: 'accessibility-snapshot', basis: 'RECORDED', ref: 'synthetic-ax.json' });
+  Object.assign(graph.snapshots[0], {
+    status: 'PARTIAL', evidence: ['ax'], space: { origin: 'window', unit: 'pt', width: 800, height: 600, pixelScale: 2 },
+    observations: [{ id: graph.components[0].id, basis: 'OBSERVED', evidence: ['ax'], match: 'UNIQUE',
+      rect: { x: -2, y: 16, width: 40, height: 20 }, visible: true }],
+  });
+  assert.deepEqual(validateUiGraph(graph), []);
+});
+
+test('recorded desktop acceptance agrees with preserved AX samples', async () => {
+  const root = new URL('../../examples/ui-graph/bcut-storyline-run/', import.meta.url);
+  const graph = await json(new URL('graph.json', root));
+  assert.deepEqual(validateUiGraph(graph), []);
+  for (const entry of graph.evidence) assert.ok((await readFile(new URL(entry.ref, root))).length > 0);
+  const ax = await json(new URL('ax.json', root));
+  assert.ok(ax.edit.some((line) => line.includes('按钮 预览')));
+  assert.ok(!ax.edit.some((line) => line.includes('对话框')));
+  assert.ok(ax.preview.some((line) => line.includes('对话框')));
+  const frames = ['preview', 'playing-1', 'playing-2', 'playing-3'];
+  const centiseconds = frames.map((id) => {
+    const line = ax[id].find((value) => value.includes('故事线预览'));
+    const match = /故事线预览 00:00:00\.(\d{2}) 00:00:10\.00$/.exec(line);
+    assert.ok(match, line);
+    return Number(match[1]);
+  });
+  assert.equal(centiseconds[0], 0);
+  assert.ok(centiseconds.slice(1).every((value, index) => value > centiseconds[index]));
+  assert.deepEqual(graph.assertions.map((row) => row.status), ['PASS', 'PASS']);
 });
