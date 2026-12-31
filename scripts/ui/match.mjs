@@ -63,6 +63,46 @@ function rank(u, v) {
     (u.distance ?? Infinity) - (v.distance ?? Infinity) || 0;
 }
 
+// Use simultaneous proposals: neither observation order nor a cascading reassignment
+// should decide which row gets a fallback. This only changes the review order.
+function resolveCollisions(review) {
+  const unique = review.filter(r => !r.tied && r.candidates.length);
+  const leaders = groups(unique, r => r.candidates[0].id);
+  const reserved = new Set(leaders.keys());
+  for (const row of review) {
+    if (!row.tied) continue;
+    for (const item of row.candidates) {
+      if (rank(row.candidates[0], item) !== 0) break;
+      reserved.add(item.id);
+    }
+  }
+  const proposals = [];
+  for (const rows of leaders.values()) {
+    if (rows.length < 2) continue;
+    const stable = rows.filter(({ reason, candidates: [first] }) => reason === 'UNLABELED' &&
+      !first.issue && first.distance === 0 && first.directionScore !== null && first.visualScore >= 0.95);
+    if (stable.length !== 1) continue;
+    for (const row of rows) {
+      const [first, next, third] = row.candidates;
+      if (row.reason !== 'UNLABELED' || !next || first.issue || next.issue ||
+          !(first.distance > 0) || next.distance !== 0 || reserved.has(next.id) ||
+          first.sameParent !== next.sameParent || (first.sameAnchor && !next.sameAnchor) ||
+          first.directionScore === null || next.directionScore === null || !visualBoost(next) ||
+          first.visualScore >= stable[0].candidates[0].visualScore || first.visualScore - next.visualScore > 0.1 ||
+          (third && rank(next, third) === 0)) continue;
+      proposals.push(row);
+    }
+  }
+  for (const rows of groups(proposals, r => r.candidates[1].id).values()) {
+    if (rows.length !== 1) continue;
+    const [row] = rows, [first, next] = row.candidates;
+    row.rerank = { reason: 'STABLE_POSITION_CONFLICT', previous: first.id };
+    row.candidates.splice(0, 2, next, first);
+  }
+  const final = proposals.length ? groups(unique, r => r.candidates[0].id) : leaders;
+  for (const row of review) row.contested = !row.tied && final.get(row.candidates[0]?.id)?.length > 1;
+}
+
 export function draftMapping(reference, target, from, to) {
   const a = inventory(reference, from, 'reference'), b = inventory(target, to, 'target');
   const left = groups(a.rows), right = groups(b.rows);
@@ -93,7 +133,6 @@ export function draftMapping(reference, target, from, to) {
   const remaining = groups(b.rows.filter(r => !used.has(r.id)), row => row.kind);
   context(a, pairs);
   context(b, used);
-  const leaders = new Map();
   for (const l of a.rows) {
     if (pairs.has(l.id)) continue;
     const p = l.point, candidates = [];
@@ -112,15 +151,11 @@ export function draftMapping(reference, target, from, to) {
       if (candidates.length > 5) candidates.pop();
     }
     const tied = candidates.length > 1 && rank(candidates[0], candidates[1]) === 0;
-    if (candidates.length && !tied) {
-      const id = candidates[0].id;
-      leaders.set(id, (leaders.get(id) ?? 0) + 1);
-    }
     review.push({ reference: l.id, label: l.label, kind: l.kind,
       reason: l.issue ?? (!l.label ? 'UNLABELED' : candidates.length ? 'REVIEW_IDENTITY' : 'NO_CANDIDATE'),
       evidence: l.evidence, candidateCount, candidates, tied, visualMatches });
   }
-  for (const row of review) row.contested = !row.tied && leaders.get(row.candidates[0]?.id) > 1;
+  resolveCollisions(review);
   return { schemaVersion: 1, reviewRequired: true, frames: [{ reference: from, target: to, components: [...pairs] }],
     scenes: [a.scene, b.scene], suggestions, review,
     unmatchedTarget: b.rows.filter(r => !used.has(r.id)).map(({ id, label, kind, issue }) => ({ id, label, kind, issue })) };

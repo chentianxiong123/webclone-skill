@@ -557,6 +557,48 @@ test('color breaks strong shape ties but cannot override a different outline', (
   assert.equal(rank(['vertical', 'horizontal']).review[0].candidates[0].id, 'target0');
 });
 
+test('a stable V2 leader can displace a weak rival only to an unclaimed same-position candidate', () => {
+  const a = icons('reference', 1, ['horizontal', 'vertical']);
+  const b = icons('target', 1, ['horizontal', 'vertical']);
+  const [, left, stable] = a.snapshots[0].observations;
+  const [, fallback, winner] = b.snapshots[0].observations;
+  // Histogram intersection: left prefers winner (.80) to fallback (.75); stable is exact.
+  function hint(row, weight) {
+    for (const key of ['bins', 'directions']) {
+      const values = row.visualHint[key];
+      values.fill(0);
+      values[0] = weight;
+      values[1] = 1 - weight;
+    }
+  }
+  hint(left, 0.5);
+  hint(stable, 0.7);
+  hint(winner, 0.7);
+  hint(fallback, 0.25);
+  const draft = () => draftMapping(a, b, 'reference', 'target');
+  const row = () => draft().review.find(r => r.reference === left.id);
+  assert.equal(row().candidates[0].id, fallback.id);
+  assert.equal(row().rerank.previous, winner.id);
+  assert.equal(row().contested, false);
+  assert.equal(draft().suggestions.length, 1);
+  a.snapshots[0].observations.reverse();
+  assert.equal(row().candidates[0].id, fallback.id);
+  hint(fallback, 0.1);
+  assert.equal(row().contested, true);
+  hint(fallback, 0.25);
+  hint(stable, 0.55);
+  assert.equal(row().rerank, undefined);
+  hint(stable, 0.7);
+  const extra = { ...structuredClone(left), id: 'extra' };
+  a.components.push({ ...a.components[1], id: extra.id });
+  a.snapshots[0].observations.push(extra);
+  assert.equal(row().rerank, undefined);
+  delete extra.rect;
+  delete extra.visualHint;
+  assert.equal(draft().review.find(r => r.reference === extra.id).tied, true);
+  assert.equal(row().rerank, undefined);
+});
+
 test('score review ranks without leaking truth or mutating hints', () => {
   const a = icons('reference', 1, ['columns', 'rows']);
   const b = icons('target', 1, ['rows', 'columns']);
