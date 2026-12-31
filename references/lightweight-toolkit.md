@@ -87,7 +87,16 @@ mapping.json 示例（替换为两边真实的快照和组件 ID）：
 
     node clone.mjs recheck reference.json baseline.json candidate.json mapping.json
 
-固定一份 reference 和一份已审核的 mapping。baseline 是修复前的 target 图，candidate 是重新采集的 target 图。两次采集需保持相同操作场景、数据和视口条件，映射中引用的目标 ID 必须稳定。ID 变化时先重新核对映射，不按列表顺序补配。工具离线计算两次 diff，不操作应用。
+固定一份 reference 和一份已审核的 mapping。baseline 是修复前的 target 图，candidate 是重新采集的 target 图。两次采集需保持相同操作场景、数据和视口条件。上面的四参数命令适用于目标 ID 稳定的情况。工具离线计算两次 diff，不操作应用。
+
+目标 ID 变化或可能被复用时，先生成迁移草稿，审核后用第五个参数传入新映射：
+
+    node clone.mjs remap reference.json baseline.json candidate.json mapping.json > candidate-mapping.json
+    node clone.mjs recheck reference.json baseline.json candidate.json mapping.json candidate-mapping.json
+
+remap 在两份 target 图之间寻找对应关系。按唯一实测场景配对快照；同场景多帧时使用已配对动作的起点或已完成动作的终点，要求双向一致。没有场景、存在冲突或身份不明时保留 null。核对 suggestions 与 review 中的 reference（原参考 ID）、previous（旧目标 ID）及候选，填齐 frames 和 behavior 中的 null，确认后将 reviewRequired 改为 false。快照未配对时需同时补该帧的组件对。组件和行为建议不代表实测通过。
+
+复检只允许更换目标侧映射，不能修改参考帧顺序、各帧的参考组件集合、行为参考集合、模式或容差。changes 中 previous.target 和 current.target 分别指两次采集的目标 ID，当前字段未检查时 current 为 null。
 
 先看顶层 status，再看 changes 和 pending。counts 按差异字段计数，pending.counts 按当前任务计数。每个 changes 条目的 previous/current 分别是两轮检查，其中 before/after 仍然表示参考值与目标值。frame 为 null 表示行为检查。
 

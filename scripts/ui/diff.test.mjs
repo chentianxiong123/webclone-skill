@@ -9,6 +9,7 @@ import { exportToolkit } from '../toolkit/export.mjs';
 import { diffGraphs } from './diff.mjs';
 import { draftTasks } from './tasks.mjs';
 import { recheck } from './recheck.mjs';
+import { draftRemap } from './remap.mjs';
 import { draftBehavior, draftMapping } from './match.mjs';
 
 // Synthetic graphs exercise the interchange contract, not native device drivers.
@@ -382,6 +383,77 @@ test('behavior recheck distinguishes a repaired transition from a new assertion 
   assert.equal(recheck(a, b, candidate, plan).status, 'EQUAL_IN_SCOPE');
 });
 
+test('recapture migrates all target IDs while preserving the reviewed reference scope', () => {
+  const [a, b] = labeledFlow(), plan = flow()[2];
+  const candidate = structuredClone(b);
+  const rename = id => 'new-' + id;
+  for (const c of candidate.components) {
+    c.id = rename(c.id);
+    if (c.parent) c.parent = rename(c.parent);
+  }
+  for (const scene of candidate.scenes) scene.id = rename(scene.id);
+  for (const frame of candidate.snapshots) {
+    frame.id = rename(frame.id);
+    frame.scene = rename(frame.scene);
+    frame.observations = frame.observations.map(o => ({ ...o, id: rename(o.id) }));
+  }
+  for (const action of candidate.actions) {
+    for (const key of ['id', 'target', 'before', 'after']) action[key] = rename(action[key]);
+  }
+  for (const assertion of candidate.assertions) {
+    for (const key of ['id', 'target', 'action']) assertion[key] = rename(assertion[key]);
+  }
+  a.components[1].label = 'Start';
+  b.snapshots[0].observations[1].rect.x += 10;
+  candidate.assertions[0].status = 'FAIL';
+  const next = draftRemap(a, b, candidate, plan);
+  assert.deepEqual(next.review, []);
+  assert.deepEqual(next.behavior.actions, [['macos', 'new-android']]);
+  assert.throws(() => recheck(a, b, candidate, plan, next), /Review/);
+  next.reviewRequired = false;
+  next.frames[0].components.reverse();
+  const report = recheck(a, b, candidate, plan, next);
+  assert.equal(report.counts.RESOLVED, 1);
+  assert.equal(report.counts.REGRESSION, 1);
+  const fix = report.changes.find(c => c.change === 'RESOLVED');
+  assert.equal(fix.previous.target, 'android-play');
+  assert.equal(fix.current.target, 'new-android-play');
+  assert.equal(report.pending.tasks[0].transitions[1].action, 'new-android');
+  for (const change of [{ tolerance: 1 }, { mode: 'exact' }, { frames: [] }, { behavior: undefined }]) {
+    assert.throws(() => recheck(a, b, candidate, plan, { ...next, ...change }), /same reference scope/);
+  }
+  next.frames[0].components.pop();
+  assert.throws(() => recheck(a, b, candidate, plan, next), /same reference scope/);
+});
+
+test('ambiguous snapshots and unnamed controls leave explicit holes instead of borrowing IDs', () => {
+  const [a, b, plan] = inputs();
+  const candidate = structuredClone(b);
+  const unnamed = draftRemap(a, b, candidate, plan);
+  assert.equal(unnamed.frames[0].components[1][1], null);
+  assert.equal(unnamed.review[1].reason, 'UNLABELED');
+  candidate.snapshots.push({ ...candidate.snapshots[0], id: 'another' });
+  const ambiguous = draftRemap(a, b, candidate, plan);
+  assert.deepEqual(ambiguous.review[0].candidates, ['android', 'another']);
+  assert.equal(ambiguous.frames[0].target, null);
+  ambiguous.reviewRequired = false;
+  assert.throws(() => recheck(a, b, candidate, plan, ambiguous), /Unknown snapshot/);
+});
+
+test('paired action results distinguish repeated scene captures, but not conflicting boundaries', () => {
+  const [a, b] = labeledFlow(), plan = flow()[2];
+  plan.frames[0].reference = plan.frames[0].target = 'next';
+  const candidate = structuredClone(b);
+  candidate.snapshots[1].id = candidate.actions[0].after = 'result';
+  candidate.snapshots.push({ ...candidate.snapshots[1], id: 'later' });
+  const draft = () => draftRemap(a, b, candidate, plan);
+  assert.equal(draft().frames[0].target, 'result');
+  assert.equal(draft().suggestions[0].reason, 'PAIRED_ACTION_BOUNDARY');
+  for (const g of [b, candidate]) g.actions.push({ ...g.actions[0], id: 'second', kind: 'focus',
+    after: g === b ? 'next' : 'later' });
+  assert.equal(draft().frames[0].target, null);
+});
+
 test('portable diff CLI runs without optional dependencies', async t => {
   const root = await mkdtemp(join(tmpdir(), 'graph-diff-'));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -399,6 +471,9 @@ test('portable diff CLI runs without optional dependencies', async t => {
   const rerun = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'recheck',
     files[0], files[1], files[1], files[2]]);
   assert.equal(JSON.parse(rerun.stdout).status, 'EQUAL_IN_SCOPE');
+  const remap = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'remap',
+    files[0], files[1], files[1], files[2]]);
+  assert.equal(JSON.parse(remap.stdout).reviewRequired, true);
   const match = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'match', ...files.slice(0, 2), 'macos', 'android']);
   assert.equal(JSON.parse(match.stdout).review.length, 1);
   const behavior = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'match', ...files.slice(0, 2), '--behavior']);
