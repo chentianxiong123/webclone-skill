@@ -1,5 +1,6 @@
 // One shallow command table; no parser framework, plugins or workflow execution.
 export const commands = {
+  marks: { module: './scripts/recognition/marks.mjs', description: 'Number UI graph controls for visual review (sharp)', usage: '<graph.json> <snapshot> <screenshot> <new-directory> [x y width height]', dependency: { name: 'sharp', version: '0.35.6' } },
   'cua-check': { module: './scripts/desktop/cua-check.mjs', description: 'Verify recorded Computer Use AX toggles offline', usage: '<record.json> <new-directory>' },
   'motion-import': { module: './scripts/ui/motion-record.mjs', description: 'Build graphs and compare two adapter recordings offline', usage: '<reference.raw.json> <target.raw.json> <options.json> <new-directory>' },
   suite: { module: './scripts/toolkit/suite.mjs', description: 'Preview or run a multi-tool test plan with JSON checks', usage: '<suite.json> [new-directory [--allow-external]]' },

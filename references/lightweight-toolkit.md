@@ -16,6 +16,20 @@ Computer Use 在授权会话里探索陌生界面、取得当前辅助功能树�
 
 样例为本地剪辑工作台首页菜单的三帧摘录，不是必剪客户端。当前只解析带数字编号的 pop up button 展开状态和 checkbox 的 0/1 值。只验收记录中的状态变化，不重放点击、不验证菜单项业务结果或像素，不验证摘录是否完整；图保留 PARTIAL 和 UNPROVEN。编号错位、歧义或缺证据为 BLOCKED，明确未按预期切换为 FAIL。回归当前版本需要重新采集。
 
+## 给视觉模型的控件编号图
+
+源码仓库示例（需要 sharp）：
+
+~~~sh
+node clone.mjs marks examples/ui-graph/bcut-storyline-run/graph.json preview examples/ui-graph/bcut-storyline-run/preview.jpg marks-preview
+~~~
+
+输入是 UI Graph、快照 ID、同帧原图和新目录。若图片已经裁过，末尾追加四个数字 x y width height，按快照 space 的逻辑单位填写裁剪范围，不是图片像素。整图默认左上角为 (0,0)。根据图片尺寸换算边界，检查长宽比与已声明的 pixelScale。尺寸相符不能证明图片与图谱同步，调用方须核对来源。
+
+输出 preview.png 供模型查看，overlay.svg 是透明标注层，marks.json 记录原图摘要、编号到组件 ID 的映射、原图像素框、证据类型和跳过原因。编号框避让已知控件和先前编号，放不下就移到右侧，用引线连接。引线可能交叉，未记录的区域无法避让。没有完整可标框时只写清单并报错。OCR 和 Diff 继续使用未标注原图。
+
+编号仅在本次输出内有效，不是 AX 编号或点击许可。模型选择编号后通过清单查组件 ID，重新观察并核对宿主允许的操作；不能直接点击编号坐标。推断框仍为 INFERRED。
+
 ## 严格快照会话（可选宿主接口）
 
 同名窗口可能有完全一致的控件树。能控制采集与派发的宿主可使用以下接口。普通 AX 编号点击、离线 cua-check 和 Codex 会话不会自动获得此保证。
