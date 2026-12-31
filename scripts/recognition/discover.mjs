@@ -1,36 +1,43 @@
 import { color, groupMask, validate } from './changes.mjs';
 
 // Keep the edge pattern independent of theme polarity and pixel density.
-function signature(mask, width, height, rect) {
+export function signature(mask, width, height, rect, { minEdges = 1, interior = false } = {}) {
   const x0 = Math.round(rect.x * width), y0 = Math.round(rect.y * height);
   const w = Math.round(rect.width * width), h = Math.round(rect.height * height);
   const bins = new Array(36).fill(0);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      if (mask[(y0 + y) * width + x0 + x]) bins[Math.floor(y * 6 / h) * 6 + Math.floor(x * 6 / w)]++;
+      const edge = mask[(y0 + y) * width + x0 + x];
+      // At crop boundaries ignore only the comparison with the outside pixel.
+      if (!edge || (interior && !((x && (edge & 1)) || (y && (edge & 2))))) continue;
+      bins[Math.floor(y * 6 / h) * 6 + Math.floor(x * 6 / w)]++;
     }
   }
   const total = bins.reduce((a, b) => a + b, 0);
-  return bins.map(n => n / total);
+  return total < minEdges ? null : bins.map(n => n / total);
 }
 
-export function discover(frame, { threshold = 40, minPixels = 12 } = {}) {
+export function edgeMask(frame, threshold = 40) {
   validate(frame);
-  if (!Number.isInteger(threshold) || threshold < 1 || threshold > 255 ||
-      !Number.isSafeInteger(minPixels) || minPixels < 1) throw new Error('Invalid discovery thresholds');
+  if (!Number.isInteger(threshold) || threshold < 1 || threshold > 255) throw new Error('Invalid discovery thresholds');
   const { width, height, channels } = frame;
   const mask = new Uint8Array(width * height);
   for (let p = 0; p < mask.length; p++) {
     const i = p * channels;
     for (let c = 0; c < channels && c < 3; c++) {
       const v = color(frame, i, c);
-      if ((p % width && Math.abs(v - color(frame, i - channels, c)) >= threshold) ||
-          (p >= width && Math.abs(v - color(frame, i - width * channels, c)) >= threshold)) {
-        mask[p] = 1;
-        break;
-      }
+      if (p % width && Math.abs(v - color(frame, i - channels, c)) >= threshold) mask[p] |= 1;
+      if (p >= width && Math.abs(v - color(frame, i - width * channels, c)) >= threshold) mask[p] |= 2;
+      if (mask[p] === 3) break;
     }
   }
+  return mask;
+}
+
+export function discover(frame, { threshold = 40, minPixels = 12 } = {}) {
+  if (!Number.isSafeInteger(minPixels) || minPixels < 1) throw new Error('Invalid discovery thresholds');
+  const mask = edgeMask(frame, threshold);
+  const { width, height } = frame;
   const tile = Math.max(2, Math.ceil(Math.min(width, height) / 240));
   const regions = groupMask(mask, width, height, tile, minPixels)
     .filter(({ rect }) => Math.round(rect.width * width) > 1 && Math.round(rect.height * height) > 1);

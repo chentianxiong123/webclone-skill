@@ -1,5 +1,6 @@
 // One shallow command table; no parser framework, plugins or workflow execution.
 export const commands = {
+  fingerprint: { module: './scripts/recognition/fingerprint.mjs', description: 'Add visual review hints to one UI graph snapshot (sharp)', usage: '<graph.json> <snapshot> <screenshot>', dependency: { name: 'sharp', version: '0.35.6' } },
   match: { module: './scripts/ui/match.mjs', description: 'Draft snapshot or behavior mappings for review (offline)', usage: '<reference.json> <target.json> (<reference-snapshot> <target-snapshot> | --behavior)' },
   diff: { module: './scripts/ui/diff.mjs', description: 'Compare explicitly paired UI graph observations offline', usage: '<reference.json> <target.json> <mapping.json>' },
   tasks: { module: './scripts/ui/tasks.mjs', description: 'Group UI differences and evidence gaps into review tasks', usage: '<reference.json> <target.json> <mapping.json>' },

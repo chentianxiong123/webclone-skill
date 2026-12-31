@@ -8,6 +8,16 @@
 
 ## 跨项目结构化 Diff
 
+### 可选：给无文字控件添加视觉指纹
+
+    node clone.mjs fingerprint reference.json preview-open reference.png > reference-visual.json
+    node clone.mjs fingerprint target.json player-visible target.png > target-visual.json
+    node clone.mjs match reference-visual.json target-visual.json preview-open player-visible
+
+仅提取时需要 sharp。图片须对应指定快照的完整坐标区域，允许等比缩放；比例检查无法发现同尺寸错图、滚动偏移或错误裁剪。输出是附加 visualHint 的完整图，不会修改输入。多帧可逐次使用上一步的输出，重算当前帧会清除旧提示。remap 时给 baseline 与 candidate 都加指纹。
+
+只处理有唯一矩形、未明确隐藏、未越界、短边至少 8 像素且面积不超过 262144 像素的区域。至少 12 个内部边缘像素才记录 6×6 分布。候选 visualScore 是两侧分布重叠度，缺证据时为 null；visualMatches 统计达到 0.65 的候选数，包括未展示的候选。阈值仅用于排序，不是识别准确率。重复图标、不同缩放下的细线、动画和文字都可能误导排序，不能据此自动点击或验收。
+
 ### 先生成配对草稿
 
 先在两份图的 snapshots 中选出语义相同的两个状态，最后两个参数分别传入快照 ID。例：
@@ -20,7 +30,7 @@
 2. 检查 review 和 unmatchedTarget。每个待审项最多显示 5 个同类候选，distance 按两帧各自宽高归一化后计算中心距离；缺少坐标时为 null。候选只是排查线索，不能视作删除、新增或已匹配。
 3. 核对并修正 frames 中的 components。每帧至少保留一对可信映射，确认后将 reviewRequired 改为 false，按需设置 mode 和 tolerance，再作为 mapping.json 传给 diff。草稿不能直接作为验收输入。若没有可信映射，先补证据。
 
-无文字图标和重复按钮的候选依次优先考虑无观测问题、同名、父级已配对、最近的已配对同层邻居一致、中心距离近。anchors 是两侧邻居 ID，等距或缺失时为 null；明确隐藏的矩形不参与定位。tied 表示首位并列，contested 表示多条待审记录的唯一首选指向同一目标。两者均为 false 也不代表身份已确认。
+无文字图标和重复按钮的候选依次优先考虑无观测问题、同名、父级已配对、达到阈值的视觉相似度、最近的已配对同层邻居一致、中心距离近。anchors 是两侧邻居 ID，等距或缺失时为 null；明确隐藏的矩形不参与定位。tied 表示首位并列，contested 表示多条待审记录的唯一首选指向同一目标。两者均为 false 也不代表身份已确认。
 
 ### 比较已审核的映射
 

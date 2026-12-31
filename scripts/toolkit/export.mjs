@@ -13,7 +13,7 @@ const files = [...new Set([
   'contracts/ui-graph.mjs', 'scripts/ui/scene-map.mjs', 'scripts/ui/control-tracks.mjs', 'scripts/ui/layout-rules.mjs',
   'scripts/materials/session.mjs', 'scripts/ui/session.mjs', 'scripts/ui/scenario.mjs',
   'scripts/ui/explore.mjs', 'scripts/ui/driver-capabilities.mjs', 'scripts/ui/hit-evidence.mjs',
-  'scripts/recognition/boundaries.mjs', 'scripts/recognition/changes.mjs',
+  'scripts/recognition/boundaries.mjs', 'scripts/recognition/changes.mjs', 'scripts/recognition/discover.mjs',
   'packages/adapter-common/src/browser-runtime.js',
   ...['region-dom-binding', 'region-interpretation', 'region-state-plan', 'region-state-interpretation', 'region-state-verification'].map((name) => 'contracts/' + name + '.schema.json'),
   'examples/materials/recipe.json', 'examples/materials/regions.json', 'examples/materials/nested-aliases.json',

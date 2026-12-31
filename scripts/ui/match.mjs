@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { assertUiGraph } from '../../contracts/ui-graph.mjs';
+import { visualBins } from '../recognition/fingerprint.mjs';
 
 const normalize = text => (text ?? '').normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase();
 
@@ -13,7 +14,7 @@ function inventory(graph, snapshot, side) {
     const c = components.get(o.id), label = normalize(c.label), kind = normalize(c.kind);
     const issue = o.basis !== 'OBSERVED' ? o.basis : o.match !== 'UNIQUE' ? o.match :
       c.basis === 'INFERRED' ? 'INFERRED_COMPONENT' : null;
-    return { id: c.id, parent: c.parent ?? null, label, kind, issue,
+    return { id: c.id, parent: c.parent ?? null, label, kind, issue, bins: visualBins(o),
       key: JSON.stringify([kind, label]), rect: o.visible === false ? null : o.rect, evidence: o.evidence };
   });
   return { rows, space: frame.space, scene: frame.scene ?? null };
@@ -51,9 +52,12 @@ function context(frame, paired) {
   }
 }
 
+// Weak similarity must not outrank a candidate just because its screenshot is missing.
+const visualBoost = candidate => candidate.visualScore >= 0.65 ? candidate.visualScore : 0;
+
 function rank(u, v) {
   return Number(!!u.issue) - Number(!!v.issue) || v.sameLabel - u.sameLabel ||
-    v.sameParent - u.sameParent || v.sameAnchor - u.sameAnchor ||
+    v.sameParent - u.sameParent || visualBoost(v) - visualBoost(u) || v.sameAnchor - u.sameAnchor ||
     (u.distance ?? Infinity) - (v.distance ?? Infinity) || 0;
 }
 
@@ -91,15 +95,17 @@ export function draftMapping(reference, target, from, to) {
   for (const l of a.rows) {
     if (pairs.has(l.id)) continue;
     const p = l.point, candidates = [];
-    let candidateCount = 0;
+    let candidateCount = 0, visualMatches = 0;
     for (const r of remaining.get(l.kind) ?? []) {
       if (l.label && r.label && l.label !== r.label) continue;
       candidateCount++;
       const q = r.point;
       const distance = p && q ? Math.hypot(p[0] - q[0], p[1] - q[1]) : null;
-      const item = { id: r.id, label: r.label, issue: r.issue, distance, evidence: r.evidence,
+      const visualScore = l.bins && r.bins ? Math.min(1, l.bins.reduce((sum, n, i) => sum + Math.min(n, r.bins[i]), 0)) : null;
+      const item = { id: r.id, label: r.label, issue: r.issue, distance, visualScore, evidence: r.evidence,
         sameLabel: !!l.label && l.label === r.label, sameParent: pairs.get(l.parent) === r.parent,
         anchors: [l.anchor, r.anchor], sameAnchor: pairs.get(l.anchor) === r.anchor };
+      if (visualBoost(item)) visualMatches++;
       const at = candidates.findIndex(c => (rank(item, c) || item.id.localeCompare(c.id)) < 0);
       candidates.splice(at < 0 ? candidates.length : at, 0, item);
       if (candidates.length > 5) candidates.pop();
@@ -111,7 +117,7 @@ export function draftMapping(reference, target, from, to) {
     }
     review.push({ reference: l.id, label: l.label, kind: l.kind,
       reason: l.issue ?? (!l.label ? 'UNLABELED' : candidates.length ? 'REVIEW_IDENTITY' : 'NO_CANDIDATE'),
-      evidence: l.evidence, candidateCount, candidates, tied });
+      evidence: l.evidence, candidateCount, candidates, tied, visualMatches });
   }
   for (const row of review) row.contested = !row.tied && leaders.get(row.candidates[0]?.id) > 1;
   return { schemaVersion: 1, reviewRequired: true, frames: [{ reference: from, target: to, components: [...pairs] }],

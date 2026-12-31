@@ -10,6 +10,7 @@ import { diffGraphs } from './diff.mjs';
 import { draftTasks } from './tasks.mjs';
 import { recheck } from './recheck.mjs';
 import { draftRemap } from './remap.mjs';
+import { fingerprint } from '../recognition/fingerprint.mjs';
 import { draftBehavior, draftMapping } from './match.mjs';
 
 // Synthetic graphs exercise the interchange contract, not native device drivers.
@@ -452,6 +453,59 @@ test('paired action results distinguish repeated scene captures, but not conflic
   for (const g of [b, candidate]) g.actions.push({ ...g.actions[0], id: 'second', kind: 'focus',
     after: g === b ? 'next' : 'later' });
   assert.equal(draft().frames[0].target, null);
+});
+
+function icons(side, scale, shapes) {
+  const graph = fixture(side, side, 'px', 1);
+  const [panel, button] = graph.components, snapshot = graph.snapshots[0];
+  panel.label = 'Toolbar';
+  graph.components = [panel];
+  const [root, control] = snapshot.observations;
+  snapshot.observations = [root];
+  const width = 100 * scale, height = 200 * scale, data = new Uint8Array(width * height);
+  const dark = side === 'reference';
+  if (!dark) data.fill(255);
+  shapes.forEach((shape, i) => {
+    const id = side + i, x = 8 + i * 40;
+    graph.components.push({ ...button, id });
+    snapshot.observations.push({ ...control, id, rect: { x, y: 10, width: 24, height: 24 } });
+    for (let j = 0; j < 24 * scale; j++) for (let k = 0; k < 24 * scale; k++) {
+      const pos = shape === 'vertical' ? k : j;
+      if (shape === 'solid' || (shape && pos >= 8 * scale && pos < 16 * scale)) {
+        data[(10 * scale + j) * width + x * scale + k] = dark ? 255 : 0;
+      }
+    }
+  });
+  return fingerprint(graph, side, { width, height, channels: 1, data });
+}
+
+test('visual hints rank swapped unnamed controls across density and polarity without proving identity', () => {
+  const a = icons('reference', 1, ['vertical', 'horizontal']);
+  const b = icons('target', 2, ['horizontal', 'vertical']);
+  const draft = draftMapping(a, b, 'reference', 'target');
+  assert.equal(draft.suggestions.length, 1);
+  const [top, near] = draft.review[0].candidates;
+  assert.equal(top.id, 'target1');
+  assert.ok(top.visualScore > 0.99 && top.visualScore > near.visualScore && top.distance > near.distance);
+  const plan = { schemaVersion: 1, frames: [{ reference: 'reference', target: 'reference',
+    components: [['reference0', 'reference0']] }] };
+  const migrated = draftRemap(a, { ...a, side: 'target' }, b, plan);
+  assert.equal(migrated.review[0].candidates[0].id, 'target1');
+  assert.equal(migrated.frames[0].components[0][1], null);
+});
+
+test('repeated, blank, stale and malformed visual hints remain review-only', () => {
+  const a = icons('reference', 1, ['vertical', null]);
+  const b = icons('target', 1, ['vertical', 'vertical']);
+  const review = () => draftMapping(a, b, 'reference', 'target').review;
+  assert.equal(review()[0].visualMatches, 2);
+  assert.equal(review()[1].candidates[0].visualScore, null);
+  assert.equal(icons('target', 1, ['solid']).snapshots[0].observations[1].visualHint, undefined);
+  const rows = b.snapshots[0].observations;
+  rows[1].rect.x++;
+  rows[2].visualHint.bins[0] = -1;
+  assert.ok(review()[0].candidates.every(c => c.visualScore === null));
+  assert.throws(() => fingerprint(a, 'reference', { width: 100, height: 100 }), /aspect ratio/);
 });
 
 test('portable diff CLI runs without optional dependencies', async t => {
