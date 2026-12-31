@@ -5,6 +5,7 @@ import { launchWithSystemBrowser } from '../../packages/adapter-common/src/brows
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { planReview } from '../ui/scene-plan.mjs';
 import { reviewRecording } from '../ui/scene-review.mjs';
 import { discoverScenes } from '../ui/scene-discover.mjs';
 import { exploreRecorded } from '../ui/explore-recorded.mjs';
@@ -114,6 +115,9 @@ test('Chromium: numbered screenshot to trusted click, verified return and reject
   assert.deepEqual(review.transitions.map(t => t.action?.basis), ['HOST_DISPATCH', undefined, 'HOST_DISPATCH']);
   assert.deepEqual(review.pending.map(p => p.control), ['other', 'other']);
   assert.deepEqual(review.review, []);
+  const plan = planReview(review);
+  assert.deepEqual(plan.goals.map(g => [g.scene, g.approach, g.returnPath]), [['home', [], []], ['panel', [0], [2]]]);
+  assert.deepEqual(plan.paths.map(p => p.control), ['open', 'close']);
   await writeFile(join(out, 'frontier.json'), '{}');
   await assert.rejects(reviewRecording('session', out), /Replay mismatch: frontier/);
   await assert.rejects(check([out]), /Replay mismatch: frontier/);

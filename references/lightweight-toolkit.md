@@ -119,6 +119,19 @@ node clone.mjs scene-review ax-events /tmp/calc-linked-01
 - 编号会话的 HOST_DISPATCH 来自宿主记录。两步间隔没有像素比较时为 NOT_MEASURED。pending 仅摘取现有 frontier 中尚未覆盖的控件，不是下一次操作授权。
 - MATCH 只表示离线重算一致。即使检查失败也可以复验一致，需另看 action.check。review 为空不表示全应用已覆盖。
 
+## 从审阅报告生成探索草稿
+
+~~~sh
+node clone.mjs scene-plan session /tmp/marked-run/recording
+node clone.mjs scene-plan ax-events /tmp/calc-linked-01
+~~~
+
+与 scene-review 接受相同类型，先离线重算。先核对 inspect 中的帧对和归一化区域，再看 goals 中未覆盖的控件。AX 连续采集和事后声明只生成审阅项，不推断可点击路线。
+
+编号会话以历史末帧为参考起点，仅采用完整布局间检查通过且有显著像素变化的宿主点击。同一布局同一控件有不同去向时剔除冲突边。approach 和 returnPath 分别是到达目标所在布局、从该布局回到起点的最短历史路径；编号对应 paths 中的 transition 字段，不是数组下标。空数组表示同布局，null 表示证据不足。回程不预测点击未知控件后的页面。
+
+草稿不含执行授权。现场必须重新观测，确认布局、控件与可用返回路径；不能把历史编号直接提交给执行器。
+
 ## 按现场编号自动探索
 
 在能绑定窗口并实现条件点击的宿主中使用。routes 由宿主事先批准，必须包含明确的出发场景、目标、预期场景和返回控件。不能从截图文字、历史队列或模型回答直接生成授权。先确认允许自动操作和保存窗口原图，再启动：
