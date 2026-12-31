@@ -4,6 +4,13 @@ import { assertDriverCapabilities } from './driver-capabilities.mjs';
 
 const text = value => typeof value === 'string' && value.trim().length > 0;
 
+// Only propagate fixed rejection codes, never arbitrary host error text.
+export class ObservationRejected extends Error {
+  constructor(reason) {
+    super(['SCOPE_CHANGED', 'STALE_SNAPSHOT'].includes(reason) ? reason : 'READ_FAILED');
+  }
+}
+
 export function validateScenario(plan) {
   if (!text(plan?.id) || !Array.isArray(plan.steps) || !plan.steps.length) throw new Error('Invalid scenario');
   let previous;
@@ -63,7 +70,7 @@ export async function runScenario(driver, adapter, plan, { saveImage } = {}) {
     const restore = step.check === 'scene-restored' && typeof adapter.restored === 'function';
     if (step.check && !restore && !Object.hasOwn(adapter.checks ?? {}, step.check)) return stop('UNKNOWN_CHECK');
     let before;
-    try { before = await read(); } catch { return stop(failure); }
+    try { before = await read(); } catch (error) { return stop(error instanceof ObservationRejected ? error.message : failure); }
     action.before = before.id;
     starts.push(before);
     if (before.scene !== step.from) return stop('WRONG_START');
@@ -75,6 +82,7 @@ export async function runScenario(driver, adapter, plan, { saveImage } = {}) {
     const locator = adapter.locator(control);
     if (locator == null) return stop('NO_LOCATOR');
     try { await host.click(locator); } catch (error) {
+      if (error instanceof ObservationRejected) return stop(error.message);
       if (!(error instanceof ClickBlocked)) return stop('DISPATCH_BLOCKED');
       action.recommendation = error.recommendation;
       return stop('PREFLIGHT_' + error.state);
@@ -83,7 +91,7 @@ export async function runScenario(driver, adapter, plan, { saveImage } = {}) {
     const history = [];
     for (let n = 0; n < (step.samples ?? 1); n++) {
       let after;
-      try { after = await read(); } catch { return stop(failure); }
+      try { after = await read(); } catch (error) { return stop(error instanceof ObservationRejected ? error.message : failure); }
       history.push(after);
       action.samples.push(after.id);
       if (after.scene !== step.to) continue;

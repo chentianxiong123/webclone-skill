@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createSession } from './session.mjs';
+import { ObservationRejected } from './scenario.mjs';
 import { ClickBlocked } from './hit-evidence.mjs';
 
 const blocked = reason => ({ status: 'BLOCKED', reason });
@@ -17,7 +18,7 @@ export function createSnapshotSession(host, scope, adapter, routes, { aliases } 
       const frame = await host.capture(binding);
       if (!keys.every(key => frame?.scope?.[key] === binding[key])) failure = 'SCOPE_CHANGED';
       else if (!valid(frame.revision) || (expected !== undefined && expected !== frame.revision)) failure = 'STALE_SNAPSHOT';
-      if (failure) throw new Error(failure);
+      if (failure) throw new ObservationRejected(failure);
       revision = frame.revision;
       return frame.raw;
     },

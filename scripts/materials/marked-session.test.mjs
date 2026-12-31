@@ -3,16 +3,9 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { launchWithSystemBrowser } from '../../packages/adapter-common/src/browser-runtime.js';
 import { createMarkedSession } from '../ui/marked-session.mjs';
+import { adapter, routes, observe, select, makeGraph } from '../ui/marked-fixture.mjs';
 
 const scope = { runtime: 'fixture', processInstance: 'launch-1', windowInstance: 'page-1' };
-const adapter = {
-  id: 'fixture', select: raw => raw.controls,
-  inspect: controls => ({ scene: controls[0].id === 'open' ? 'home' : 'panel', controls }),
-  allowed: (_, c) => !c.disabled, locator: c => c.id,
-};
-const routes = [{ from: 'home', target: 'open', to: 'panel', back: 'close' }];
-const observe = { op: 'observe' };
-const select = (view, number = 1) => ({ op: 'select', snapshot: view.snapshot, number });
 
 // Only this fixture owns all mutations, including an event-time revision guard.
 const html = '<button id="open">Open</button><button id="other">Other</button>' +
@@ -20,20 +13,6 @@ const html = '<button id="open">Open</button><button id="other">Other</button>' 
   'const b=e.target; if (!e.isTrusted || window.armed !== String(version)+":"+b.id) return;' +
   'window.armed=null; clicks.push(b.id); version++; b.id=b.id==="open"?"close":"open"; b.textContent=b.id;' +
   '});</script>';
-
-function makeGraph({ raw, revision }) {
-  const evidence = ['capture'];
-  const scene = raw.controls[0].id === 'open' ? 'home' : 'panel';
-  return {
-    schemaVersion: 1, side: 'target', source: { adapter: adapter.id, platform: 'web', status: 'COMPLETE' },
-    evidence: [{ id: 'capture', kind: 'dom', ref: revision, basis: 'RECORDED' }],
-    scenes: [{ id: scene, label: scene, basis: 'OBSERVED', evidence }],
-    components: raw.controls.map(({ id }) => ({ id, kind: 'button', locators: [], evidence })),
-    snapshots: [{ id: revision, scene, status: 'CAPTURED', evidence, space: raw.space,
-      observations: raw.controls.map(c => ({ ...c, match: 'UNIQUE', basis: 'OBSERVED', evidence })) }],
-    relations: [], actions: [], assertions: [],
-  };
-}
 
 test('Chromium: numbered screenshot to trusted click, verified return and rejected stale selections', async t => {
   const browser = await launchWithSystemBrowser(executablePath => chromium.launch({ headless: true, ...(executablePath && { executablePath }) }));

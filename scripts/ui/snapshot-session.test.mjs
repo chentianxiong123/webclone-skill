@@ -103,6 +103,21 @@ test('post-click samples can advance and back binds to the final revision', asyn
   assert.equal((await send({ op: 'back', snapshot: result.snapshot })).status, 'PASS');
 });
 
+test('scope loss on the last guarded read is recorded without dispatch or stopping the session', async () => {
+  const { host, send } = twins();
+  const capture = host.capture.bind(host);
+  let reads = 0;
+  host.capture = () => {
+    if (++reads === 3) host.scope.windowInstance = 'other';
+    return capture();
+  };
+  assert.equal((await send(act((await send(observe)).snapshot))).reason, 'SCOPE_CHANGED');
+  assert.equal(send.evidence().unresolved[0].reason, 'SCOPE_CHANGED');
+  assert.equal(host.clicks, 0);
+  host.scope = { ...scope };
+  assert.equal((await send(observe)).status, 'PASS');
+});
+
 test('no fallback to unbound clicks or missing identities', async () => {
   const { host, send } = twins();
   assert.throws(() => createSnapshotSession(host, {}, adapter, routes));

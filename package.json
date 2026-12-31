@@ -36,6 +36,7 @@
     "materials:capture": "node scripts/materials/capture.mjs",
     "test:marks": "node --test scripts/recognition/marks.test.mjs scripts/ui/snapshot-session.test.mjs scripts/materials/marked-session.test.mjs",
     "test:motion": "node --test scripts/ui/motion.test.mjs scripts/materials/motion-run.test.mjs",
+    "test:marks:mac": "node --test scripts/desktop/marked-mac.integration.mjs",
     "test:motion:mac": "node --test scripts/desktop/motion-mac.integration.mjs",
     "materials:run": "node scripts/materials/run.mjs",
     "materials:validate": "node scripts/materials/validate.mjs",

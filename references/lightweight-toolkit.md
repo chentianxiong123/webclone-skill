@@ -32,6 +32,8 @@ node clone.mjs marks examples/ui-graph/bcut-storyline-run/graph.json preview exa
 
 ## 通过编号选择操作
 
+macOS 另运行 `pnpm test:marks:mac`（需 Swift、sharp 和已登录的图形桌面）。设置 MARKS_MAC_OUT 为一个不存在的新目录可保留 home.png、panel.png 和 report.json。测试短暂打开两个同名 AppKit 窗口，检查切窗、切回和派发前切窗分别被拒绝，再验证 A 打开和返回、B 零点击。截图来自自建窗口内容视图，使用原生按钮 performClick，不是系统鼠标注入或第三方应用 AX 接管。与浏览器共用测试路由和 UI Graph 构造逻辑。
+
 运行 pnpm test:marks，包含离线标注、模拟双窗口、真实 Chromium 受控页面往返。浏览器测试使用固定编号输入模拟模型回答，校验真实点击事件；切窗由测试宿主模拟，不代表已接通任意桌面程序。
 
 ~~~js
