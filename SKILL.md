@@ -20,7 +20,7 @@ Use the [automation guide](references/ui-automation-zh.md) for session checkpoin
 
 Default use is a lead agent coordinating independently scoped workers through saved evidence and explicit handoffs. This skill supplies tools and instructions, not an agent runtime. Roles can also be performed by one agent in separate steps. Do not infer permission to spawn agents or change application scope from the role structure.
 
-Prioritize first-hand materials: structure, styles, assets, geometry, screenshots and action-linked states. Input and output platforms are independent. Use [structured diff](references/lightweight-toolkit.md#跨项目结构化-diff) for explicitly paired UI graphs. Editable target source is a downstream task when requested. Preserve the target project's technology, router, data layer and development environment; do not infer a Web target from a Web reference.
+Prioritize first-hand materials: structure, styles, assets, geometry, screenshots and action-linked states. Input and output platforms are independent. Use [structured diff](references/lightweight-toolkit.md#跨项目结构化-diff) for explicitly paired UI graphs and [tasks](references/lightweight-toolkit.md#从差异生成任务清单) to separate evidence gaps from differences. Editable target source is a downstream task when requested. Preserve the target project's technology, router, data layer and development environment; do not infer a Web target from a Web reference.
 
 ## Read by role
 

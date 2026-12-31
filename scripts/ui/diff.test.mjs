@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { exportToolkit } from '../toolkit/export.mjs';
 import { diffGraphs } from './diff.mjs';
+import { draftTasks } from './tasks.mjs';
 import { draftBehavior, draftMapping } from './match.mjs';
 
 // Synthetic graphs exercise the interchange contract, not native device drivers.
@@ -280,6 +281,43 @@ test('unobserved starts and triggers cannot borrow evidence from later frames', 
   assert.deepEqual(draftBehavior(a, b).behavior.actions, []);
 });
 
+test('tasks group geometry per frame, retain evidence and honor tolerance', () => {
+  const [a, b, plan] = inputs();
+  const next = structuredClone(b.snapshots[0]);
+  next.id = 'second';
+  b.snapshots.push(next);
+  plan.frames.push({ ...plan.frames[0], target: next.id });
+  for (const frame of b.snapshots) {
+    frame.observations[1].rect.x += 10;
+    frame.observations[1].rect.width += 10;
+  }
+  const result = draftTasks(a, b, plan);
+  assert.deepEqual(result.counts, { FIX_LAYOUT: 2 });
+  assert.deepEqual(result.tasks[0].findings.map(f => f.field), ['rect.x', 'rect.width']);
+  assert.equal(result.tasks[1].frame.target.snapshot, 'second');
+  assert.deepEqual(result.tasks[1].evidence, [['frame'], ['frame']]);
+  plan.tolerance = 0.06;
+  assert.deepEqual(draftTasks(a, b, plan).tasks, []);
+});
+
+test('task routing separates incomplete evidence, coverage and behavior regressions', () => {
+  const [a, b, plan] = flow();
+  b.snapshots[0].status = 'PARTIAL';
+  b.snapshots[1].scene = 'android';
+  b.assertions[0].status = 'FAIL';
+  plan.frames[0].components = plan.frames[0].components.slice(0, 1);
+  delete plan.mode;
+  const result = draftTasks(a, b, plan);
+  assert.equal(result.status, 'DIFFERENT');
+  assert.equal(result.incomplete, true);
+  assert.deepEqual(result.counts, { COLLECT_EVIDENCE: 1, INVESTIGATE_BEHAVIOR: 1,
+    REVIEW_ASSERTION: 1, REVIEW_MAPPING: 2, REVIEW_SPACE: 1 });
+  assert.equal(result.tasks.find(t => t.entity === 'snapshot').snapshot, 'android');
+  assert.deepEqual(result.tasks.find(t => t.entity === 'assertion').transitions[1], {
+    side: 'target', action: 'android', trigger: 'android-play', before: 'android', after: 'next', execution: 'COMPLETED' });
+  assert.throws(() => draftTasks(a, b, { ...plan, reviewRequired: true }), /Review/);
+});
+
 test('portable diff CLI runs without optional dependencies', async t => {
   const root = await mkdtemp(join(tmpdir(), 'graph-diff-'));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -292,6 +330,8 @@ test('portable diff CLI runs without optional dependencies', async t => {
   }));
   const { stdout } = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'diff', ...files]);
   assert.equal(JSON.parse(stdout).status, 'EQUAL_IN_SCOPE');
+  const queue = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'tasks', ...files]);
+  assert.deepEqual(JSON.parse(queue.stdout).tasks, []);
   const match = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'match', ...files.slice(0, 2), 'macos', 'android']);
   assert.equal(JSON.parse(match.stdout).review.length, 1);
   const behavior = await promisify(execFile)(process.execPath, [join(output, 'clone.mjs'), 'match', ...files.slice(0, 2), '--behavior']);

@@ -71,6 +71,18 @@ mapping.json 示例（替换为两边真实的快照和组件 ID）：
 
 在 behavior.checks 查动作类型、目标、实际前后快照的场景和断言类型、对象、期望值、状态。场景与组件的 before 是映射后的目标侧 ID。断言必须属于对应动作。只检查显式选择的记录，不以 expectedScene 代替实际场景；未完成、未实测或缺少必要映射时保留未知。部分采集阻止整体判等。双方都 FAIL 表示失败记录一致，不表示功能通过。结果不证明因果，也不执行操作。
 
+### 从差异生成任务清单
+
+    node clone.mjs tasks reference.json target.json mapping.json
+
+使用与 diff 相同的已审核计划和退出码。输出 JSON，不修改项目、不执行动作。counts 按任务计数，不是差异字段数。按以下顺序处理后重新采集，沿用相同范围、坐标模式和容差复查：
+
+1. COLLECT_EVIDENCE 补采缺失证据，REVIEW_MAPPING 核对映射，REVIEW_SPACE 确认坐标可比。未配对不等于缺失组件。
+2. REVIEW_START 核对初始状态；INVESTIGATE_BEHAVIOR 和 REVIEW_ASSERTION 按 transitions 回查两侧动作、触发组件及前后快照。记录差异不等于已定位根因。
+3. REVIEW_COMPONENT 核对类型、父级、可见性；FIX_LAYOUT 合并同一帧对内同一组件的几何差异。findings 中 before 是参考值，after 是目标值，delta 为目标减参考。relative 模式下不能把 delta 当像素直接应用。
+
+任务为空只表示已选范围无差异，不保证业务成功或未选动作已覆盖。双方断言都 FAIL 时仍需另外检查功能验收结果。
+
 ## 接手已有材料
 
 桌面或通用驱动的 ui-discover 输出使用 `node clone.mjs handoff --discovery /tmp/desktop-run`。核对回放报告状态、图和地图的一致性，不启动原应用。当前场景采样不完整，即使回放通过也只返回 INSPECT_ONLY；observedScenes 是已观察场景，evidenceMode 标识证据来源。
