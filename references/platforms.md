@@ -11,7 +11,7 @@
 | Android | 已有截图可用 vision | 离线区域和像素变化 | 原生控件树、设备绑定、触摸及系统返回尚未接入 |
 | iOS、Windows、Linux 原生应用 | 同样可以输入截图 | 离线图像分析 | 各自的原生驱动、授权宿主与实机样例 |
 
-这里说的是**参考端**。移动 Web 视口不等同于 Android 原生测试，macOS 窗口回放也不是桌面安装包验收。复现目标仍以 Web 工程为主，见[交付边界](application-reproduction.md)。
+上表只描述采集端。参考项目与目标项目各自导出 UI Graph 即可进入[结构化 Diff](lightweight-toolkit.md#跨项目结构化-diff)，两侧都不要求 Web。中间层不指定输出技术栈；已有生成器与可用原生驱动是两个独立问题。移动 Web 视口不等同于 Android 实机，macOS 回放也不是桌面安装包验收。
 
 ## 数据如何流动
 

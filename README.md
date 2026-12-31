@@ -2,7 +2,7 @@
 
 [中文](README_zh.md) | [Agent entry](SKILL.md) | [Architecture and platforms](references/platforms.md) | [Automation guide](references/ui-automation-zh.md)
 
-Collect structured UI evidence from Web pages, desktop windows and screenshots. Use it to reproduce a frontend, align an existing project or verify an interaction. **Region trees describe what is visible. Scene graphs link actions to recorded states and checks.**
+**All to All: choose input and output platforms independently.** UI Graph records components, snapshots and actions. [Structured diff](references/lightweight-toolkit.md#跨项目结构化-diff) compares explicitly mapped observations across projects. Web is one capture and generation path, not an output requirement. Region trees describe space; scene graphs record transitions.
 
 | Input | Start here | Scope |
 | --- | --- | --- |

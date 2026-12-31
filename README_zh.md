@@ -2,7 +2,7 @@
 
 [English](README.md) | [AI 入口](SKILL.md) | [架构与平台矩阵](references/platforms.md) | [自动化指导书](references/ui-automation-zh.md)
 
-从 Web、桌面窗口或截图提取结构化 UI 证据，用它复现前端、对齐已有项目和验证交互。先区分两个问题：**屏幕上有什么**看区域树，**执行动作后发生了什么**看场景图和前后证据。
+**All to All：输入和输出独立选择。** 中间层以 UI Graph 记录组件、快照和动作，用[结构化 Diff](references/lightweight-toolkit.md#跨项目结构化-diff)比较两侧证据。Web 是一种采集和生成路径，并非输出限制。区域树描述空间关系，场景图记录操作前后的状态。
 
 | 已有输入 | 从这里开始 | 能确认什么 |
 | --- | --- | --- |

@@ -1,5 +1,6 @@
 // One shallow command table; no parser framework, plugins or workflow execution.
 export const commands = {
+  diff: { module: './scripts/ui/diff.mjs', description: 'Compare explicitly paired UI graph observations offline', usage: '<reference.json> <target.json> <mapping.json>' },
   vision: { module: './scripts/recognition/vision.mjs', description: 'Analyze hierarchical screenshot regions', usage: '--image <file> --out <new-directory> [--answers <answers.json>] [--local | --adapter <module>] [--snap] [--max-calls <n>]', dependency: { name: 'sharp', version: '0.35.6' } },
   resume: { module: './scripts/ui/resume.mjs', description: 'Review session checkpoints in chronological order (offline)', usage: '<oldest.json> ... <latest.json>' },
   responsive: { module: './scripts/materials/responsive.mjs', description: 'Sample layout, height and optional scroll behavior', usage: '--url <URL> --out <new-directory> [--scroll document|#id]', dependency: { name: 'playwright', version: '1.58.2' } },

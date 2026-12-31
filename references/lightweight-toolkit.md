@@ -6,6 +6,31 @@
 
 按任务选择所需命令即可，不必走完下方示例。常见材料交接只需 capture、validate、review；已有图片或资料包时可直接从对应的离线环节开始。
 
+## 跨项目结构化 Diff
+
+输入两份 [UI Graph v1](../contracts/ui-graph.mjs) 和一份显式映射。第一份 side 为 reference，第二份为 target。两边都可以来自任意平台，不必共享组件 ID 或实现语言。命令仅读 JSON，不需要浏览器、模型或 Python，也不改写证据。
+
+    node clone.mjs diff reference.json target.json mapping.json
+
+mapping.json 示例（替换为两边真实的快照和组件 ID）：
+
+    {
+      "schemaVersion": 1,
+      "mode": "relative",
+      "tolerance": 0.005,
+      "frames": [{
+        "reference": "preview-open",
+        "target": "player-visible",
+        "components": [["preview-dialog", "player"], ["play-button", "start"]]
+      }]
+    }
+
+- 每组 frames 比较一对快照，不是场景名。先核对内容区、方向、滚动和状态，逐帧声明一对一组件映射。不同帧可复用组件。不要仅凭 ID 相同配对。
+- 默认 exact 要求原点类型、单位和宽高一致，容差默认为零，单位沿用原始坐标。relative 用各自宽度归一化 x、width，用高度归一化 y、height。示例容差是相应轴的 0.5%，不是像素。不会拉伸截图或推断安全区。
+- checks 对比 kind、映射后的父 ID、可见性及矩形。delta 是目标减参考；parent 的 before 使用映射后的目标 ID。双方均隐藏则跳过几何。证据 ID 分别回查各自图的 evidence。未配对观测列在 unmapped，不推断新增或删除。
+- 仅比较 OBSERVED 且 UNIQUE 的观测；歧义、未命中、推测或缺少几何保留 UNRESOLVED。发现差异时优先报告 DIFFERENT，同时检查 incomplete。没有发现差异但证据不足为 INCONCLUSIVE。退出码 0 仅表示 EQUAL_IN_SCOPE，1 是差异或无法判定，2 是输入或执行错误。
+- 只覆盖选定帧和上述字段，不是全项目验收。未自动匹配语义，不比较截图像素、交互因果或动画。视觉区域树不是 UI Graph，不能直接传入。
+
 ## 接手已有材料
 
 桌面或通用驱动的 ui-discover 输出使用 `node clone.mjs handoff --discovery /tmp/desktop-run`。核对回放报告状态、图和地图的一致性，不启动原应用。当前场景采样不完整，即使回放通过也只返回 INSPECT_ONLY；observedScenes 是已观察场景，evidenceMode 标识证据来源。
