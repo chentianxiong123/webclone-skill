@@ -1,5 +1,6 @@
 // One shallow command table; no parser framework, plugins or workflow execution.
 export const commands = {
+  'motion-mac': { module: './scripts/desktop/motion-mac.mjs', description: 'Run native macOS AX motion fixtures', usage: '<same|bounce> <new-directory>' },
   'motion-run': { module: './scripts/materials/motion-run.mjs', description: 'Click once per page and compare recorded component paths', usage: '<recipe.json> <new-directory>', dependency: { name: 'playwright', version: '1.58.2' } },
   motion: { module: './scripts/ui/motion.mjs', description: 'Compare timed component paths and settling across UI graphs (offline)', usage: '[--check] <reference.json> <target.json> <motion.json>' },
   'score-match': { module: './scripts/recognition/score-match.mjs', description: 'Evaluate review rankings against annotated pairs (offline)', usage: '<reference.json> <target.json> <truth.json>' },

@@ -35,6 +35,7 @@
     "test:capabilities": "node --test scripts/js/validate-extraction.test.mjs scripts/js/browser-runtime.test.mjs scripts/js/extract-links.test.mjs scripts/js/extract-page.test.mjs scripts/wrappers/wrappers.test.mjs scripts/lib/capability-catalog.test.mjs scripts/plan/validate.test.mjs scripts/materials/materials.test.mjs scripts/materials/bundle.test.mjs",
     "materials:capture": "node scripts/materials/capture.mjs",
     "test:motion": "node --test scripts/ui/motion.test.mjs scripts/materials/motion-run.test.mjs",
+    "test:motion:mac": "node --test scripts/desktop/motion-mac.integration.mjs",
     "materials:run": "node scripts/materials/run.mjs",
     "materials:validate": "node scripts/materials/validate.mjs",
     "materials:review": "node scripts/materials/review.mjs",

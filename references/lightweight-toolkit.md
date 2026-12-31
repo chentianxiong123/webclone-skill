@@ -109,6 +109,20 @@ node clone.mjs motion --check motion-01/reference.json motion-01/target.json mot
 * maxGapMs 默认 100。末段至少三帧且持续 quietMs（默认 100）在终点容差内才估计 settledAtMs；允许差 timingToleranceMs 默认 50。自动采集要求参考侧有可测运动（requireMovement）。缺帧、身份变化、坐标系不稳或无法确认稳定尾段时不可判通过。
 * 范围是单页单组件的几何轨迹。浏览器在 click 捕获阶段读首帧，此前的 pointerdown 效果、颜色、遮挡、业务结果不在验收范围。采样间隔内仍可能漏掉短暂变化。稳定时间不是动画结束事件，causality 始终为 UNPROVEN。
 
+### macOS 原生桌面实测
+
+需要有桌面的 macOS、Swift 和辅助功能权限。下列命令各自启动两个独立的 AppKit 测试窗口，逐个置前、按一次 Open、读取 Panel 的 AX 矩形并退出。采集中不要切换焦点。仅操作测试程序，不会在其他应用中找同名按钮。
+
+~~~sh
+node clone.mjs motion-mac same mac-01
+node clone.mjs motion-mac bounce mac-02
+node clone.mjs motion --check mac-02/reference.json mac-02/target.json mac-02/motion.json
+~~~
+
+第一项预期退出 0，后两项预期退出 1 且状态 DIFFERENT（终点相同但中途回弹）。源码下 pnpm test:motion:mac 自动检查这两个用例和精简目录离线复验，不随无界面测试启动。产物与 Web 相同，坐标为窗口局部 pt，不能直接与 viewport 坐标混比。
+
+计时从请求 AXPress 开始，不是应用内部回调时间。按键与读取并行，避免等待按钮高亮时漏帧。证据来自辅助功能树而非屏幕像素；仅支持窗口直接子控件、唯一 AXIdentifier 和中心命中。焦点或身份丢失、命中失败、采样缺口都会阻止通过。目前命令只覆盖内置案例，不代表已验证任意第三方应用。
+
 ### 可选：给无文字控件添加视觉指纹
 
     node clone.mjs fingerprint reference.json preview-open reference.png > reference-visual.json

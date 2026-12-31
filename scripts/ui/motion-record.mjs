@@ -1,3 +1,6 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { compareMotion } from './motion.mjs';
 import { assertUiGraph } from '../../contracts/ui-graph.mjs';
 
 // Adapter input: one observed action and monotonic elapsed times in a single scene.
@@ -23,4 +26,31 @@ export function motionRecord(side, { platform, adapter, action, frames }) {
       before: snapshots[0].id, after: snapshots.at(-1).id, execution: 'COMPLETED', causality: 'UNPROVEN', evidence: refs }] };
   assertUiGraph(graph);
   return { graph, track: { component, samples } };
+}
+
+export async function runMotion(out, options, capture) {
+  const graphs = {}, plan = { ...options };
+  await mkdir(out);
+  const save = (name, value) => writeFile(join(out, name + '.json'), JSON.stringify(value, null, 2) + '\n', { flag: 'wx' });
+  let activeSide;
+  try {
+    for (const side of ['reference', 'target']) {
+      activeSide = side;
+      const raw = await capture(side);
+      await save(side + '.raw', raw);
+      const { graph, track } = motionRecord(side, raw);
+      graphs[side] = graph;
+      plan[side] = track;
+      await save(side, graph);
+    }
+    await save('motion', plan);
+    const report = compareMotion(graphs.reference, graphs.target, plan);
+    await save('report', report);
+    const { status, reason, peaks, settleDeltaMs } = report;
+    console.log(JSON.stringify({ status, reason, peaks, settleDeltaMs, out }));
+    return status === 'EQUAL_IN_SCOPE' ? 0 : 1;
+  } catch (error) {
+    await save('failure', { status: 'UNRESOLVED', side: activeSide, message: error.message });
+    throw error;
+  }
 }

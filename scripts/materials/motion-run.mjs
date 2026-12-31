@@ -1,10 +1,9 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { launchWithSystemBrowser } from '../../packages/adapter-common/src/browser-runtime.js';
-import { motionRecord } from '../ui/motion-record.mjs';
-import { compareMotion, motionOptions } from '../ui/motion.mjs';
+import { runMotion } from '../ui/motion-record.mjs';
+import { motionOptions } from '../ui/motion.mjs';
 
 // Arm before input, but start the clock on the actual click, not Playwright's wait.
 function arm({ click, watch, windowMs }) {
@@ -67,7 +66,7 @@ export async function main(args) {
   if (!Number.isInteger(windowMs) || windowMs < 100 || windowMs > 30000) throw new Error('Expected windowMs 100..30000');
   const plan = motionOptions({ windowMs, maxGapMs, quietMs, timingToleranceMs, tolerance, requireMovement: true });
   if (plan.quietMs >= windowMs) throw new Error('Expected quietMs shorter than windowMs');
-  const sides = ['reference', 'target'], graphs = {};
+  const sides = ['reference', 'target'];
   for (const side of sides) {
     const item = recipe[side];
     if (![item?.url, item?.click, item?.watch].every(v => typeof v === 'string' && v.trim())) throw new Error('Missing url, click or watch: ' + side);
@@ -75,28 +74,11 @@ export async function main(args) {
     if (!['http:', 'https:', 'file:'].includes(url.protocol)) throw new Error('Unsupported URL');
     item.url = url.href;
   }
-  await mkdir(out);
-  const save = (name, value) => writeFile(join(out, name + '.json'), JSON.stringify(value, null, 2) + '\n', { flag: 'wx' });
-  let browser, activeSide;
+  let browser;
   try {
-    browser = await launchWithSystemBrowser(executablePath => chromium.launch({ headless: true, ...(executablePath && { executablePath }) }));
-    for (const side of sides) {
-      activeSide = side;
-      const raw = await record(browser, recipe[side], windowMs);
-      await save(side + '.raw', raw);
-      const { graph, track } = motionRecord(side, raw);
-      graphs[side] = graph;
-      plan[side] = track;
-      await save(side, graph);
-    }
-    await save('motion', plan);
-    const report = compareMotion(graphs.reference, graphs.target, plan);
-    await save('report', report);
-    const { status, reason, peaks, settleDeltaMs } = report;
-    console.log(JSON.stringify({ status, reason, peaks, settleDeltaMs, out }));
-    return status === 'EQUAL_IN_SCOPE' ? 0 : 1;
-  } catch (error) {
-    await save('failure', { status: 'UNRESOLVED', side: activeSide, message: error.message });
-    throw error;
+    return await runMotion(out, plan, async side => {
+      browser ??= await launchWithSystemBrowser(executablePath => chromium.launch({ headless: true, ...(executablePath && { executablePath }) }));
+      return record(browser, recipe[side], windowMs);
+    });
   } finally { await browser?.close(); }
 }
