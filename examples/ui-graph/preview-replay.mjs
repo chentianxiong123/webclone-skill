@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { axDriver } from '../../scripts/desktop/ax-driver.mjs';
-import { bcutExplore } from '../../scripts/desktop/bcut-explore.mjs';
+import { bcutExplore } from '../../scripts/adapters/bcut/explore.mjs';
 
 export const adapter = bcutExplore;
 const fixture = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));

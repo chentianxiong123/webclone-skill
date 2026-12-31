@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { evaluate } from './evaluate.mjs';
 import { explorationGraph } from './exploration-graph.mjs';
-import { bcutExplore } from './bcut-explore.mjs';
+import { bcutExplore } from '../adapters/bcut/explore.mjs';
 import { checkPanels } from './panel-check.mjs';
 
 const dir = process.argv[2];

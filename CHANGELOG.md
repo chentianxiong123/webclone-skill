@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added shared UI graphs, bounded exploration, session checkpoints and regression reports.
+- Added host-bound macOS AX support, recorded Bcut examples and offline screenshot region trees.
+- Separated Bcut rules into scripts/adapters/bcut while retaining existing desktop import paths.
+- Documented [platform coverage and onboarding](references/platforms.md). Native Android input is not included.
+
 ## v1.0.4 (2026-07-15)
 
 ### Fixed

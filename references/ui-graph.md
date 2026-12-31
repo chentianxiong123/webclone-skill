@@ -41,14 +41,14 @@ Region rectangles use fractions of the entire image. Before/after component IDs 
 
 ## Bounded desktop exploration
 
-The [explorer](../scripts/desktop/explore.mjs) reads each state through the same desktop driver as the playback recipe. Use the [Bcut adapter](../scripts/desktop/bcut-explore.mjs) with the Chinese storyboard editor open. In the authorized host, import explore and bcutExplore and call explore(driver, bcutExplore, 3). Save the resulting object as run.json in a fresh directory. Run the desktop report command below with that directory to regenerate the graph and print each transition.
+The [explorer](../scripts/desktop/explore.mjs) reads each state through the same desktop driver as the playback recipe. Use the [Bcut adapter](../scripts/adapters/bcut/explore.mjs) with the Chinese storyboard editor open. In the authorized host, import explore and bcutExplore and call explore(driver, bcutExplore, 3). Save the resulting object as run.json in a fresh directory. Run the desktop report command below with that directory to regenerate the graph and print each transition.
 
 The adapter groups AX buttons and checkboxes by role and name, retaining counts for duplicate matches. It allows one level of navigation into Preview and inactive top-level material tabs. It reads fresh AX indices for the return action. The return check compares the selected tab and named checked filters. It leaves draft editing, anonymous controls and secondary categories untouched. The graph lists unclicked groups under exploration.unclicked. EXHAUSTED covers only eligible branches at the starting scene. A limit may leave branches pending. Unrecognized screens, failed returns and absent targets block the run. The report replays decisions against saved AX excerpts offline. It cannot establish that the supplied excerpts are authentic or that visual content finished loading.
 
 For hosts with limited actions per turn, keep the iterator alive across calls:
 
     import { exploreBranches, guardedDriver } from './scripts/desktop/explore.mjs';
-    import { bcutExplore } from './scripts/desktop/bcut-explore.mjs';
+    import { bcutExplore } from './scripts/adapters/bcut/explore.mjs';
     const steps = exploreBranches(guardedDriver(driver, bcutExplore), bcutExplore, 3);
     // Once per turn: persist value as run.json unless done.
     const { value, done } = await steps.next();
@@ -84,7 +84,7 @@ For a fresh run, start in the Chinese Bcut storyboard editor with the dialog clo
 
 ```js
 import { collect } from './scripts/desktop/runner.mjs';
-import { storyline } from './scripts/desktop/storyline.mjs';
+import { storyline } from './scripts/adapters/bcut/storyline.mjs';
 const log = await collect({
   read: () => app.getAXState({ disableDiffing: true, emit: false }),
   click: (index) => app.click(index),
@@ -118,7 +118,7 @@ The runtime validator in [contracts/ui-graph.mjs](../contracts/ui-graph.mjs) che
 
 The [Bcut storyline fixture](../examples/ui-graph/bcut-storyline.json) encodes historical notes, not a fresh capture. The notes describe two empty storyboard slots, a whole-storyline preview dialog showing `00:00:10.00` alongside a play button and scene strip, and a timecode that advances after pressing play. Those details are replay candidates, not geometry or verified behavior. No screenshot, accessibility locator or dimensions are invented. Playback remains `NOT_RUN` until a desktop run records it.
 
-A desktop adapter can emit the same graph using accessibility roles or image anchors. Its bounds should identify the actual window/screen coordinate space and units; they must not be compared directly with Web CSS pixels. Future runners can tie clicks and dynamic checks to recorded before/after evidence without changing the Web capture pipeline.
+A desktop adapter can emit the same graph using accessibility roles or image anchors. Its bounds should identify the actual window/screen coordinate space and units; they must not be compared directly with Web CSS pixels. See the [automation guide](ui-automation-zh.md) for recorded replay and host-bound action checks, and the [platform matrix](platforms.md) for native driver availability.
 
 ### Recorded Bcut run
 

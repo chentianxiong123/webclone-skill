@@ -1,5 +1,7 @@
 # 跨平台 UI 自动化：分层和验收
 
+先查[平台矩阵与新驱动接入顺序](platforms.md)。macOS 使用已绑定的 AX 宿主；Android 等平台目前可复用截图分析，尚无内置原生驱动。
+
 接手已有 Web 采集目录时，先打开 START_HERE.md，按[离线复查流程](lightweight-toolkit.md#接手已有材料)确认 decision，再决定是否查找目标。不要把历史末帧当成当前窗口。
 
 ## AI 接手：先跑一次离线往返
@@ -261,7 +263,7 @@ const driver = {
 
     import { runScenario } from './scripts/ui/scenario.mjs';
     import { axDriver } from './scripts/desktop/ax-driver.mjs';
-    import { bcutExplore } from './scripts/desktop/bcut-explore.mjs';
+    import { bcutExplore } from './scripts/adapters/bcut/explore.mjs';
     import { readFile } from 'node:fs/promises';
     const plan = JSON.parse(await readFile('examples/ui-graph/preview.scenario.json', 'utf8'));
     const run = await runScenario(axDriver(app), bcutExplore, plan);

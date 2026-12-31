@@ -1,6 +1,6 @@
 name: web-clone-skill
 description: >
-  Measure and reproduce website layouts, or align an existing frontend.
-  Trigger for website cloning, responsive alignment or hover-state comparison.
-  Uses @web-clone/core engine (TypeScript) for snapshot, component extraction, and code generation.
-  Uses paired DOM geometry, real interaction recipes and explicit evidence reports.
+  Collect UI evidence from Web pages, host-bound macOS windows or saved screenshots.
+  Use for scene exploration, screenshot partitioning, interaction regression,
+  frontend reproduction and responsive alignment. Separate recorded replay from
+  live checks. Other native platforms require a host driver for interaction.

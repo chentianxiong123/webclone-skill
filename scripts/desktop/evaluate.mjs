@@ -1,5 +1,5 @@
 import { assertUiGraph } from '../../contracts/ui-graph.mjs';
-import { storyline, observe, progression } from './storyline.mjs';
+import { storyline, observe, progression } from '../adapters/bcut/storyline.mjs';
 
 export function evaluate(log) {
   if (log.version !== 1 || log.recipe !== storyline.id || log.frames[0]?.id !== 'initial' ||
