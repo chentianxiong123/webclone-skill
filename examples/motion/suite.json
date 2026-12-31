@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "steps": [
+    { "id": "menu", "command": "cua-check", "args": ["../cua/menu.json", "{out}/menu"], "expect": { "status": "PASS" } },
     { "id": "mac", "command": "motion-mac", "args": ["same", "{out}/mac"] },
     { "id": "mac-import", "command": "motion-import", "needs": ["mac"],
       "args": ["{out}/mac/reference.raw.json", "{out}/mac/target.raw.json", "{out}/mac/motion.json", "{out}/mac-offline"] },

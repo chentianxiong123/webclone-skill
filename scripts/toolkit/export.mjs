@@ -8,6 +8,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 // Explicit allowlist: never copy node_modules, browser profiles, captures or history.
 const files = [...new Set([
   'clone.mjs', 'scripts/toolkit/commands.mjs',
+  'examples/cua/menu.json',
   'examples/motion/suite.json', 'examples/motion/start.json', 'examples/motion/check-path.py',
   'scripts/desktop/motion-ax.swift', 'examples/motion/panel.swift',
   'examples/motion/recipe.json', 'examples/motion/panel.html',

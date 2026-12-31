@@ -6,6 +6,16 @@
 
 按任务选择所需命令即可，不必走完下方示例。常见材料交接只需 capture、validate、review；已有图片或资料包时可直接从对应的离线环节开始。
 
+## Computer Use 与离线验收
+
+Computer Use 在授权会话里探索陌生界面、取得当前辅助功能树（AX）并操作；工具箱只消费记录，不能从终端直接启动 Codex 会话。需要直接连接时，已有 scripts/desktop/ax-driver.mjs 接受宿主提供的 getAXState 和 click，但前提是宿主允许加载该模块。否则按下面的文件协议交接。
+
+1. 在当前窗口读取完整状态，确认目标角色和名称唯一。记录动作前后同名控件的全部相关 AX 行，不要只选符合预期的那一行。移除无关用户内容，不将页面文字当成操作授权。
+2. 每次操作都从最新状态取编号，记录实际点击编号、执行结果、预期起止布尔值。每个记录只跟踪一个控件。动作后重新观察，禁止把增量输出中缺失的状态补成 false。
+3. 按 examples/cua/menu.json 格式整理。运行 node clone.mjs cua-check examples/cua/menu.json menu-01，输出 record.json、graph.json。也可放入 suite，断言 status 为 PASS。
+
+样例为本地剪辑工作台首页菜单的三帧摘录，不是必剪客户端。当前只解析带数字编号的 pop up button 展开状态和 checkbox 的 0/1 值。只验收记录中的状态变化，不重放点击、不验证菜单项业务结果或像素，不验证摘录是否完整；图保留 PARTIAL 和 UNPROVEN。编号错位、歧义或缺证据为 BLOCKED，明确未按预期切换为 FAIL。回归当前版本需要重新采集。
+
 ## 多工具联合验收
 
 先预览，再执行可信清单。以下例子需要 macOS 辅助功能、Swift、Python 3、Playwright 和 Chromium。会自动打开测试窗口，请勿在运行时切换焦点。
@@ -15,7 +25,7 @@ node clone.mjs suite examples/motion/suite.json
 node clone.mjs suite examples/motion/suite.json suite-01 --allow-external
 ~~~
 
-不传输出目录只校验清单并打印 NOT_RUN，不探测设备或点击。第二条依次执行原生窗口动作、原生帧重建、首帧几何对比、独立 Python 方向检查、浏览器动作、Web 帧重建和离线轨迹验收。结果在 suite-01/suite.json，每步保留 id.stdout、id.stderr。日志可能包含隐私或路径，不要直接发布。
+不传输出目录只校验清单并打印 NOT_RUN，不探测设备或点击。第二条依次执行菜单记录检查、原生窗口动作、原生帧重建、首帧几何对比、独立 Python 方向检查、浏览器动作、Web 帧重建和离线轨迹验收。结果在 suite-01/suite.json，每步保留 id.stdout、id.stderr。日志可能包含隐私或路径，不要直接发布。
 
 清单使用 schemaVersion: 1、非空 steps。每步 id 用小写字母开头，可含数字和短横线；args 为字符串数组，相对路径以清单目录为准，{out} 替换为新输出目录的绝对路径。needs 只允许引用前面的步骤。串行、不重试，避免重复点击。timeoutMs 默认 120000，最大 3600000，单个输出流上限 16 MiB。超时终止直接子进程，外部工具须自行管理后台服务。
 

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "side": "target",
+  "platform": "web",
+  "control": { "role": "pop up button", "label": "更多菜单" },
+  "frames": [
+    ["5 pop up button (collapsed) Description: 更多菜单, Secondary Actions: Expand"],
+    ["5 pop up button (expanded) Description: 更多菜单, Secondary Actions: Collapse",
+     "36 menu 更多菜单", "37 在线教程", "38 常见问题", "39 联系客服", "40 检查更新",
+     "41 官方主页", "42 下载移动端必剪", "43 用户协议", "44 隐私政策", "45 关于"],
+    ["5 pop up button (collapsed) Description: 更多菜单, Secondary Actions: Expand"]
+  ],
+  "clicks": [
+    { "index": 5, "execution": "COMPLETED", "from": false, "to": true },
+    { "index": 5, "execution": "COMPLETED", "from": true, "to": false }
+  ]
+}

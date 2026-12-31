@@ -44,6 +44,7 @@ function evaluate(step, result) {
   if (gate && data?.status !== 'EQUAL_IN_SCOPE') {
     return { status: data?.status === 'DIFFERENT' ? 'FAIL' : 'BLOCKED', reason: data?.reason ?? data?.status ?? 'UNKNOWN_RESULT' };
   }
+  if (step.command === 'cua-check' && data?.status === 'BLOCKED') return { status: 'BLOCKED', reason: 'INSUFFICIENT_AX_EVIDENCE' };
   if (code !== 0) return { status: step.command && code !== 1 ? 'BLOCKED' : 'FAIL', reason: 'NONZERO_EXIT' };
   for (const [key, value] of Object.entries(step.expect ?? {})) {
     let actual = data;
