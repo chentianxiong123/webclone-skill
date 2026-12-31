@@ -5,6 +5,7 @@ import { launchWithSystemBrowser } from '../../packages/adapter-common/src/brows
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { exploreRecorded } from '../ui/explore-recorded.mjs';
 import { createRecordedSession, main as check } from '../ui/recorded-session.mjs';
 import { adapter, routes, observe, select, makeGraph } from '../ui/marked-fixture.mjs';
 
@@ -92,6 +93,19 @@ test('Chromium: numbered screenshot to trusted click, verified return and reject
   assert.deepEqual(report.transitions.map(t => t.pixels.status), ['CHANGED','CHANGED']);
   assert.equal(await check([out]), 0);
   assert.equal((await send(observe)).reason, 'RECORDING_CLOSED');
+  const auto = join(root, 'auto');
+  const run = await exploreRecorded(host, scope, adapter, routes, auto, {
+    allowActions: true, startScene: 'home', frontier,
+    choose({ preview, numbers }) {
+      assert.ok(preview.length > 500);
+      assert.deepEqual(numbers, [1]);
+      return numbers[0];
+    },
+  });
+  assert.equal(run.status, 'EXHAUSTED', run.reason);
+  assert.deepEqual(run.review, frontier.counts);
+  assert.deepEqual(await page.evaluate(() => window.clicks), ['open','close','open','close']);
+  assert.equal(await check([auto]), 0);
   await writeFile(join(out, 'frontier.json'), '{}');
   await assert.rejects(check([out]), /Replay mismatch: frontier/);
   await writeFile(join(out, 'f1.png'), 'broken');

@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { createMarkedSession } from '../ui/marked-session.mjs';
+import { exploreRecorded } from '../ui/explore-recorded.mjs';
 import { createRecordedSession, main as check } from '../ui/recorded-session.mjs';
 import { adapter, routes, observe, select, makeGraph } from '../ui/marked-fixture.mjs';
 
@@ -140,6 +141,14 @@ test((external ? 'AXPress' : 'AppKit') + ': same-title windows, stale focus and 
     assert.equal(graph.actions.length, 2);
     assert.equal(map.edges.length, 2);
     assert.equal(await check([join(output, 'recording')]), 0);
+    const auto = join(output, 'auto');
+    const run = await exploreRecorded(host, scope, adapter, routes, auto, {
+      allowActions: true, startScene: 'home', frontier,
+    });
+    assert.equal(run.status, 'EXHAUSTED', run.reason);
+    assert.deepEqual(run.review, frontier.counts);
+    assert.deepEqual(await request('counts'), { a: ['open', 'close', 'open', 'close'], b: [] });
+    assert.equal(await check([auto]), 0);
   }
   if (output) await writeFile(join(output, 'report.json'), JSON.stringify({ driver: external ? 'AXPress' : 'AppKit', counts, evidence: send.evidence() }, null, 2));
 });

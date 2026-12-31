@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import sharp from 'sharp';
+import { exploreRecorded } from './explore-recorded.mjs';
+import { makeGraph, adapter } from './marked-fixture.mjs';
+
+const routes = [
+  { from: 'home', target: 'open', to: 'panel', back: 'close' },
+  { from: 'home', target: 'settings', to: 'prefs', back: 'return' },
+  { from: 'prefs', target: 'details', to: 'info', back: 'exit' },
+];
+const pages = { home: ['open', 'settings', 'other'], panel: ['close'], prefs: ['return', 'details'], info: ['exit'] };
+const scope = { runtime: 'test', processInstance: 'p', windowInstance: 'w' };
+const driver = { ...adapter, inspect: controls => ({ controls,
+  scene: Object.keys(pages).find(k => pages[k][0] === controls[0].id) }) };
+
+async function setup(t) {
+  const dir = await mkdtemp(join(tmpdir(), 'explore-recorded-'));
+  t.after(() => rm(dir, { force: true, recursive: true }));
+  const image = await sharp({ create: { width: 300, height: 120, channels: 3, background: 'white' } }).png().toBuffer();
+  let scene = 'home', revision = 1;
+  const clicks = [];
+  const host = {
+    capture() {
+      return { scope, revision: String(revision), raw: {
+        space: { origin: 'window', unit: 'pt', width: 300, height: 120 },
+        controls: pages[scene].map((id, i) => ({ id, count: 1, disabled: false, visible: true,
+          rect: { x: 10 + i*90, y: 40, width: 72, height: 30 } })),
+      } };
+    },
+    captureMarked() {
+      const frame = this.capture(), graph = makeGraph(frame);
+      graph.scenes[0].id = graph.snapshots[0].scene = scene;
+      return { ...frame, graph, image, snapshot: frame.revision };
+    },
+    clickIfCurrent(binding, version, id) {
+      if (version !== String(revision)) return false;
+      clicks.push(id);
+      revision++;
+      scene = routes.find(r => r.target === id)?.to ?? routes.find(r => r.back === id)?.from;
+      return true;
+    },
+  };
+  const run = options => exploreRecorded(host, scope, driver, routes, join(dir, 'session'), {
+    allowActions: true, startScene: 'home', ...options,
+  });
+  return { run, clicks, invalidate: () => revision++ };
+}
+
+const frontier = { mode: 'REVIEW_ONLY', queue: [{ scene: 'home', control: 'other' }, { scene: 'home', control: 'settings' }] };
+
+test('queue ranks only approved live offers; nested branches return before siblings', async t => {
+  const { run, clicks } = await setup(t);
+  const result = await run({ frontier });
+  assert.equal(result.status, 'EXHAUSTED');
+  assert.deepEqual(clicks, ['settings', 'details', 'exit', 'return', 'open', 'close']);
+  assert.equal(result.review.pending, 1);
+});
+
+test('step budget reserves a way home', async t => {
+  const { run, clicks } = await setup(t);
+  assert.equal((await run({ frontier, maxSteps: 3 })).reason, 'STEP_LIMIT');
+  assert.deepEqual(clicks, ['settings', 'return']);
+});
+
+test('depth limit still permits siblings', async t => {
+  const { run, clicks } = await setup(t);
+  assert.equal((await run({ frontier, maxDepth: 1 })).reason, 'DEPTH_LIMIT');
+  assert.deepEqual(clicks, ['settings', 'return', 'open', 'close']);
+});
+
+test('reviewer cannot inject an unapproved mark or grant host permission', async t => {
+  const { run, clicks } = await setup(t);
+  await assert.rejects(run({ allowActions: false }), /permission/);
+  const result = await run({ choose({ numbers }) { numbers.push(3); return 3; } });
+  assert.equal(result.reason, 'NOT_OFFERED');
+  assert.deepEqual(clicks, []);
+});
+
+test('revision changed during visual review stops before dispatch', async t => {
+  const { run, clicks, invalidate } = await setup(t);
+  const result = await run({ choose() { invalidate(); return 1; } });
+  assert.equal(result.reason, 'STALE_SNAPSHOT');
+  assert.deepEqual(clicks, []);
+});

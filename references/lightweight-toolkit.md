@@ -88,6 +88,30 @@ node clone.mjs session-check /tmp/marked-run/recording
 
 分组键为场景、角色和组件 ID。编号会话移除记录器的帧前缀，要求宿主在同一场景稳定分配 ID。旧录制没保存的观察无法补回。通用图没有已观察场景时只列证据缺口，不猜测页面。队列为空不表示探索完成，也不授权执行。先核对目标、预期和返回路线，加入宿主允许的 routes 后重新观察，再用新的编号票据验证。
 
+## 按现场编号自动探索
+
+在能绑定窗口并实现条件点击的宿主中使用。routes 由宿主事先批准，必须包含明确的出发场景、目标、预期场景和返回控件。不能从截图文字、历史队列或模型回答直接生成授权。先确认允许自动操作和保存窗口原图，再启动：
+
+~~~js
+import { exploreRecorded } from './scripts/ui/explore-recorded.mjs';
+const run = await exploreRecorded(host, scope, adapter, routes, newDirectory, {
+  allowActions: true, startScene: 'home', maxSteps: 12, maxDepth: 3,
+  frontier: previousFrontier, // 可选，使用上轮 frontier.json 的解析结果
+  choose: async ({ scene, preview, numbers }) => numbers[0], // 可选，返回一个当前编号
+});
+~~~
+
+每次重新观察。先按历史队列排序，没命中的按画面编号排序。choose 可替换成宿主自己的视觉选择器，收到场景 ID、带编号的 PNG 和候选编号列表，不接收票据，不能添加候选。默认不调用模型、不上传截图。图片里也可能有禁用或未批准的编号，以 numbers 为准。选择越界、版本改变、切窗、无法返回或检查失败时停止，不重发、不盲退。出错后先核对当前窗口。
+
+按场景和目标去重，深度优先，先返回再探同级分支。maxSteps 为 2 至 200（含返回），maxDepth 为 1 至 100。预算不足时不再深入。EXHAUSTED 仅表示当前可用的授权选项已遍历；LIMIT 表示达到预算；STOPPED 表示需要核对。未授权控件仍由 frontier.json 单独列出，旧队列只是优先级，不会跳过本轮验证。
+
+exploration.json 为本轮运行摘要。有成功记录并正常落盘时另产出编号会话证据包；session-check 复算图、差分、队列，不验证运行摘要。没有成功步骤时不生成空的通过报告。真实受控窗口示例：
+
+~~~sh
+MARKS_MAC_OUT=/tmp/marked-auto pnpm test:marks:ax
+node clone.mjs session-check /tmp/marked-auto/auto
+~~~
+
 ## 离线关联 Computer Use 点击
 
 先执行 `node clone.mjs ax-events --inspect /tmp/calc-series`，从已复算的序列取得 graphSha256 和相邻帧列表。结合真实操作记录、前后截图及 AX 标签填写 events.json。下例只适用于确认在 f3 与 f4 之间单击了删除的情况，不要根据像素变化猜测操作。provider 可为 computer-use 或 manual。

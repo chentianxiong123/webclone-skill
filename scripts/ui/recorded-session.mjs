@@ -81,7 +81,7 @@ async function rebuild(root) {
     ...(frontier === 1 && { frontier: reviewFrontier(graph) }) };
 }
 
-export async function createRecordedSession(host, scope, adapter, routes, root) {
+export async function createRecordedSession(host, scope, adapter, routes, root, options) {
   let observed, before, after, sent = false, busy = false, closed = false;
   const steps = [];
   const session = createMarkedSession({
@@ -101,7 +101,7 @@ export async function createRecordedSession(host, scope, adapter, routes, root) 
       sent = result === true;
       return result;
     },
-  }, scope, adapter, routes);
+  }, scope, adapter, routes, options);
   await mkdir(root, { mode: 0o700 });
   async function send(command) {
     if (busy || closed || steps.length >= 200) return { status: 'BLOCKED', reason: busy ? 'BUSY' : 'RECORDING_CLOSED' };

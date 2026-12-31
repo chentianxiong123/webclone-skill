@@ -4,7 +4,7 @@ import { createSnapshotSession } from './snapshot-session.mjs';
 const blocked = reason => ({ status: 'BLOCKED', reason });
 
 // Only the host supplies a synchronized frame. Never accept a client's marks.json or locator.
-export function createMarkedSession(host, scope, adapter, routes) {
+export function createMarkedSession(host, scope, adapter, routes, { onOffers } = {}) {
   if (typeof host?.captureMarked !== 'function' || typeof host.capture !== 'function') {
     throw new Error('Expected capture and synchronized captureMarked providers');
   }
@@ -40,6 +40,13 @@ export function createMarkedSession(host, scope, adapter, routes) {
       actions.set(mark.number, forward ? { op: 'act', target: mark.id } : { op: 'back' });
     }
     if (!actions.size) return { ...blocked('NO_AUTHORIZED_MARKS'), preview };
+    if (onOffers) {
+      if (source.truncated || (source.panel && source.panel.status !== 'PASS')) return blocked('INCOMPLETE_FRAME');
+      onOffers([...actions].map(([number, action]) => {
+        const route = action.op === 'back' ? view.back : view.options.find(o => o.target === action.target);
+        return { number, op: action.op, target: route.target, expected: route.expected };
+      }));
+    }
     pending = { snapshot: view.snapshot, actions };
     return { status: 'PASS', scene: view.scene, snapshot: view.snapshot, preview, numbers: [...actions.keys()] };
   }
