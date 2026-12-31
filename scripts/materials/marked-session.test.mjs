@@ -83,12 +83,17 @@ test('Chromium: numbered screenshot to trusted click, verified return and reject
   }
   assert.deepEqual(await page.evaluate(() => window.clicks), ['open','close']);
   assert.deepEqual(send.evidence().edges.map(e => e.to), ['panel','home']);
-  const { graph, map, report } = await send.finish();
+  const { graph, map, report, frontier } = await send.finish();
+  assert.deepEqual(frontier.counts, { covered: 2, pending: 2, blockedSamples: 0 });
+  assert.deepEqual(frontier.queue.map(item => [item.scene, item.control, item.samples.length]),
+    [['home', 'other', 2], ['panel', 'other', 2]]);
   assert.equal(graph.snapshots.length, 4);
   assert.deepEqual(map.edges.map(e => [e.from, e.to]), [['home','panel'], ['panel','home']]);
   assert.deepEqual(report.transitions.map(t => t.pixels.status), ['CHANGED','CHANGED']);
   assert.equal(await check([out]), 0);
   assert.equal((await send(observe)).reason, 'RECORDING_CLOSED');
+  await writeFile(join(out, 'frontier.json'), '{}');
+  await assert.rejects(check([out]), /Replay mismatch: frontier/);
   await writeFile(join(out, 'f1.png'), 'broken');
   await assert.rejects(check([out]), /Frame mismatch/);
 });

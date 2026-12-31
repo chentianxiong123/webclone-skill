@@ -135,7 +135,8 @@ test((external ? 'AXPress' : 'AppKit') + ': same-title windows, stale focus and 
   assert.deepEqual(send.evidence().unresolved.map(edge => edge.reason),
     ['SCOPE_CHANGED', 'STALE_SNAPSHOT', 'PREFLIGHT_STALE_SNAPSHOT']);
   if (output) {
-    const { graph, map } = await send.finish();
+    const { graph, map, frontier } = await send.finish();
+    assert.deepEqual(frontier.counts, { covered: 2, pending: 2, blockedSamples: 0 });
     assert.equal(graph.actions.length, 2);
     assert.equal(map.edges.length, 2);
     assert.equal(await check([join(output, 'recording')]), 0);

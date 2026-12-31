@@ -7,6 +7,7 @@ import { changes, readFrame } from '../recognition/changes.mjs';
 import { placeMarks } from '../recognition/marks.mjs';
 import { createMarkedSession } from './marked-session.mjs';
 import { sceneMap } from './scene-map.mjs';
+import { reviewFrontier } from './frontier.mjs';
 
 const save = (root, name, data) => writeFile(join(root, name), JSON.stringify(data, null, 2), { flag: 'wx' });
 const load = async (root, name) => JSON.parse(await readFile(join(root, name), 'utf8'));
@@ -18,18 +19,20 @@ function sample({ graph, snapshot, image, crop }) {
   if (graph.source.status === 'BLOCKED' || frame?.status !== 'CAPTURED' || !frame.space || !frame.scene ||
       !graph.scenes.some(s => s.id === frame.scene && s.basis === 'OBSERVED')) throw new Error('Incomplete frame');
   const kinds = new Map(graph.components.map(c => [c.id, c.kind]));
-  const controls = frame.observations.filter(o => o.basis === 'OBSERVED' && o.match === 'UNIQUE')
-    .map(({ id, rect, visible, disabled }) => ({ id, kind: kinds.get(id), visible, disabled,
+  const controls = frame.observations
+    .map(({ id, rect, visible, disabled, basis, match, count }) => ({ id, kind: kinds.get(id), visible, disabled, basis, match,
+      ...(count !== undefined && { count: Number.isSafeInteger(count) ? count : null }),
       rect: rect && { x: rect.x, y: rect.y, width: rect.width, height: rect.height } }));
   const { origin, unit, width, height, pixelScale } = frame.space;
   const bytes = Buffer.from(image);
   return { bytes, data: { platform: graph.source.platform, scene: frame.scene,
-    space: { origin, unit, width, height, pixelScale }, controls, sha256: digest(bytes) } };
+    space: { origin, unit, width, height, pixelScale }, truncated: frame.truncated === true, controls, sha256: digest(bytes) } };
 }
 
 async function rebuild(root) {
-  const { schemaVersion, steps } = await load(root, 'session.json');
-  if (schemaVersion !== 1 || !Array.isArray(steps) || !steps.length || steps.length > 200) throw new Error('Invalid session');
+  const { schemaVersion, steps, frontier } = await load(root, 'session.json');
+  if (schemaVersion !== 1 || (frontier !== undefined && frontier !== 1) ||
+      !Array.isArray(steps) || !steps.length || steps.length > 200) throw new Error('Invalid session');
   const graph = { schemaVersion: 1, side: 'target', source: { adapter: 'marked-session', status: 'PARTIAL' },
     evidence: [], scenes: [], components: [], snapshots: [], actions: [], assertions: [], relations: [] };
   const transitions = [];
@@ -54,9 +57,11 @@ async function rebuild(root) {
       const observations = meta.controls.map(({ id: control, kind, ...state }) => {
         const component = key + ':' + control;
         graph.components.push({ id: component, kind, locators: [], evidence: refs });
-        return { ...state, id: component, basis: 'OBSERVED', match: 'UNIQUE', evidence: refs };
+        const claim = frontier === 1 ? { basis: state.basis, match: state.match } : { basis: 'OBSERVED', match: 'UNIQUE' };
+        return { ...state, id: component, ...claim, evidence: refs };
       });
       const frame = { id: key, scene, status: 'CAPTURED', space: meta.space, observations, evidence: refs };
+      if (meta.truncated) frame.truncated = true;
       graph.snapshots.push(frame);
       const raster = await readFrame(image);
       placeMarks(graph, key, raster);
@@ -64,14 +69,16 @@ async function rebuild(root) {
     }
     const [a, b] = frames, bound = a.frame.id + ':' + target;
     const control = a.frame.observations.find(o => o.id === bound);
-    if (control?.visible !== true || control.disabled !== false || !control.rect) throw new Error('Unbound dispatch');
+    if (control?.visible !== true || control.disabled !== false || !control.rect || control.basis !== 'OBSERVED' ||
+        control.match !== 'UNIQUE' || (control.count !== undefined && control.count !== 1)) throw new Error('Unbound dispatch');
     graph.actions.push({ id, kind: 'click', target: bound, before: a.frame.id, after: b.frame.id, expectedScene: expected,
       execution, causality: 'UNPROVEN', evidence });
     graph.assertions.push({ id: 'check-' + i, action: id, target: bound, kind: 'scene', expected,
       actual: b.frame.scene, status, evidence: [...evidence, ...b.frame.evidence] });
     transitions.push({ action: id, pixels: changes(a.raster, b.raster, { beforeSnapshot: a.frame, afterSnapshot: b.frame, target: bound }) });
   }
-  return { graph: assertUiGraph(graph), map: sceneMap(graph), report: { mode: 'REVIEW_ONLY', transitions } };
+  return { graph: assertUiGraph(graph), map: sceneMap(graph), report: { mode: 'REVIEW_ONLY', transitions },
+    ...(frontier === 1 && { frontier: reviewFrontier(graph) }) };
 }
 
 export async function createRecordedSession(host, scope, adapter, routes, root) {
@@ -134,7 +141,7 @@ export async function createRecordedSession(host, scope, adapter, routes, root) 
   send.finish = async () => {
     if (busy || closed || !steps.length) throw new Error('No open recording with completed steps');
     closed = true;
-    await save(root, 'session.json', { schemaVersion: 1, steps });
+    await save(root, 'session.json', { schemaVersion: 1, frontier: 1, steps });
     const result = await rebuild(root);
     for (const [name, value] of Object.entries(result)) await save(root, name + '.json', value);
     return result;
@@ -149,6 +156,7 @@ export async function main(args) {
     if (!isDeepStrictEqual(value, await load(args[0], name + '.json'))) throw new Error('Replay mismatch: ' + name);
   }
   console.log(JSON.stringify({ replay: 'MATCH', steps: result.graph.actions.length, edges: result.map.edges.length,
+    review: result.frontier?.counts,
     pixelChanges: result.report.transitions.filter(t => t.pixels.status === 'CHANGED').length, causality: 'UNPROVEN' }));
   return 0;
 }

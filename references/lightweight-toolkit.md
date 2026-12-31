@@ -73,6 +73,21 @@ const { graph, map, report } = await send.finish();
 
 session-check 只用本地文件重算，MATCH 不等同业务验收或因果证明。它不会连接 Codex 或监听系统点击。不能加载宿主模块时仍使用 ax-series 和 ax-events 交接。
 
+## 从录制生成待探索队列
+
+新编号会话结束时自动生成 frontier.json，session-check 会重算并检查该文件。旧录制可单独分析 graph.json，不补写原目录：
+
+~~~sh
+node clone.mjs frontier /tmp/marked-run/recording/graph.json
+node clone.mjs session-check /tmp/marked-run/recording
+~~~
+
+- queue：已观察到、明确可见且启用、唯一、边界完整，但没有通过检查的点击记录。按末帧出现优先，再按出现次数排序。lastSeen.frame 指向录制中的同名 PNG，lastSeen.component 可在 graph.json 核对。历史末帧不是实时状态。
+- covered：成功点击且目标场景符合预期、对应断言通过。只表示这条场景路线被验证，不代表业务功能完整。手工声明的操作不算已覆盖。
+- blocked：逐条列出缺失场景、截断、歧义、隐藏、禁用或坐标不足等原因。blockedSamples 统计观察次数，不能和按控件分组的 pending、covered 相加计算覆盖率。
+
+分组键为场景、角色和组件 ID。编号会话移除记录器的帧前缀，要求宿主在同一场景稳定分配 ID。旧录制没保存的观察无法补回。通用图没有已观察场景时只列证据缺口，不猜测页面。队列为空不表示探索完成，也不授权执行。先核对目标、预期和返回路线，加入宿主允许的 routes 后重新观察，再用新的编号票据验证。
+
 ## 离线关联 Computer Use 点击
 
 先执行 `node clone.mjs ax-events --inspect /tmp/calc-series`，从已复算的序列取得 graphSha256 和相邻帧列表。结合真实操作记录、前后截图及 AX 标签填写 events.json。下例只适用于确认在 f3 与 f4 之间单击了删除的情况，不要根据像素变化猜测操作。provider 可为 computer-use 或 manual。
