@@ -80,6 +80,16 @@ UI Graph 的 observation 可直接带 checked（勾选）、selected（选中）
 
 同页动作复核另看 transitionReview.checks[].states。沿用显隐的配对与实测要求，但不要求写入 visible。每个字段独立检查，四次观测均有值且初始值相同才计入 compared（控件与字段组合数）。changes 给出 field 和前后证据；无可比字段时 different 为 null。任一状态变化不一致，CONTROL_STATE_CONFLICT 暂停推荐。score-match 的 stateChecked / stateBlocked 按标注行计数。bench:match 的 state/toggled 与 state/stuck 是合成对照。场景未标注、仅推断或快照为 PARTIAL 时，仍可做静态 diff，但不会据此否决视觉推荐。
 
+### 同页位移与尺寸变化
+
+在 transitionReview.checks[].geometry 查看已配对控件与待审触发控件的矩形变化。沿用同页复核条件，四次观测还须明确可见且矩形宽高为正。两侧 origin 必须相同；各侧操作前后的 origin、单位、画幅宽高和 pixelScale 必须保持不变。不同平台可用不同单位与分辨率。窗口缩放、隐藏和缺测不作为控件未移动的证据。
+
+每侧分别计算（终值减初值）除以对应画幅轴长：x 和 width 除以宽，y 和 height 除以高。正负号表示方向，例如 x 的 delta 为 0.125 表示向右移动画幅宽度的 12.5%。每轴容差取 0.5%、参考侧一个坐标单位占比、目标侧一个坐标单位占比三者最大值。双方变化都在容差内时忽略；否则记录 changes，两个 delta 之差的绝对值超过容差才标记冲突。
+
+compared 按可比较的控件字段计数，为 0 时 different 为 null。GEOMETRY_CONFLICT 仅暂停推荐，不改变配对或原始排名。score-match 的 geometryChecked / geometryBlocked 按标注行计数。bench:match 的 geometry/proportional 用两倍分辨率验证等比例变化；stuck、reverse、no-resize 分别验证未移动、反向和缺少缩放。
+
+这里只比较两帧，不执行拖动或验证中间轨迹。滚动、响应式布局和不同的拖动距离也可能造成差异，需核对输入与截图。静态位置偏差仍使用 diff 检查。
+
 ### 可选：给无文字控件添加视觉指纹
 
     node clone.mjs fingerprint reference.json preview-open reference.png > reference-visual.json

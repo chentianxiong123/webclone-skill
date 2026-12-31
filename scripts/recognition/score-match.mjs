@@ -35,6 +35,7 @@ export function scoreMatch(reference, target, { from, to, pairs }) {
       reranked: 0, transitionChecked: 0, transitionBlocked: 0,
       visibilityChecked: 0, visibilityBlocked: 0,
       stateChecked: 0, stateBlocked: 0,
+      geometryChecked: 0, geometryBlocked: 0,
       missing: 0, missingWithCandidates: 0, missingWithVisualBoost: 0,
       recommendedCorrect: 0, recommendedWrong: 0, withheldCorrect: 0, withheldWrong: 0, missingRecommended: 0 };
     const cases = pairs.map(([id, expected]) => {
@@ -48,6 +49,8 @@ export function scoreMatch(reference, target, { from, to, pairs }) {
       if (visualReview.blockers.includes('VISIBILITY_CONFLICT')) counts.visibilityBlocked++;
       if (row.transitionReview?.checks.some(c => c.states?.compared > 0)) counts.stateChecked++;
       if (visualReview.blockers.includes('CONTROL_STATE_CONFLICT')) counts.stateBlocked++;
+      if (row.transitionReview?.checks.some(c => c.geometry?.compared > 0)) counts.geometryChecked++;
+      if (visualReview.blockers.includes('GEOMETRY_CONFLICT')) counts.geometryBlocked++;
       const rank = candidates.findIndex(c => c.id === expected) + 1 || null;
       if (expected === null) {
         counts.missing++;

@@ -615,6 +615,49 @@ test('same-scene review distinguishes a stuck control from an unrecorded state',
   }
 });
 
+test('same-scene motion compares relative deltas, not absolute positions or units', () => {
+  const [a, b] = sameSceneIcons();
+  const score = () => scoreMatch(a, b, { from: 'macos', to: 'android', pairs: [['macos-play', 'android-play']] }).current;
+  for (const [g, scale] of [[a, 1], [b, 2]]) {
+    g.actions[0].kind = 'drag';
+    const control = g.snapshots[1].observations[1];
+    control.visible = true;
+    for (const field of ['x', 'y', 'width', 'height']) control.rect[field] += 4 * scale;
+  }
+  const same = score();
+  assert.equal(same.counts.geometryChecked, 1);
+  assert.equal(same.counts.recommendedCorrect, 1);
+  const geometry = same.cases[0].transitionReview.checks[0].geometry;
+  assert.deepEqual(geometry.changes.map(c => c.reference.delta), [0.04, 0.02, 0.04, 0.02]);
+  b.snapshots[1].observations[1].rect.y -= 16;
+  const reverse = score();
+  assert.equal(reverse.counts.geometryBlocked, 1);
+  assert.equal(reverse.cases[0].rank, 1);
+  assert.deepEqual(reverse.cases[0].visualReview.blockers, ['GEOMETRY_CONFLICT']);
+});
+
+test('geometry excludes jitter and declines comparisons with unstable spaces or incomplete observations', () => {
+  const [a, b] = sameSceneIcons();
+  const geometry = () => draftMapping(a, b, 'macos', 'android').review[0].transitionReview.checks[0].geometry;
+  for (const g of [a, b]) g.snapshots[1].observations[1].visible = true;
+  const frame = b.snapshots[1], control = frame.observations[1];
+  control.rect.x++;
+  assert.deepEqual(geometry(), { compared: 4, changes: [], different: false });
+  control.rect.x += 20;
+  assert.equal(geometry().different, true);
+  const original = frame.space;
+  for (const patch of [{ width: 300 }, { origin: 'viewport' }, { unit: 'pt' }, { pixelScale: 2 }]) {
+    frame.space = { ...original, ...patch };
+    assert.equal(geometry().different, null);
+  }
+  frame.space = original;
+  delete control.visible;
+  assert.equal(geometry().different, null);
+  control.visible = true;
+  delete control.rect;
+  assert.equal(geometry().different, null);
+});
+
 test('same-scene panel changes use paired IDs and leave the visual ranking intact', () => {
   const [a, b] = sameSceneIcons();
   const score = () => scoreMatch(a, b, { from: 'macos', to: 'android', pairs: [['macos-play', 'android-play']] }).current;

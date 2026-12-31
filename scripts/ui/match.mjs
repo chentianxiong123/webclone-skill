@@ -156,7 +156,30 @@ function transitions(graph, snapshot) {
     }
     return cache.get(frame);
   }
-  return { start, index, snapshot, observations };
+  function stableSpace(after) {
+    const a = before.space, b = frames.get(after).space;
+    return a?.width > 0 && a.height > 0 && b &&
+      ['origin', 'unit', 'width', 'height', 'pixelScale'].every(k => a[k] === b[k]) ? a : null;
+  }
+  return { start, index, snapshot, observations, stableSpace };
+}
+
+// Compare motion, not absolute placement. Each side keeps its own coordinate unit.
+function compareMotion(summary, a, b, before, after, initial, result) {
+  if (!a || !b || a.origin !== b.origin || ![before, after, initial, result].every(o =>
+    o.visible === true && o.rect?.width > 0 && o.rect.height > 0)) return;
+  for (const field of ['x', 'y', 'width', 'height']) {
+    const axis = field === 'x' || field === 'width' ? 'width' : 'height';
+    const u = (after.rect[field] - before.rect[field]) / a[axis];
+    const v = (result.rect[field] - initial.rect[field]) / b[axis];
+    const tolerance = Math.max(0.005, 1 / a[axis], 1 / b[axis]);
+    if (![u, v, tolerance, u - v].every(Number.isFinite)) continue;
+    summary.compared++;
+    if (Math.max(Math.abs(u), Math.abs(v)) <= tolerance) continue;
+    summary.changes.push({ field, tolerance, different: Math.abs(u - v) > tolerance,
+      reference: { id: before.id, delta: u, evidence: [before.evidence, after.evidence] },
+      target: { id: initial.id, delta: v, evidence: [initial.evidence, result.evidence] } });
+  }
 }
 
 // Compare only pre-existing pairs and the trigger under review. Absence is not hidden.
@@ -164,9 +187,12 @@ function localChecks(left, right, reference, target, pairs, trigger, candidate) 
   const a = left.observations(left.snapshot), b = right.observations(right.snapshot);
   const nextA = left.observations(reference.after), nextB = right.observations(target.after);
   const visibility = { compared: 0, changes: [] }, states = { compared: 0, changes: [] };
+  const geometry = { compared: 0, changes: [] };
+  const spaceA = left.stableSpace(reference.after), spaceB = right.stableSpace(target.after);
   function compare(id, other) {
     const before = a.get(id), initial = b.get(other), after = nextA.get(id), result = nextB.get(other);
     if (!before || !initial || !after || !result) return;
+    compareMotion(geometry, spaceA, spaceB, before, after, initial, result);
     for (const field of ['visible', ...controlStates]) {
       if (before[field] !== initial[field] || typeof before[field] !== 'boolean' ||
           typeof after[field] !== 'boolean' || typeof result[field] !== 'boolean') continue;
@@ -180,10 +206,10 @@ function localChecks(left, right, reference, target, pairs, trigger, candidate) 
   }
   for (const [id, other] of pairs) compare(id, other);
   compare(trigger, candidate);
-  for (const summary of [visibility, states]) {
+  for (const summary of [visibility, states, geometry]) {
     summary.different = summary.compared ? summary.changes.some(c => c.different) : null;
   }
-  return { visibility, states };
+  return { visibility, states, geometry };
 }
 
 function checkTransitions(review, left, right, pairs) {
@@ -214,6 +240,10 @@ function checkTransitions(review, left, right, pairs) {
     if (checks.some(c => c.states?.different)) {
       row.visualReview.target = null;
       row.visualReview.blockers.push('CONTROL_STATE_CONFLICT');
+    }
+    if (checks.some(c => c.geometry?.different)) {
+      row.visualReview.target = null;
+      row.visualReview.blockers.push('GEOMETRY_CONFLICT');
     }
   }
 }

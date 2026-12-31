@@ -68,8 +68,8 @@ for (const [name, tile] of [['recolored', 6], ['unrelated', 7], ['identical', 5]
   run('missing/' + name, strip('reference', [5]), strip('target', [tile]), [null]);
 }
 // Same pixels, synthetic action traces. Keep the no-trace counterexample above.
-function traced(side, label) {
-  const g = strip(side, [5]), evidence = ['frame'], id = side + '-result';
+function traced(side, label, scale = 1) {
+  const g = strip(side, [5], scale), evidence = ['frame'], id = side + '-result';
   if (label) g.scenes.push({ id, label, basis: 'OBSERVED', evidence });
   g.snapshots.push({ id, scene: label ? id : g.snapshots[0].scene, status: 'CAPTURED', observations: [], evidence });
   g.actions.push({ id, before: side, after: id, target: side + '0', kind: 'click',
@@ -100,4 +100,17 @@ function toggle(side, pressed) {
 }
 run('state/toggled', toggle('reference', true), toggle('target', true), [0]);
 run('state/stuck', toggle('reference', true), toggle('target', false), [0]);
+function drag(side, scale, dx, dw) {
+  const g = traced(side, null, scale), [before, after] = g.snapshots;
+  g.actions[0].kind = 'drag';
+  const control = before.observations[0];
+  control.visible = true;
+  const rect = { ...control.rect, x: control.rect.x + dx * scale, width: control.rect.width + dw * scale };
+  after.observations.push({ id: control.id, basis: 'OBSERVED', match: 'UNIQUE', visible: true, rect, evidence: ['frame'] });
+  after.space = { ...before.space };
+  return g;
+}
+for (const [name, dx, dw] of [['proportional', 4, -4], ['stuck', 0, 0], ['reverse', -4, -4], ['no-resize', 4, 0]]) {
+  run('geometry/' + name, drag('reference', 1, 4, -4), drag('target', 2, dx, dw), [0]);
+}
 console.log(JSON.stringify(reports, null, 2));
