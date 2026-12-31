@@ -121,6 +121,54 @@ function visualReview(row) {
   return { target: blockers.length ? null : first.id, blockers };
 }
 
+// Outcomes can veto a review recommendation, never select a mapping or hide a regression.
+function transitions(graph, snapshot) {
+  const frames = new Map(graph.snapshots.map(s => [s.id, s]));
+  const scenes = new Map(graph.scenes.map(s => [s.id, s]));
+  const labels = groups(graph.scenes, s => normalize(s.label));
+  function scene(frame) {
+    const s = scenes.get(frame?.scene);
+    if (frame?.status !== 'CAPTURED' || s?.basis !== 'OBSERVED') return null;
+    const label = normalize(s.label);
+    return labels.get(label).length === 1 ? label : null;
+  }
+  const before = frames.get(snapshot), start = scene(before);
+  const controls = new Set(before.observations.filter(o => o.basis === 'OBSERVED' && o.match === 'UNIQUE' &&
+    o.visible !== false).map(o => o.id));
+  const actions = groups(graph.actions.filter(a => a.before === snapshot && controls.has(a.target)), a => a.target);
+  const index = new Map();
+  for (const [id, rows] of actions) {
+    const results = new Map();
+    for (const [kind, attempts] of groups(rows, a => normalize(a.kind))) {
+      if (attempts.length !== 1) continue;
+      const [action] = attempts, destination = scene(frames.get(action.after));
+      if (action.execution !== 'COMPLETED' || !destination || action.after === snapshot) continue;
+      results.set(kind, { action: action.id, after: action.after, destination, evidence: action.evidence });
+    }
+    index.set(id, results);
+  }
+  return { start, index };
+}
+
+function checkTransitions(review, left, right) {
+  if (!left.start || left.start !== right.start) return;
+  for (const row of review) {
+    const a = left.index.get(row.reference), b = right.index.get(row.visualReview.target);
+    if (!a || !b) continue;
+    const checks = [];
+    for (const [kind, reference] of a) {
+      const target = b.get(kind);
+      if (target) checks.push({ kind, reference, target, different: reference.destination !== target.destination });
+    }
+    if (!checks.length) continue;
+    row.transitionReview = { start: left.start, candidate: row.visualReview.target, checks, causality: 'UNPROVEN' };
+    if (checks.some(c => c.different)) {
+      row.visualReview.target = null;
+      row.visualReview.blockers.push('DESTINATION_CONFLICT');
+    }
+  }
+}
+
 export function draftMapping(reference, target, from, to) {
   const a = inventory(reference, from, 'reference'), b = inventory(target, to, 'target');
   const left = groups(a.rows), right = groups(b.rows);
@@ -175,6 +223,9 @@ export function draftMapping(reference, target, from, to) {
   }
   resolveCollisions(review);
   for (const row of review) row.visualReview = visualReview(row);
+  if (reference.actions.length && target.actions.length) {
+    checkTransitions(review, transitions(reference, from), transitions(target, to));
+  }
   return { schemaVersion: 1, reviewRequired: true, frames: [{ reference: from, target: to, components: [...pairs] }],
     scenes: [a.scene, b.scene], suggestions, review,
     unmatchedTarget: b.rows.filter(r => !used.has(r.id)).map(({ id, label, kind, issue }) => ({ id, label, kind, issue })) };

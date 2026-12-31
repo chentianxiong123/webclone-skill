@@ -32,13 +32,16 @@ export function scoreMatch(reference, target, { from, to, pairs }) {
     const draft = draftMapping(baseline(reference, mode), baseline(target, mode), from, to);
     const review = new Map(draft.review.map(row => [row.reference, row]));
     const counts = { present: 0, top1: 0, top5: 0, wrongFirst: 0, tied: 0, empty: 0, contested: 0,
-      reranked: 0, missing: 0, missingWithCandidates: 0, missingWithVisualBoost: 0,
+      reranked: 0, transitionChecked: 0, transitionBlocked: 0,
+      missing: 0, missingWithCandidates: 0, missingWithVisualBoost: 0,
       recommendedCorrect: 0, recommendedWrong: 0, withheldCorrect: 0, withheldWrong: 0, missingRecommended: 0 };
     const cases = pairs.map(([id, expected]) => {
       const row = review.get(id);
       if (!row) throw new Error('Not a review candidate in this snapshot: ' + id);
       const { candidates, tied, contested, visualMatches, candidateCount, visualReview } = row;
       if (row.rerank) counts.reranked++;
+      if (row.transitionReview) counts.transitionChecked++;
+      if (visualReview.blockers.includes('DESTINATION_CONFLICT')) counts.transitionBlocked++;
       const rank = candidates.findIndex(c => c.id === expected) + 1 || null;
       if (expected === null) {
         counts.missing++;
@@ -61,6 +64,7 @@ export function scoreMatch(reference, target, { from, to, pairs }) {
         if (contested) counts.contested++;
       }
       return { reference: id, expected, rank, tied, contested, candidateCount, visualMatches, visualReview, rerank: row.rerank,
+        transitionReview: row.transitionReview,
         candidates: candidates.map(({ id, visualScore, colorScore, distance }) => ({ id, visualScore, colorScore, distance })) };
     });
     results[mode] = { counts, cases };

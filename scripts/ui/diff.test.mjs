@@ -557,6 +557,58 @@ test('color breaks strong shape ties but cannot override a different outline', (
   assert.equal(rank(['vertical', 'horizontal']).review[0].candidates[0].id, 'target0');
 });
 
+function tracedIcons() {
+  const [a, b] = flow();
+  for (const [graph, side] of [[a, 'reference'], [b, 'target']]) {
+    const icon = icons(side, 1, ['vertical']).snapshots[0].observations[1];
+    Object.assign(graph.snapshots[0].observations[1], { rect: icon.rect, visualHint: icon.visualHint });
+    graph.components[0].label = 'Toolbar';
+  }
+  return [a, b];
+}
+
+test('recorded destinations can veto a recommendation without rewriting identity or suppressing a regression', () => {
+  const [a, b] = tracedIcons();
+  const truth = { from: 'macos', to: 'android', pairs: [['macos-play', 'android-play']] };
+  const score = () => scoreMatch(a, b, truth).current;
+  const same = score();
+  assert.equal(same.counts.transitionChecked, 1);
+  assert.equal(same.counts.recommendedCorrect, 1);
+  assert.equal(same.cases[0].transitionReview.causality, 'UNPROVEN');
+  b.snapshots[1].scene = 'android';
+  const conflict = score();
+  assert.equal(conflict.counts.transitionBlocked, 1);
+  assert.equal(conflict.counts.withheldCorrect, 1);
+  assert.equal(conflict.cases[0].rank, 1);
+  assert.deepEqual(conflict.cases[0].visualReview, { target: null, blockers: ['DESTINATION_CONFLICT'] });
+  assert.equal(conflict.cases[0].transitionReview.checks[0].target.action, 'android');
+  truth.pairs[0][1] = null;
+  assert.equal(score().counts.missingRecommended, 0);
+  const plan = inputs()[2];
+  plan.behavior = flow()[2].behavior;
+  const diff = diffGraphs(a, b, plan);
+  assert.ok(diff.behavior.checks.some(c => c.field === 'scene.after' && c.status === 'DIFFERENT'));
+});
+
+test('incomplete, ambiguous or unrelated traces cannot veto a visual candidate', () => {
+  for (const change of [
+    g => { g.actions[0].kind = 'hover'; },
+    g => { g.scenes[0].label = 'Elsewhere'; },
+    g => { g.scenes[1].basis = 'INFERRED'; },
+    g => { g.snapshots[1].status = 'PARTIAL'; },
+    g => { g.actions[0].execution = 'BLOCKED'; g.assertions = []; },
+    g => g.actions.push({ ...g.actions[0], id: 'retry' }),
+    g => g.scenes.push({ ...g.scenes[1], id: 'copy' }),
+  ]) {
+    const [a, b] = tracedIcons();
+    b.scenes[1].label = 'Settings';
+    change(b);
+    const [row] = draftMapping(a, b, 'macos', 'android').review;
+    assert.equal(row.transitionReview, undefined);
+    assert.equal(row.visualReview.target, 'android-play');
+  }
+});
+
 test('visual review withholds contradictory or indistinguishable candidates without hiding the ranking', () => {
   const red = [255, 0, 0], blue = [0, 0, 255];
   const a = coloredIcons('reference', ['vertical'], [red]);

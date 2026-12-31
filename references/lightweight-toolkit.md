@@ -54,6 +54,16 @@ score-match 中 recommendedCorrect / recommendedWrong 只统计目标存在时�
 
 current 回归样本：原帧 12 项全部保留；合成 31 项保留 26 个正确首选，放弃 3 个错误和 2 个正确首选。另有 4 项合成缺失样本，竞争、异色、异形三项不推荐；唯一的同像素替代品仍误推荐。要验证这种替代品，需要独立的动作结果或语义证据，不能靠单帧判定功能相同。
 
+### 用已有动作记录复核视觉首选
+
+match、remap、score-match 直接读取两侧 UI Graph 的 actions，不执行动作。只复核已有视觉推荐，不按操作结果挑选身份，不替换为第二名，也不改动已配对组件和行为 Diff。
+
+两侧必须从指定快照出发，起始场景规范化名称相同，动作类型相同，每侧该控件该类型只有一次记录且已完成。触发控件须为唯一实测且未明确隐藏，前后快照须不同且均为 CAPTURED，场景均为 OBSERVED 且名称在各自图内唯一。没有可比较记录时不输出 transitionReview，原推荐不变；这不是行为验证通过。
+
+transitionReview 保留原候选、起始场景和 checks（动作类型、两侧动作 ID、结果快照、场景名、证据 ID）。任一结果场景名称不同即增加 DESTINATION_CONFLICT，并清空 visualReview.target。不同语言、场景改名和真实功能回归都可能触发，因此要回看证据。相同名称也不能证明同一功能，causality 仍为 UNPROVEN。
+
+score-match 的 transitionChecked 和 transitionBlocked 按标注行计数。bench:match 新增三组合成轨迹：同图标同去向保留推荐；同图标不同去向拦下替代品；同一按钮发生错误跳转也暂停推荐，需按已确认映射运行 diff 检查回归。无轨迹的 missing/identical 仍会误推荐，作为独立对照。
+
 ### 可选：给无文字控件添加视觉指纹
 
     node clone.mjs fingerprint reference.json preview-open reference.png > reference-visual.json

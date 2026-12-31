@@ -67,4 +67,16 @@ run('synthetic/missing-duplicate', a, strip('target', [7, 7, 1, 2, 0, 3, 4, 5]),
 for (const [name, tile] of [['recolored', 6], ['unrelated', 7], ['identical', 5]]) {
   run('missing/' + name, strip('reference', [5]), strip('target', [tile]), [null]);
 }
+// Same pixels, synthetic action traces. Keep the no-trace counterexample above.
+function traced(side, label) {
+  const g = strip(side, [5]), evidence = ['frame'], id = side + '-result';
+  g.scenes.push({ id, label, basis: 'OBSERVED', evidence });
+  g.snapshots.push({ id, scene: id, status: 'CAPTURED', observations: [], evidence });
+  g.actions.push({ id, before: side, after: id, target: side + '0', kind: 'click',
+    execution: 'COMPLETED', causality: 'UNPROVEN', evidence });
+  return g;
+}
+run('trace/same', traced('reference', 'Preview'), traced('target', 'Preview'), [0]);
+run('trace/replacement', traced('reference', 'Preview'), traced('target', 'Settings'), [null]);
+run('trace/regression', traced('reference', 'Preview'), traced('target', 'Settings'), [0]);
 console.log(JSON.stringify(reports, null, 2));
