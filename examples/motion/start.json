@@ -1,0 +1,4 @@
+{
+  "schemaVersion": 1,
+  "frames": [{ "reference": "frame-0", "target": "frame-0", "components": [["tracked", "tracked"]] }]
+}

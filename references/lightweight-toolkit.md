@@ -6,6 +6,33 @@
 
 按任务选择所需命令即可，不必走完下方示例。常见材料交接只需 capture、validate、review；已有图片或资料包时可直接从对应的离线环节开始。
 
+## 多工具联合验收
+
+先预览，再执行可信清单。以下例子需要 macOS 辅助功能、Swift、Python 3、Playwright 和 Chromium。会自动打开测试窗口，请勿在运行时切换焦点。
+
+~~~sh
+node clone.mjs suite examples/motion/suite.json
+node clone.mjs suite examples/motion/suite.json suite-01 --allow-external
+~~~
+
+不传输出目录只校验清单并打印 NOT_RUN，不探测设备或点击。第二条依次执行原生窗口动作、原生帧重建、首帧几何对比、独立 Python 方向检查、浏览器动作、Web 帧重建和离线轨迹验收。结果在 suite-01/suite.json，每步保留 id.stdout、id.stderr。日志可能包含隐私或路径，不要直接发布。
+
+清单使用 schemaVersion: 1、非空 steps。每步 id 用小写字母开头，可含数字和短横线；args 为字符串数组，相对路径以清单目录为准，{out} 替换为新输出目录的绝对路径。needs 只允许引用前面的步骤。串行、不重试，避免重复点击。timeoutMs 默认 120000，最大 3600000，单个输出流上限 16 MiB。超时终止直接子进程，外部工具须自行管理后台服务。
+
+* 内置 command：diff、motion、motion-run、motion-mac、motion-import 必须返回 EQUAL_IN_SCOPE 且退出 0。其他输出 JSON 的分析命令需写 expect，如 {"counts.DIFFERENT":0,"incomplete":false}。不要把生成候选或成功截图当作验收。不能嵌套 suite，不能在此执行 export。
+* 外部 executable：仅显式传 --allow-external 时运行。直接传可执行文件和参数，不做 shell 展开。默认按退出码判断；建议像 check-path.py 一样在 stdout 输出单个 JSON，用 expect 按点分字段严格比较字符串、数字或布尔值。无 JSON 的测试框架可用自身退出码，或写一个转换脚本。工具自行负责正确区分未执行和测试通过。此开关不是沙箱，清单及其引用的配置、脚本都要先审核。
+* PASS 表示所有步骤通过。断言不符为 FAIL；依赖未通过、缺工具、超时、缺字段或证据不足为 BLOCKED。独立步骤继续，汇总优先报告 FAIL。执行退出码 0/1/2 分别表示通过、未通过、清单或运行环境错误。
+
+### 其他采集工具接入
+
+能输出原始帧的工具可以直接复用几何验收，不必自己写 UI Graph。示例：
+
+~~~sh
+node clone.mjs motion-import suite-01/mac/reference.raw.json suite-01/mac/target.raw.json suite-01/mac/motion.json rebuilt-01
+~~~
+
+每个输入含 platform、adapter、action.kind 和 frames。两侧动作类型相同且已执行，帧格式见下文「连续采帧与离线动态验收」。必须由适配器确认同一场景、身份和可见性；缺测传 issue，不要填预测矩形。第三个文件提供 windowMs 等阈值，旧时间索引会被忽略，按原始帧重建，并要求参考侧确有运动。只支持同源坐标空间。接入第三方命令不等于已实现其设备驱动，示例不操作外部应用或手机。
+
 ## 跨项目结构化 Diff
 
 ### 用人工真值检查候选排序

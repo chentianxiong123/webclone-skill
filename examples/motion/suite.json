@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "steps": [
+    { "id": "mac", "command": "motion-mac", "args": ["same", "{out}/mac"] },
+    { "id": "mac-import", "command": "motion-import", "needs": ["mac"],
+      "args": ["{out}/mac/reference.raw.json", "{out}/mac/target.raw.json", "{out}/mac/motion.json", "{out}/mac-offline"] },
+    { "id": "start", "command": "diff", "needs": ["mac"],
+      "args": ["{out}/mac/reference.json", "{out}/mac/target.json", "start.json"] },
+    { "id": "direction", "executable": "python3", "needs": ["mac"],
+      "args": ["check-path.py", "{out}/mac/target.raw.json"],
+      "expect": { "movedRight": true, "reversals": 0 } },
+    { "id": "web", "command": "motion-run", "args": ["recipe.json", "{out}/web"] },
+    { "id": "web-import", "command": "motion-import", "needs": ["web"],
+      "args": ["{out}/web/reference.raw.json", "{out}/web/target.raw.json", "{out}/web/motion.json", "{out}/web-offline"] },
+    { "id": "replay", "command": "motion", "needs": ["web"],
+      "args": ["--check", "{out}/web/reference.json", "{out}/web/target.json", "{out}/web/motion.json"] }
+  ]
+}

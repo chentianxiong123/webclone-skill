@@ -1,5 +1,7 @@
 // One shallow command table; no parser framework, plugins or workflow execution.
 export const commands = {
+  'motion-import': { module: './scripts/ui/motion-record.mjs', description: 'Build graphs and compare two adapter recordings offline', usage: '<reference.raw.json> <target.raw.json> <options.json> <new-directory>' },
+  suite: { module: './scripts/toolkit/suite.mjs', description: 'Preview or run a multi-tool test plan with JSON checks', usage: '<suite.json> [new-directory [--allow-external]]' },
   'motion-mac': { module: './scripts/desktop/motion-mac.mjs', description: 'Run native macOS AX motion fixtures', usage: '<same|bounce> <new-directory>' },
   'motion-run': { module: './scripts/materials/motion-run.mjs', description: 'Click once per page and compare recorded component paths', usage: '<recipe.json> <new-directory>', dependency: { name: 'playwright', version: '1.58.2' } },
   motion: { module: './scripts/ui/motion.mjs', description: 'Compare timed component paths and settling across UI graphs (offline)', usage: '[--check] <reference.json> <target.json> <motion.json>' },
