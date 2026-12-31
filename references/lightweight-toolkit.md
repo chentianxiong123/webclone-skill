@@ -30,6 +30,26 @@ node clone.mjs marks examples/ui-graph/bcut-storyline-run/graph.json preview exa
 
 编号仅在本次输出内有效，不是 AX 编号或点击许可。模型选择编号后通过清单查组件 ID，重新观察并核对宿主允许的操作；不能直接点击编号坐标。推断框仍为 INFERRED。
 
+## 通过编号选择操作
+
+运行 pnpm test:marks，包含离线标注、模拟双窗口、真实 Chromium 受控页面往返。浏览器测试使用固定编号输入模拟模型回答，校验真实点击事件；切窗由测试宿主模拟，不代表已接通任意桌面程序。
+
+~~~js
+import { createMarkedSession } from './scripts/ui/marked-session.mjs';
+const send = createMarkedSession(host, scope, adapter, routes);
+const view = await send({ op: 'observe' });
+if (view.status === 'PASS') {
+  // choose 是调用方提供的人选或模型选择函数，只返回一个整数。
+  const number = await choose(view.preview, view.numbers);
+  const result = await send({ op: 'select', snapshot: view.snapshot, number });
+  console.log(result.status, result.scene, result.reason);
+}
+~~~
+
+宿主在下方严格接口外实现 captureMarked(scope)，一次返回 { scope, revision, raw, graph, snapshot, image, crop? }。snapshot 是图内快照 ID，image 是原图字节；宿主负责保证它们与 raw 同帧、同窗口、同版本。采集中发生变化就拒绝，不得拼接旧截图。graph 的场景与控件 ID 须与 adapter 一致。截图渲染需要 sharp。
+
+view.snapshot 是另发的一次性票据，不是图内 ID；view.preview 是 PNG，view.numbers 是允许选择的编号。只接受现场观测、唯一、明确可见且未禁用、能唯一对应已批准前进或返回操作的控件。票据匹配后即使选错也需重新 observe。执行前重读版本与控件，执行后用原路由核对场景，未确认结果不重试。send.evidence() 只保留路由结果，不保存图片或票据。离线 marks.json 不能传入选取接口。
+
 ## 严格快照会话（可选宿主接口）
 
 同名窗口可能有完全一致的控件树。能控制采集与派发的宿主可使用以下接口。普通 AX 编号点击、离线 cua-check 和 Codex 会话不会自动获得此保证。

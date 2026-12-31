@@ -77,20 +77,27 @@ function overlay({ marks, canvas }) {
   return svg(canvas, lines.join('')+labels.join(''));
 }
 
-export async function main(args) {
-  if (![4,8].includes(args.length)) throw new Error('Expected graph snapshot screenshot output [x y width height]');
-  const [path, snapshot, image, out] = args;
+export async function renderMarks(graph, snapshot, bytes, crop) {
   const { default: sharp } = await import('sharp');
-  const graph = JSON.parse(await readFile(path, 'utf8')), bytes = await readFile(image);
   const meta = await sharp(bytes, { limitInputPixels: 24000000 }).metadata();
   if (!['png','jpeg'].includes(meta.format) || (meta.orientation ?? 1) !== 1 || (meta.pages ?? 1) !== 1) throw new Error('Expected upright PNG or JPEG');
-  const plan = placeMarks(graph, snapshot, meta, args.length === 8 ? args.slice(4).map(Number) : undefined);
-  await mkdir(out);
-  await writeFile(join(out, 'marks.json'), JSON.stringify({ ...plan, sourceSha256: digest(bytes) }, null, 2));
-  if (!plan.marks.length) throw new Error('No fully visible control geometry; see marks.json');
+  const plan = placeMarks(graph, snapshot, meta, crop);
+  plan.sourceSha256 = digest(bytes);
+  if (!plan.marks.length) return { plan };
   const layer = overlay(plan);
   const preview = await sharp(svg(plan.canvas, '<rect width="100%" height="100%" fill="#202124"/>'))
     .composite([{ input: bytes, left: 0, top: 0 }, { input: layer, left: 0, top: 0 }]).png().toBuffer();
+  return { plan, layer, preview };
+}
+
+export async function main(args) {
+  if (![4,8].includes(args.length)) throw new Error('Expected graph snapshot screenshot output [x y width height]');
+  const [path, snapshot, image, out] = args;
+  const graph = JSON.parse(await readFile(path, 'utf8')), bytes = await readFile(image);
+  const { plan, layer, preview } = await renderMarks(graph, snapshot, bytes, args.length === 8 ? args.slice(4).map(Number) : undefined);
+  await mkdir(out);
+  await writeFile(join(out, 'marks.json'), JSON.stringify(plan, null, 2));
+  if (!preview) throw new Error('No fully visible control geometry; see marks.json');
   await writeFile(join(out, 'overlay.svg'), layer);
   await writeFile(join(out, 'preview.png'), preview);
   console.log(JSON.stringify({ marked: plan.marks.length, skipped: plan.skipped.length, output: out }));
