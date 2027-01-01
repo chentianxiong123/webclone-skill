@@ -141,6 +141,7 @@ import { exploreRecorded } from './scripts/ui/explore-recorded.mjs';
 const run = await exploreRecorded(host, scope, adapter, routes, newDirectory, {
   allowActions: true, startScene: 'home', maxSteps: 12, maxDepth: 3,
   frontier: previousFrontier, // 可选，使用上轮 frontier.json 的解析结果
+  // previousSession: '/tmp/marked-auto/auto', // 可选，仅补查上一轮的待查目标
   choose: async ({ scene, preview, numbers }) => numbers[0], // 可选，返回一个当前编号
 });
 ~~~
@@ -148,6 +149,10 @@ const run = await exploreRecorded(host, scope, adapter, routes, newDirectory, {
 每次重新观察。先按历史队列排序，没命中的按画面编号排序。choose 可替换成宿主自己的视觉选择器，收到场景 ID、带编号的 PNG 和候选编号列表，不接收票据，不能添加候选。默认不调用模型、不上传截图。图片里也可能有禁用或未批准的编号，以 numbers 为准。选择越界、版本改变、切窗、无法返回或检查失败时停止，不重发、不盲退。出错后先核对当前窗口。
 
 按场景和目标去重，深度优先，先返回再探同级分支。maxSteps 为 2 至 200（含返回），maxDepth 为 1 至 100。预算不足时不再深入。EXHAUSTED 仅表示当前可用的授权选项已遍历；LIMIT 表示达到预算；STOPPED 表示需要核对。未授权控件仍由 frontier.json 单独列出，旧队列只是优先级，不会跳过本轮验证。
+
+previousSession 与 frontier 的区别：frontier 只排序，previousSession 限定探索范围。传入同一应用、同一适配器的完整编号会话目录，输出必须另选新目录。先复验旧包并重算 scene-plan，再按当前宿主 routes 筛选有来回证据的路径和获准目标。新分支需要宿主独立批准，旧包不能代替批准。现场重新匹配平台、场景、坐标单位、控件身份和归一化布局；返回使用当前会话实际栈，不发送旧编号。
+
+无获准目标时 NO_APPROVED_GOALS；布局不符时 LAYOUT_CHANGED；有其他现场选项但缺少计划目标时 GOAL_NOT_OFFERED。均不回退到普通遍历。PLANNED_OFFERS_ONLY 仅表示本次计划内可用分支已遍历。新包的 frontier 只统计本轮，不是多轮累计覆盖率；不要交替用两份单轮队列无限重跑。
 
 exploration.json 为本轮运行摘要。有成功记录并正常落盘时另产出编号会话证据包；session-check 复算图、差分、队列，不验证运行摘要。没有成功步骤时不生成空的通过报告。真实受控窗口示例：
 

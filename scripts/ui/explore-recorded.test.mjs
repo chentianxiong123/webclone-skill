@@ -21,6 +21,7 @@ async function setup(t) {
   const dir = await mkdtemp(join(tmpdir(), 'explore-recorded-'));
   t.after(() => rm(dir, { force: true, recursive: true }));
   const image = await sharp({ create: { width: 300, height: 120, channels: 3, background: 'white' } }).png().toBuffer();
+  const dark = await sharp(image).negate().png().toBuffer();
   let scene = 'home', revision = 1;
   const clicks = [];
   const host = {
@@ -34,7 +35,7 @@ async function setup(t) {
     captureMarked() {
       const frame = this.capture(), graph = makeGraph(frame);
       graph.scenes[0].id = graph.snapshots[0].scene = scene;
-      return { ...frame, graph, image, snapshot: frame.revision };
+      return { ...frame, graph, image: scene === 'home' ? image : dark, snapshot: frame.revision };
     },
     clickIfCurrent(binding, version, id) {
       if (version !== String(revision)) return false;
@@ -44,13 +45,36 @@ async function setup(t) {
       return true;
     },
   };
-  const run = options => exploreRecorded(host, scope, driver, routes, join(dir, 'session'), {
+  const run = (options, name = 'session') => exploreRecorded(host, scope, driver, routes, join(dir, name), {
     allowActions: true, startScene: 'home', ...options,
   });
-  return { run, clicks, invalidate: () => revision++ };
+  return { run, clicks, host, previousSession: join(dir, 'session'), invalidate: () => revision++ };
 }
 
 const frontier = { mode: 'REVIEW_ONLY', queue: [{ scene: 'home', control: 'other' }, { scene: 'home', control: 'settings' }] };
+
+test('verified previous recording focuses a nested goal and skips covered siblings', async t => {
+  const { run, clicks, previousSession } = await setup(t);
+  await run({ maxDepth: 1 });
+  clicks.length = 0;
+  const result = await run({ previousSession }, 'follow');
+  assert.equal(result.reason, 'PLANNED_OFFERS_ONLY');
+  assert.deepEqual(clicks, ['settings', 'details', 'exit', 'return']);
+});
+
+test('same scene with swapped live controls stops before a planned click', async t => {
+  const { run, clicks, previousSession, host } = await setup(t);
+  await run({ maxDepth: 1 });
+  clicks.length = 0;
+  const capture = host.capture.bind(host);
+  host.capture = () => {
+    const frame = capture(), [a, b] = frame.raw.controls;
+    [a.rect, b.rect] = [b.rect, a.rect];
+    return frame;
+  };
+  assert.equal((await run({ previousSession }, 'follow')).reason, 'LAYOUT_CHANGED');
+  assert.deepEqual(clicks, []);
+});
 
 test('queue ranks only approved live offers; nested branches return before siblings', async t => {
   const { run, clicks } = await setup(t);

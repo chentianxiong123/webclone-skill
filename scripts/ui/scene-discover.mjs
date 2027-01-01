@@ -36,6 +36,18 @@ function pairSlots(a, b) {
   return pairs;
 }
 
+// Marked sessions prefix control IDs with the frame ID. Require the same controls
+// in the same normalized slots before using a historical branch for prioritization.
+export function matchesRecordedLayout(graph, frame, live, snapshot) {
+  if (!frame || frame.scene !== snapshot.scene || graph.source.platform !== live.source.platform ||
+      !snapshot.space?.width || !snapshot.space.height || frame.space.unit !== snapshot.space.unit) return false;
+  const slots = (g, f) => layout(f, new Map(g.components.map(c => [c.id, c])));
+  const old = slots(graph, frame), current = slots(live, snapshot);
+  if (old.size < 2 || old.size !== current.size || current.size !== snapshot.observations.length) return false;
+  const pairs = pairSlots(old, current);
+  return pairs.size === old.size && [...pairs].every(([a, b]) => a.row.id === frame.id + ':' + b.row.id && b.row.visible === true);
+}
+
 function compare(a, b) {
   let shared = 0, labels = 0, renamed = 0;
   const changes = [];

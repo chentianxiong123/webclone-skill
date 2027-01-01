@@ -18,7 +18,8 @@ const scope = { runtime: 'fixture', processInstance: 'launch-1', windowInstance:
 const html = '<button id="open">Open</button><button id="other">Other</button>' +
   '<script>window.version=1; window.clicks=[]; document.addEventListener("click", e => {' +
   'const b=e.target; if (!e.isTrusted || window.armed !== String(version)+":"+b.id) return;' +
-  'window.armed=null; clicks.push(b.id); version++; b.id=b.id==="open"?"close":"open"; b.textContent=b.id;' +
+  'window.armed=null; clicks.push(b.id); version++; const first=document.querySelector("button");' +
+  'first.id=first.id==="open"?"close":"open"; first.textContent=first.id;' +
   '});</script>';
 
 test('Chromium: numbered screenshot to trusted click, verified return and rejected stale selections', async t => {
@@ -118,8 +119,19 @@ test('Chromium: numbered screenshot to trusted click, verified return and reject
   const plan = planReview(review);
   assert.deepEqual(plan.goals.map(g => [g.scene, g.approach, g.returnPath]), [['home', [], []], ['panel', [0], [2]]]);
   assert.deepEqual(plan.paths.map(p => p.control), ['open', 'close']);
+  const focus = { allowActions: true, startScene: 'home', previousSession: auto };
+  const skipped = await exploreRecorded(host, scope, adapter, routes, join(root, 'skip'), focus);
+  assert.equal(skipped.reason, 'NO_APPROVED_GOALS');
+  const expanded = [...routes, { ...routes[0], target: 'other' }];
+  const follow = await exploreRecorded(host, scope, adapter, expanded, join(root, 'follow'), focus);
+  assert.equal(follow.reason, 'PLANNED_OFFERS_ONLY');
+  assert.deepEqual(await page.evaluate(() => window.clicks), ['open','close','open','close','other','close']);
+  assert.equal(await check([join(root, 'follow')]), 0);
   await writeFile(join(out, 'frontier.json'), '{}');
   await assert.rejects(reviewRecording('session', out), /Replay mismatch: frontier/);
+  await assert.rejects(exploreRecorded(host, scope, adapter, expanded, join(root, 'invalid'),
+    { ...focus, previousSession: out }), /Replay mismatch: frontier/);
+  assert.equal(await page.evaluate(() => window.clicks.length), 6);
   await assert.rejects(check([out]), /Replay mismatch: frontier/);
   await writeFile(join(out, 'f1.png'), 'broken');
   await assert.rejects(check([out]), /Frame mismatch/);

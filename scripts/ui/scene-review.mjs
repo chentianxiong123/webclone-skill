@@ -21,7 +21,10 @@ function nextCheck(pair) {
 export async function reviewRecording(type, dir) {
   const read = readers.get(type);
   if (!read || !dir) throw new Error('Expected session, ax-series or ax-events and a directory');
-  const { graph, report, links, frontier } = await read(dir);
+  return summarizeRecording(type, await read(dir));
+}
+
+export function summarizeRecording(type, { graph, report, links, frontier }) {
   const { transitions, ...layout } = discoverScenes(graph);
   const actions = new Map(graph.actions.map(a => [a.before, a]));
   const byStep = new Map(report.transitions.map(t => [t.action, t.pixels]));

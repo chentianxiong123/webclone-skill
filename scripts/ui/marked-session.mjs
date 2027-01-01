@@ -41,11 +41,12 @@ export function createMarkedSession(host, scope, adapter, routes, { onOffers } =
     }
     if (!actions.size) return { ...blocked('NO_AUTHORIZED_MARKS'), preview };
     if (onOffers) {
-      if (source.truncated || (source.panel && source.panel.status !== 'PASS')) return blocked('INCOMPLETE_FRAME');
+      if (source.status !== 'CAPTURED' || !graph.scenes.some(s => s.id === source.scene && s.basis === 'OBSERVED') ||
+          source.truncated || (source.panel && source.panel.status !== 'PASS')) return blocked('INCOMPLETE_FRAME');
       onOffers([...actions].map(([number, action]) => {
         const route = action.op === 'back' ? view.back : view.options.find(o => o.target === action.target);
         return { number, op: action.op, target: route.target, expected: route.expected };
-      }));
+      }), graph, source);
     }
     pending = { snapshot: view.snapshot, actions };
     return { status: 'PASS', scene: view.scene, snapshot: view.snapshot, preview, numbers: [...actions.keys()] };
