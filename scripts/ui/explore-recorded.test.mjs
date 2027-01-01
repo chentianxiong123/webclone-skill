@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { exploreRecorded } from './explore-recorded.mjs';
 import { loadSessionHistory } from './session-history.mjs';
 import { planSessionHistory } from './history-plan.mjs';
+import { checkExploration } from './exploration-check.mjs';
 import { makeGraph, adapter } from './marked-fixture.mjs';
 
 const routes = [
@@ -211,4 +212,75 @@ test('revision changed during visual review stops before dispatch', async t => {
   const result = await run({ choose() { invalidate(); return 1; } });
   assert.equal(result.reason, 'STALE_SNAPSHOT');
   assert.deepEqual(clicks, []);
+});
+
+test('offline exploration check binds steps, review counts, budgets and return stack to replayed evidence', async t => {
+  const { run, previousSession } = await setup(t);
+  await run({ frontier });
+  const checked = await checkExploration(previousSession);
+  assert.equal(checked.status, 'PASS');
+  assert.equal(checked.steps, 6);
+  assert.equal(checked.returned, true);
+  assert.equal(checked.lastScene, 'home');
+  assert.equal(checked.termination, 'DECLARED');
+  assert.equal(checked.coverage, 'NOT_PROVEN');
+  const file = join(previousSession, 'exploration.json');
+  const original = JSON.parse(await readFile(file, 'utf8'));
+  const mutations = [
+    s => { s.steps[0].target = 'other'; },
+    s => { s.steps[0].op = 'back'; },
+    s => { s.steps.pop(); },
+    s => { s.config.startScene = 'prefs'; },
+    s => { s.config.maxSteps = 5; },
+    s => { s.config.maxDepth = 1; },
+    s => { s.review.pending = 0; },
+    s => { s.graphSha256 = 'wrong'; },
+    s => { s.reason = 'ALL_APPLICATION_CONTROLS_COVERED'; },
+  ];
+  for (const mutate of mutations) {
+    const changed = structuredClone(original);
+    mutate(changed);
+    await writeFile(file, JSON.stringify(changed));
+    await assert.rejects(checkExploration(previousSession));
+  }
+  await writeFile(file, JSON.stringify(original));
+  assert.equal((await checkExploration(previousSession)).status, 'PASS');
+  await writeFile(join(previousSession, 'frontier.json'), '{}');
+  await assert.rejects(checkExploration(previousSession), /Replay mismatch/);
+});
+
+test('offline check accepts bounded traces without claiming the live stop reason is proven', async t => {
+  const { run, previousSession } = await setup(t);
+  await run({ maxDepth: 1 });
+  const result = await checkExploration(previousSession);
+  assert.equal(result.status, 'PASS');
+  assert.equal(result.termination, 'DECLARED');
+});
+
+test('empty stopped exploration is blocked, never an empty passing acceptance', async t => {
+  const { run, previousSession } = await setup(t);
+  await run({ choose() { return -1; } });
+  const result = await checkExploration(previousSession);
+  assert.equal(result.status, 'BLOCKED');
+  assert.equal(result.reason, 'NO_RECORDED_STEPS');
+});
+
+test('interrupted nested trace keeps an open return stack and cannot claim exhaustion', async t => {
+  const { run, previousSession } = await setup(t);
+  let choices = 0;
+  await run({ frontier, choose({ numbers }) {
+    if (choices++) throw new Error('Stop review');
+    return numbers[0];
+  } });
+  const result = await checkExploration(previousSession);
+  assert.equal(result.status, 'PASS');
+  assert.equal(result.returned, false);
+  assert.equal(result.returnDepth, 1);
+  assert.equal(result.lastScene, 'prefs');
+  const file = join(previousSession, 'exploration.json');
+  const summary = JSON.parse(await readFile(file, 'utf8'));
+  summary.status = 'EXHAUSTED';
+  summary.reason = 'LIVE_OFFERS_ONLY';
+  await writeFile(file, JSON.stringify(summary));
+  await assert.rejects(checkExploration(previousSession), /exhaustion/);
 });

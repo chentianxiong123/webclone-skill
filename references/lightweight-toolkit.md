@@ -196,7 +196,12 @@ exploration.json 为本轮运行摘要。有成功记录并正常落盘时另产
 ~~~sh
 MARKS_MAC_OUT=/tmp/marked-auto pnpm test:marks:ax
 node clone.mjs session-check /tmp/marked-auto/auto
+node clone.mjs exploration-check /tmp/marked-auto/auto
 ~~~
+
+exploration-check 读取新版摘要（schemaVersion: 1），先离线复验完整会话，再核对 graphSha256、每步动作类型/控件/起止场景、队列计数、起点、深度与步骤预算、预留回程预算、重复探索和返回栈。报告给出 lastScene、returnDepth、returned；PASS 仅表示已录制动作轨迹与声明的运行约束一致，不表示业务验收通过。无成功步骤返回 BLOCKED，缺失或损坏的会话证据报错；旧版无配置摘要需重新录制。
+
+停止时的现场候选、失败操作、history 与 unresolved 尚未完整离线复验，报告明确标为 termination: DECLARED、history/unresolved: NOT_VERIFIED、coverage: NOT_PROVEN、causality: UNPROVEN。EXHAUSTED 只允许本轮或计划候选耗尽的声明，不能代表全应用覆盖。摘要中的预算是声明值，不是宿主授权的真实性证明；一致修改全部本地证据不在本工具的防篡改保证范围内。
 
 ## 离线关联 Computer Use 点击
 

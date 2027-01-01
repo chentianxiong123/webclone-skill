@@ -4,6 +4,7 @@ import { createRecordedSession } from './recorded-session.mjs';
 import { loadSessionHistory } from './session-history.mjs';
 import { planSessionHistory } from './history-plan.mjs';
 import { matchesRecordedLayout } from './scene-discover.mjs';
+import { digest } from '../materials/model.mjs';
 
 async function focusFrom(dirs, startScene, routes) {
   const { recordings, report } = await loadSessionHistory(dirs);
@@ -55,7 +56,9 @@ export async function exploreRecorded(host, scope, adapter, routes, root, {
 
   async function finish(status, reason) {
     const result = steps.length && !steps.at(-1).recordingError ? await send.finish() : undefined;
-    const summary = { status, reason, steps, review: result?.frontier.counts, unresolved: send.evidence().unresolved };
+    const summary = { schemaVersion: 1, config: { startScene, maxSteps, maxDepth },
+      ...(result && { graphSha256: digest(result.graph) }),
+      status, reason, steps, review: result?.frontier.counts, unresolved: send.evidence().unresolved };
     if (focus) summary.history = focus.history;
     await writeFile(join(root, 'exploration.json'), JSON.stringify(summary, null, 2), { flag: 'wx' });
     return summary;
