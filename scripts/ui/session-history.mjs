@@ -4,7 +4,7 @@ import { verifiedSession } from './recorded-session.mjs';
 import { reviewFrontier } from './frontier.mjs';
 
 // Session-local prefixes are removed only for this adapter. Unknown layouts never merge.
-export function historyKey(graph, frame, control) {
+export function historyLayoutKey(graph, frame) {
   if (graph.source.adapter !== 'marked-session' || frame?.status !== 'CAPTURED' || frame.truncated ||
       (frame.panel && frame.panel.status !== 'PASS') || !frame.space ||
       !graph.scenes.some(s => s.id === frame.scene && s.basis === 'OBSERVED')) return null;
@@ -20,9 +20,14 @@ export function historyKey(graph, frame, control) {
       [r.x / frame.space.width, r.y / frame.space.height, r.width / frame.space.width, r.height / frame.space.height]
         .map(v => Math.round(v * 10000)), ...controlStates.map(k => row[k] ?? null)]);
   }
-  if (rows.length < 2 || !rows.some(r => r[0] === control)) return null;
+  if (rows.length < 2) return null;
   rows.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
-  return digest([graph.source.platform ?? null, frame.scene, frame.space.origin, frame.space.unit, rows, control]);
+  return digest([graph.source.platform ?? null, frame.scene, frame.space.origin, frame.space.unit, rows]);
+}
+
+export function historyKey(graph, frame, control) {
+  const layout = historyLayoutKey(graph, frame);
+  return layout && frame.observations.some(r => r.id === frame.id + ':' + control) ? digest([layout, control]) : null;
 }
 
 export async function loadSessionHistory(directories) {

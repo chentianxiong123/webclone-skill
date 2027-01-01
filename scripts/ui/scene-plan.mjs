@@ -1,7 +1,7 @@
 import { reviewRecording } from './scene-review.mjs';
 
 // Route entries refer to recorded transitions, not commands or live selectors.
-function shortest(start, edges, reverse = false) {
+export function shortestPaths(start, edges, reverse = false) {
   const paths = new Map();
   if (start) paths.set(start, []);
   for (const [current, path] of paths) {
@@ -43,7 +43,7 @@ export function planReview(report) {
     inspect.push({ transition: edge.transition, before: edge.before, after: edge.after, reason: 'CONFLICTING_OUTCOMES' });
     return false;
   });
-  const forward = shortest(start, paths), reverse = shortest(start, paths, true);
+  const forward = shortestPaths(start, paths), reverse = shortestPaths(start, paths, true);
   const goals = report.pending.map(({ scene, control, lastSeen }) => {
     const frame = frames.get(lastSeen.frame);
     const layout = frame?.scene === scene ? usable(frame) : null;

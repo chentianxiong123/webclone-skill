@@ -173,7 +173,19 @@ node clone.mjs session-history /tmp/round-1 /tmp/round-2
 
 报告列出 PENDING、COVERED、CONFLICT 和 excludedSamples，每个样本保留 run、frame、component。run 索引 runs 中去重后的图摘要。至少两个控件且整帧均可匹配才参与累计；隐藏、未知状态、截断和单控件布局的样本单列排除。COVERED 代表控件有检查通过的历史操作，不代表所有输入状态和分支都覆盖。相同键出现不同预期去向时列 CONFLICT，定向探索排除经过该控件的去程与回程。
 
-定向探索合并各轮的待查目标，用累计覆盖过滤已经走过的控件，summary.history 给出运行前累计数量。每个目标仍需在它所属的一轮中有完整往返路径，暂不拼接不同轮次的路线；旧轮末场景与本轮起点不一致时仅用于覆盖统计。历史缺失或布局变化仍可能留下待查项，NO_APPROVED_GOALS 不能解释为全应用完成。
+定向探索合并各轮的待查目标，用累计覆盖过滤已经走过的控件，summary.history 给出运行前累计数量。可以经完整布局一致的衔接处拼接不同轮次的路径，起点使用列表去重后最新一轮的末帧。历史缺失或布局变化仍可能留下待查项，NO_APPROVED_GOALS 不能解释为全应用完成。
+
+### 跨轮路径草稿
+
+~~~sh
+node clone.mjs history-plan /tmp/round-1 /tmp/round-2
+~~~
+
+先复验所有编号会话，再按完整布局键连接动作。paths 的每条边保留 run、action、before、after、control、scene、expectedScene。goals 的 approach 和 returnPath 为 paths 中 transition 的编号，分别独立搜索最短去程和回程；每一步可来自不同轮次。run 索引 runs 中去重后按最后出现顺序排列的图摘要。旧轮末场景可以不同，只要中间布局有一致的衔接点。
+
+仅采用累计状态为 COVERED、两端布局完整、动作有显著像素变化的边。相同布局控件到不同场景的冲突由累计报告保留；去向场景名相同但完整布局不同、或有缺失布局的结果也会阻断该控件的跨轮连线，并在 inspect 中列出 CONFLICTING_LAYOUT_OUTCOMES。同名页面布局不同不能衔接。
+
+previousSessions 自动使用这套规划，去程还须符合当前宿主的正向 routes；每一步重新截图核对现场，回退按本轮实际操作栈执行。历史 returnPath 仅说明目标所在布局有回到参考起点的证据，不预测待查按钮点下后的页面。路线仍是审阅草稿，布局一致不证明业务状态相同；应用身份与版本需由宿主确认。
 
 exploration.json 为本轮运行摘要。有成功记录并正常落盘时另产出编号会话证据包；session-check 复算图、差分、队列，不验证运行摘要。没有成功步骤时不生成空的通过报告。真实受控窗口示例：
 

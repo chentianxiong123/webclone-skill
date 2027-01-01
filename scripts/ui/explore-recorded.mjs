@@ -1,33 +1,23 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createRecordedSession } from './recorded-session.mjs';
-import { loadSessionHistory, historyKey } from './session-history.mjs';
-import { summarizeRecording } from './scene-review.mjs';
-import { planReview } from './scene-plan.mjs';
+import { loadSessionHistory } from './session-history.mjs';
+import { planSessionHistory } from './history-plan.mjs';
 import { matchesRecordedLayout } from './scene-discover.mjs';
 
 async function focusFrom(dirs, startScene, routes) {
   const { recordings, report } = await loadSessionHistory(dirs);
-  const statuses = new Map(report.items.map(i => [i.key, i.status]));
+  const approved = p => routes.some(r => r.from === p.scene && r.target === p.control && r.to === p.expectedScene);
+  const plan = planSessionHistory({ recordings, report }, { allowForward: approved });
+  if (plan.lastObserved.scene !== startScene || !plan.lastObserved.layout) throw new Error('Unconfirmed historical start');
+  const step = (run, frame, control) => ({ control, graph: recordings[run].graph,
+    frame: recordings[run].graph.snapshots.find(f => f.id === frame) });
   const goals = [];
-  for (const recording of recordings) {
-    const plan = planReview(summarizeRecording('session', recording));
-    if (recording === recordings.at(-1) && (plan.lastObserved.scene !== startScene || !plan.lastObserved.layout)) throw new Error('Unconfirmed historical start');
-    if (plan.lastObserved.scene !== startScene || !plan.lastObserved.layout) continue;
-    const frames = new Map(recording.graph.snapshots.map(f => [f.id, f]));
-    const edges = new Map(plan.paths.map(p => [p.transition, p]));
-    for (const goal of plan.goals) {
-      if (goal.reason || !routes.some(r => r.from === goal.scene && r.target === goal.control)) continue;
-      const status = statuses.get(historyKey(recording.graph, frames.get(goal.lastSeen.frame), goal.control));
-      if (status !== 'PENDING') continue;
-      const path = goal.approach.map(i => edges.get(i));
-      const roundTrip = [...path, ...goal.returnPath.map(i => edges.get(i))];
-      if (roundTrip.some(p => statuses.get(historyKey(recording.graph, frames.get(p.before), p.control)) !== 'COVERED')) continue;
-      if (!path.every(p => routes.some(r => r.from === frames.get(p.before).scene && r.target === p.control &&
-          r.to === frames.get(p.after).scene))) continue;
-      goals.push([...path.map(p => ({ control: p.control, frame: frames.get(p.before), graph: recording.graph })),
-        { control: goal.control, frame: frames.get(goal.lastSeen.frame), graph: recording.graph }]);
-    }
+  for (const goal of plan.goals) {
+    if (goal.reason || !routes.some(r => r.from === goal.scene && r.target === goal.control)) continue;
+    const path = goal.approach.map(i => plan.paths[i]);
+    goals.push([...path.map(p => step(p.run, p.before, p.control)),
+      step(goal.sample.run, goal.sample.frame, goal.control)]);
   }
   return { goals, history: report.counts, matches: (step, live, snapshot) => matchesRecordedLayout(step.graph, step.frame, live, snapshot) };
 }

@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { exploreRecorded } from './explore-recorded.mjs';
 import { loadSessionHistory } from './session-history.mjs';
+import { planSessionHistory } from './history-plan.mjs';
 import { makeGraph, adapter } from './marked-fixture.mjs';
 
 const routes = [
@@ -18,11 +19,16 @@ const scope = { runtime: 'test', processInstance: 'p', windowInstance: 'w' };
 const driver = { ...adapter, inspect: controls => ({ controls,
   scene: Object.keys(pages).find(k => pages[k][0] === controls[0].id) }) };
 
-async function setup(t) {
+async function setup(t, { pageSet = pages, distinctImages = false } = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'explore-recorded-'));
   t.after(() => rm(dir, { force: true, recursive: true }));
   const image = await sharp({ create: { width: 300, height: 120, channels: 3, background: 'white' } }).png().toBuffer();
   const dark = await sharp(image).negate().png().toBuffer();
+  const images = new Map();
+  if (distinctImages) for (const [i, page] of Object.keys(pageSet).entries()) {
+    images.set(page, await sharp({ create: { width: 300, height: 120, channels: 3,
+      background: { r: i * 40, g: 0, b: 0 } } }).png().toBuffer());
+  }
   let scene = 'home', revision = 1;
   let activeRoutes = routes;
   const clicks = [];
@@ -30,14 +36,14 @@ async function setup(t) {
     capture() {
       return { scope, revision: String(revision), raw: {
         space: { origin: 'window', unit: 'pt', width: 300, height: 120 },
-        controls: pages[scene].map((id, i) => ({ id, count: 1, disabled: false, visible: true,
+        controls: pageSet[scene].map((id, i) => ({ id, count: 1, disabled: false, visible: true,
           rect: { x: 10 + i*90, y: 40, width: 72, height: 30 } })),
       } };
     },
     captureMarked() {
       const frame = this.capture(), graph = makeGraph(frame);
       graph.scenes[0].id = graph.snapshots[0].scene = scene;
-      return { ...frame, graph, image: scene === 'home' ? image : dark, snapshot: frame.revision };
+      return { ...frame, graph, image: images.get(scene) ?? (scene === 'home' ? image : dark), snapshot: frame.revision };
     },
     clickIfCurrent(binding, version, id) {
       if (version !== String(revision)) return false;
@@ -49,11 +55,14 @@ async function setup(t) {
   };
   const run = (options, name = 'session', policy = routes) => {
     activeRoutes = policy;
-    return exploreRecorded(host, scope, driver, policy, join(dir, name), {
+    const localDriver = { ...driver, inspect: controls => ({ controls,
+      scene: Object.keys(pageSet).find(k => pageSet[k][0] === controls[0].id) }) };
+    return exploreRecorded(host, scope, localDriver, policy, join(dir, name), {
       allowActions: true, startScene: 'home', ...options,
     });
   };
-  return { run, clicks, host, dir, previousSession: join(dir, 'session'), invalidate: () => revision++ };
+  return { run, clicks, host, dir, previousSession: join(dir, 'session'), invalidate: () => revision++,
+    setScene(value) { scene = value; revision++; } };
 }
 
 const frontier = { mode: 'REVIEW_ONLY', queue: [{ scene: 'home', control: 'other' }, { scene: 'home', control: 'settings' }] };
@@ -98,6 +107,27 @@ test('same scene with swapped live controls stops before a planned click', async
   assert.deepEqual(clicks, []);
 });
 
+test('planning and exploration join matching layouts across recordings with different starts', async t => {
+  const pageSet = { ...pages, info: ['exit', 'inspect'], leaf: ['leave', 'spare'] };
+  const policy = [...routes, { from: 'info', target: 'inspect', to: 'leaf', back: 'leave' }];
+  const { run, clicks, dir, setScene } = await setup(t, { pageSet, distinctImages: true });
+  setScene('prefs');
+  await run({ startScene: 'prefs', maxDepth: 1 }, 'deep', policy);
+  setScene('home');
+  await run({ maxDepth: 1 }, 'home', policy);
+  const previousSessions = [join(dir, 'deep'), join(dir, 'home')];
+  const history = await loadSessionHistory(previousSessions);
+  const plan = planSessionHistory(history);
+  const goal = plan.goals.find(g => g.control === 'inspect');
+  assert.equal(goal.reason, null);
+  assert.deepEqual(goal.approach.map(i => [plan.paths[i].run, plan.paths[i].control]), [[1, 'settings'], [0, 'details']]);
+  assert.deepEqual(goal.returnPath.map(i => plan.paths[i].control), ['exit', 'return']);
+  clicks.length = 0;
+  const result = await run({ previousSessions }, 'joined', policy);
+  assert.equal(result.reason, 'PLANNED_OFFERS_ONLY');
+  assert.deepEqual(clicks, ['settings', 'details', 'inspect', 'leave', 'exit', 'return']);
+});
+
 test('different destinations for an unchanged control remain a cumulative conflict', async t => {
   const { run, dir, previousSession } = await setup(t);
   await run({ maxDepth: 1 });
@@ -107,6 +137,45 @@ test('different destinations for an unchanged control remain a cumulative confli
   assert.equal(report.counts.conflicts, 1);
   assert.equal(conflicts[0].control, 'open');
   assert.deepEqual(conflicts[0].outcomes, ['panel', 'prefs']);
+});
+
+test('equal scene names do not join when the recorded junction layout moved', async t => {
+  const pageSet = { ...pages, info: ['exit', 'inspect'], leaf: ['leave', 'spare'] };
+  const { run, dir, setScene, host } = await setup(t, { pageSet, distinctImages: true });
+  setScene('prefs');
+  await run({ startScene: 'prefs', maxDepth: 1 }, 'deep');
+  const capture = host.capture.bind(host);
+  host.capture = () => {
+    const frame = capture();
+    if (frame.raw.controls[0].id === 'return') frame.raw.controls[0].rect.x += 4;
+    return frame;
+  };
+  setScene('home');
+  await run({ maxDepth: 1 }, 'home');
+  const history = await loadSessionHistory([join(dir, 'deep'), join(dir, 'home')]);
+  const goal = planSessionHistory(history).goals.find(g => g.control === 'inspect');
+  assert.equal(goal.reason, 'NO_PATH');
+  assert.equal(goal.approach, null);
+});
+
+test('a control with the same destination scene but different result layouts blocks both historical edges', async t => {
+  const pageSet = { ...pages, info: ['exit', 'inspect'] };
+  const { run, dir, setScene, host } = await setup(t, { pageSet, distinctImages: true });
+  setScene('prefs');
+  await run({ startScene: 'prefs', maxDepth: 1 }, 'first');
+  const capture = host.capture.bind(host);
+  host.capture = () => {
+    const frame = capture();
+    if (frame.raw.controls[0].id === 'exit') frame.raw.controls[0].rect.x += 4;
+    return frame;
+  };
+  await run({ startScene: 'prefs', maxDepth: 1 }, 'second');
+  const history = await loadSessionHistory([join(dir, 'first'), join(dir, 'second')]);
+  assert.equal(history.report.counts.conflicts, 0);
+  const plan = planSessionHistory(history);
+  assert.equal(plan.inspect.filter(i => i.reason === 'CONFLICTING_LAYOUT_OUTCOMES').length, 2);
+  assert.ok(!plan.paths.some(p => p.control === 'details'));
+  assert.ok(plan.goals.filter(g => g.control === 'inspect').every(g => g.reason === 'NO_PATH'));
 });
 
 test('queue ranks only approved live offers; nested branches return before siblings', async t => {
