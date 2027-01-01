@@ -26,6 +26,8 @@ export function createMarkedSession(host, scope, adapter, routes, { onOffers } =
     const { graph, snapshot, image, crop } = frame;
     const source = graph?.snapshots?.find(s => s.id === snapshot);
     if (!source || source.scene !== view.scene || graph.source?.status === 'BLOCKED') return blocked('FRAME_MISMATCH');
+    if (source.status !== 'CAPTURED' || !graph.scenes.some(s => s.id === source.scene && s.basis === 'OBSERVED') ||
+        source.truncated || (source.panel && source.panel.status !== 'PASS')) return blocked('INCOMPLETE_FRAME');
     if (!(image instanceof Uint8Array)) return blocked('MISSING_IMAGE');
     const { plan, preview } = await renderMarks(graph, snapshot, Buffer.from(image), crop);
     if (!preview) return blocked('NO_MARKS');
@@ -41,8 +43,6 @@ export function createMarkedSession(host, scope, adapter, routes, { onOffers } =
     }
     if (!actions.size) return { ...blocked('NO_AUTHORIZED_MARKS'), preview };
     if (onOffers) {
-      if (source.status !== 'CAPTURED' || !graph.scenes.some(s => s.id === source.scene && s.basis === 'OBSERVED') ||
-          source.truncated || (source.panel && source.panel.status !== 'PASS')) return blocked('INCOMPLETE_FRAME');
       onOffers([...actions].map(([number, action]) => {
         const route = action.op === 'back' ? view.back : view.options.find(o => o.target === action.target);
         return { number, op: action.op, target: route.target, expected: route.expected };

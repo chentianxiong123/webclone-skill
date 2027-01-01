@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { assertUiGraph } from '../../contracts/ui-graph.mjs';
+import { assertUiGraph, controlStates } from '../../contracts/ui-graph.mjs';
 import { digest } from '../materials/model.mjs';
 import { changes, readFrame } from '../recognition/changes.mjs';
 import { placeMarks } from '../recognition/marks.mjs';
@@ -20,9 +20,13 @@ function sample({ graph, snapshot, image, crop }) {
       !graph.scenes.some(s => s.id === frame.scene && s.basis === 'OBSERVED')) throw new Error('Incomplete frame');
   const kinds = new Map(graph.components.map(c => [c.id, c.kind]));
   const controls = frame.observations
-    .map(({ id, rect, visible, disabled, basis, match, count }) => ({ id, kind: kinds.get(id), visible, disabled, basis, match,
-      ...(count !== undefined && { count: Number.isSafeInteger(count) ? count : null }),
-      rect: rect && { x: rect.x, y: rect.y, width: rect.width, height: rect.height } }));
+    .map(row => {
+      const { id, rect, visible, basis, match, count } = row;
+      return { id, kind: kinds.get(id), visible, basis, match,
+        ...Object.fromEntries(controlStates.filter(k => row[k] !== undefined).map(k => [k, row[k]])),
+        ...(count !== undefined && { count: Number.isSafeInteger(count) ? count : null }),
+        rect: rect && { x: rect.x, y: rect.y, width: rect.width, height: rect.height } };
+    });
   const { origin, unit, width, height, pixelScale } = frame.space;
   const bytes = Buffer.from(image);
   return { bytes, data: { platform: graph.source.platform, scene: frame.scene,

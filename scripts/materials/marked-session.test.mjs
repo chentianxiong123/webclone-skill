@@ -17,11 +17,12 @@ import { adapter, routes, observe, select, makeGraph } from '../ui/marked-fixtur
 const scope = { runtime: 'fixture', processInstance: 'launch-1', windowInstance: 'page-1' };
 
 // Only this fixture owns all mutations, including an event-time revision guard.
-const html = '<button id="open">Open</button><button id="other">Other</button>' +
+const html = '<button id="open" aria-pressed="false" aria-checked="false" aria-selected="false" aria-expanded="false">Open</button><button id="other">Other</button>' +
   '<script>window.version=1; window.clicks=[]; document.addEventListener("click", e => {' +
   'const b=e.target; if (!e.isTrusted || window.armed !== String(version)+":"+b.id) return;' +
   'window.armed=null; clicks.push(b.id); version++; const first=document.querySelector("button");' +
   'first.id=first.id==="open"?"close":"open"; first.textContent=first.id;' +
+  'for (const k of ["pressed","checked","selected","expanded"]) first.setAttribute("aria-"+k,String(first.id==="close"));' +
   '});</script>';
 
 test('Chromium: numbered screenshot to trusted click, verified return and rejected stale selections', async t => {
@@ -35,6 +36,8 @@ test('Chromium: numbered screenshot to trusted click, verified return and reject
       const data = await page.evaluate(() => ({ revision: String(window.version), raw: {
         space: { origin: 'viewport', unit: 'css-px', width: innerWidth, height: innerHeight, pixelScale: devicePixelRatio },
         controls: [...document.querySelectorAll('button')].map(b => ({ id: b.id, count: 1,
+          ...Object.fromEntries(['pressed', 'checked', 'selected', 'expanded'].filter(k => b.hasAttribute('aria-' + k))
+            .map(k => [k, b.getAttribute('aria-' + k) === 'true'])),
           visible: b.checkVisibility(), disabled: b.disabled, rect: b.getBoundingClientRect().toJSON() })),
       } }));
       return { ...data, scope: current };
@@ -70,6 +73,10 @@ test('Chromium: numbered screenshot to trusted click, verified return and reject
     adjust = frame => Object.assign(frame.observations[0], patch);
     assert.equal((await send(observe)).reason, 'NO_AUTHORIZED_MARKS');
   }
+  for (const patch of [{ status: 'PARTIAL' }, { truncated: true }, { panel: { status: 'FAIL' } }]) {
+    adjust = frame => Object.assign(frame, patch);
+    assert.equal((await send(observe)).reason, 'INCOMPLETE_FRAME');
+  }
   adjust = frame => { frame.scene = 'wrong'; };
   assert.equal((await send(observe)).reason, 'FRAME_MISMATCH');
   adjust = () => {};
@@ -95,6 +102,10 @@ test('Chromium: numbered screenshot to trusted click, verified return and reject
   assert.deepEqual(frontier.queue.map(item => [item.scene, item.control, item.samples.length]),
     [['home', 'other', 2], ['panel', 'other', 2]]);
   assert.equal(graph.snapshots.length, 4);
+  for (const state of ['pressed', 'checked', 'selected', 'expanded']) {
+    assert.deepEqual(graph.snapshots.map(f => f.observations[0][state]), [false, true, true, false]);
+    assert.ok(graph.snapshots.every(f => !Object.hasOwn(f.observations[1], state)));
+  }
   assert.deepEqual(discoverScenes(graph).candidates.map(g => g.frames), [['f0', 'f3'], ['f1', 'f2']]);
   assert.deepEqual(map.edges.map(e => [e.from, e.to]), [['home','panel'], ['panel','home']]);
   assert.deepEqual(report.transitions.map(t => t.pixels.status), ['CHANGED','CHANGED']);

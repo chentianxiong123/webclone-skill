@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeGraph } from './marked-fixture.mjs';
-import { discoverScenes } from './scene-discover.mjs';
+import { discoverScenes, matchesRecordedLayout } from './scene-discover.mjs';
+import { historyLayoutKey } from './session-history.mjs';
 
 function recording() {
   const g = makeGraph({ raw: { space: { origin: 'window', unit: 'pt', width: 100, height: 100 },
@@ -76,4 +77,28 @@ test('observed scene boundaries survive identical geometry; declarations are not
     g.scenes.push({ id: f.id, label: f.id, evidence: ['capture'], basis: f.id === 'c' ? 'DECLARED' : 'OBSERVED' });
   }
   assert.deepEqual(discoverScenes(g).candidates.map(c => c.scene), ['a', 'b', null]);
+});
+
+test('live matching and history identities distinguish control states even with identical layout', () => {
+  const live = makeGraph({ raw: { space: { origin: 'window', unit: 'pt', width: 100, height: 100 },
+    controls: [0, 1].map(i => ({ id: 'b' + i, visible: true, disabled: false,
+      checked: false, selected: false, expanded: false, pressed: false,
+      rect: { x: 10 + 40 * i, y: 10, width: 30, height: 20 } })) }, revision: 'live' });
+  const old = structuredClone(live), before = old.snapshots[0], current = live.snapshots[0];
+  old.source.adapter = 'marked-session';
+  for (const c of old.components) c.id = before.id + ':' + c.id;
+  for (const row of before.observations) row.id = before.id + ':' + row.id;
+  assert.equal(matchesRecordedLayout(old, before, live, current), true);
+  const originalKey = historyLayoutKey(old, before);
+  for (const state of ['disabled', 'checked', 'selected', 'expanded', 'pressed']) {
+    current.observations[0][state] = true;
+    assert.equal(matchesRecordedLayout(old, before, live, current), false, state);
+    current.observations[0][state] = false;
+    before.observations[0][state] = true;
+    assert.notEqual(historyLayoutKey(old, before), originalKey, state);
+    before.observations[0][state] = false;
+    delete current.observations[0][state];
+    assert.equal(matchesRecordedLayout(old, before, live, current), false, 'unknown ' + state);
+    current.observations[0][state] = false;
+  }
 });

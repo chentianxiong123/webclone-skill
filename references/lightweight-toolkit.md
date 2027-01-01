@@ -148,6 +148,10 @@ const run = await exploreRecorded(host, scope, adapter, routes, newDirectory, {
 
 每次重新观察。先按历史队列排序，没命中的按画面编号排序。choose 可替换成宿主自己的视觉选择器，收到场景 ID、带编号的 PNG 和候选编号列表，不接收票据，不能添加候选。默认不调用模型、不上传截图。图片里也可能有禁用或未批准的编号，以 numbers 为准。选择越界、版本改变、切窗、无法返回或检查失败时停止，不重发、不盲退。出错后先核对当前窗口。
 
+所有编号会话在提供点击选项前均要求完整 CAPTURED 帧和 OBSERVED 场景；截断帧、PARTIAL 帧、面板检查失败时返回 INCOMPLETE_FRAME，无需额外启用 onOffers。
+
+新录制保留适配器明确提供的 disabled、checked、selected、expanded、pressed 布尔状态。未知字段保持缺失，不猜成 false。session-check 从原始帧数据重建这些状态；像素未变化也可以保留结构化状态变化。定向探索匹配历史布局时逐项核对状态，状态不同或由已知变未知时停止。旧包仍按已有字段复验，但不能补回当时未采集的状态；旧包缺少状态而现场提供了状态时也需重新确认。
+
 按场景和目标去重，深度优先，先返回再探同级分支。maxSteps 为 2 至 200（含返回），maxDepth 为 1 至 100。预算不足时不再深入。EXHAUSTED 仅表示当前可用的授权选项已遍历；LIMIT 表示达到预算；STOPPED 表示需要核对。未授权控件仍由 frontier.json 单独列出，旧队列只是优先级，不会跳过本轮验证。
 
 previousSession 与 frontier 的区别：frontier 只排序，previousSession 限定探索范围。传入同一应用、同一适配器的完整编号会话目录，输出必须另选新目录。先复验旧包并重算 scene-plan，再按当前宿主 routes 筛选有来回证据的路径和获准目标。新分支需要宿主独立批准，旧包不能代替批准。现场重新匹配平台、场景、坐标单位、控件身份和归一化布局；返回使用当前会话实际栈，不发送旧编号。

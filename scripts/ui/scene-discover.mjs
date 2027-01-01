@@ -45,7 +45,8 @@ export function matchesRecordedLayout(graph, frame, live, snapshot) {
   const old = slots(graph, frame), current = slots(live, snapshot);
   if (old.size < 2 || old.size !== current.size || current.size !== snapshot.observations.length) return false;
   const pairs = pairSlots(old, current);
-  return pairs.size === old.size && [...pairs].every(([a, b]) => a.row.id === frame.id + ':' + b.row.id && b.row.visible === true);
+  return pairs.size === old.size && [...pairs].every(([a, b]) => a.row.id === frame.id + ':' + b.row.id &&
+    b.row.visible === true && controlStates.every(k => a.row[k] === b.row[k]));
 }
 
 function compare(a, b) {
