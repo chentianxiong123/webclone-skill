@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, readFile, writeFile, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
@@ -8,6 +8,7 @@ import { exploreRecorded } from './explore-recorded.mjs';
 import { loadSessionHistory } from './session-history.mjs';
 import { planSessionHistory } from './history-plan.mjs';
 import { checkExploration } from './exploration-check.mjs';
+import { verifiedSession } from './recorded-session.mjs';
 import { makeGraph, adapter } from './marked-fixture.mjs';
 
 const routes = [
@@ -17,6 +18,7 @@ const routes = [
 ];
 const pages = { home: ['open', 'settings', 'other'], panel: ['close'], prefs: ['return', 'details'], info: ['exit'] };
 const scope = { runtime: 'test', processInstance: 'p', windowInstance: 'w' };
+const identity = { application: 'test-workbench', version: '1', adapter: adapter.id, adapterVersion: '1' };
 const driver = { ...adapter, inspect: controls => ({ controls,
   scene: Object.keys(pages).find(k => pages[k][0] === controls[0].id) }) };
 
@@ -59,7 +61,7 @@ async function setup(t, { pageSet = pages, distinctImages = false } = {}) {
     const localDriver = { ...driver, inspect: controls => ({ controls,
       scene: Object.keys(pageSet).find(k => pageSet[k][0] === controls[0].id) }) };
     return exploreRecorded(host, scope, localDriver, policy, join(dir, name), {
-      allowActions: true, startScene: 'home', ...options,
+      allowActions: true, startScene: 'home', identity, ...options,
     });
   };
   return { run, clicks, host, dir, previousSession: join(dir, 'session'), invalidate: () => revision++,
@@ -283,4 +285,74 @@ test('interrupted nested trace keeps an open return stack and cannot claim exhau
   summary.reason = 'LIVE_OFFERS_ONLY';
   await writeFile(file, JSON.stringify(summary));
   await assert.rejects(checkExploration(previousSession), /exhaustion/);
+});
+
+test('identical layouts from different declared applications or versions never merge', async t => {
+  const { run, previousSession, dir } = await setup(t);
+  await run({ maxDepth: 1 });
+  const first = await verifiedSession(previousSession);
+  assert.deepEqual(first.graph.source.recordingIdentity, identity);
+  for (const field of ['application', 'version', 'adapterVersion']) {
+    await run({ maxDepth: 1, identity: { ...identity, [field]: 'different' } }, field);
+    await assert.rejects(loadSessionHistory([previousSession, join(dir, field)]), /Incompatible recording/);
+  }
+  const { report } = await loadSessionHistory([previousSession, previousSession]);
+  assert.equal(report.runs.length, 1);
+  assert.deepEqual(report.identity, identity);
+  assert.equal(report.identityBasis, 'DECLARED');
+});
+
+test('live identity mismatch or missing identity stops before capture, clicks or output creation', async t => {
+  const { run, previousSession, host, clicks, dir } = await setup(t);
+  await run({ maxDepth: 1 });
+  clicks.length = 0;
+  host.capture = () => { throw new Error('Unexpected live capture'); };
+  await assert.rejects(run({ previousSession, identity: { ...identity, version: '2' } }, 'changed'), /Live recording identity mismatch/);
+  await assert.rejects(run({ previousSession, identity: undefined }, 'missing'), /Expected recording identity/);
+  await assert.rejects(run({ identity: { ...identity, adapter: 'foreign' } }, 'adapter'), /adapter identity mismatch/);
+  for (const name of ['changed', 'missing', 'adapter']) await assert.rejects(access(join(dir, name)), { code: 'ENOENT' });
+  assert.deepEqual(clicks, []);
+});
+
+test('legacy recordings remain independently replayable but cannot enter automatic history', async t => {
+  const { run, previousSession, dir } = await setup(t);
+  await run({ maxDepth: 1, identity: undefined });
+  assert.equal((await verifiedSession(previousSession)).graph.source.recordingIdentity, undefined);
+  assert.equal((await checkExploration(previousSession)).status, 'PASS');
+  await assert.rejects(loadSessionHistory([previousSession]), /Expected recording identity/);
+  await run({ maxDepth: 1 }, 'identified');
+  await assert.rejects(loadSessionHistory([join(dir, 'identified'), previousSession]), /Expected recording identity/);
+});
+
+test('invalid declarations fail before recording starts and changed saved identity fails replay', async t => {
+  const { run, previousSession, clicks } = await setup(t);
+  for (const invalid of [null, {}, { ...identity, version: '' }, { ...identity, application: ' app' },
+    { ...identity, adapterVersion: 1 }, { ...identity, token: 'not-allowed' }]) {
+    await assert.rejects(run({ identity: invalid }), /Expected recording identity/);
+  }
+  assert.deepEqual(clicks, []);
+  await run({ maxDepth: 1 });
+  const file = join(previousSession, 'session.json');
+  const session = JSON.parse(await readFile(file, 'utf8'));
+  session.identity.version = 'changed';
+  await writeFile(file, JSON.stringify(session));
+  await assert.rejects(verifiedSession(previousSession), /Replay mismatch: graph/);
+});
+
+test('different adapter IDs and platforms cannot merge even with the same scene and control IDs', async t => {
+  const { run, host, previousSession, dir } = await setup(t);
+  await run({ maxDepth: 1 });
+  const foreign = { ...driver, id: 'another-adapter' };
+  const other = join(dir, 'other-adapter');
+  await exploreRecorded(host, scope, foreign, routes, other, { allowActions: true, startScene: 'home', maxDepth: 1,
+    identity: { ...identity, adapter: foreign.id } });
+  await assert.rejects(loadSessionHistory([previousSession, other]), /Incompatible recording/);
+  const captureMarked = host.captureMarked.bind(host);
+  host.captureMarked = () => {
+    const frame = captureMarked();
+    frame.graph.source.platform = 'macos';
+    return frame;
+  };
+  await run({ maxDepth: 1 }, 'macos');
+  await assert.rejects(loadSessionHistory([previousSession, join(dir, 'macos')]), /Incompatible recording/);
 });

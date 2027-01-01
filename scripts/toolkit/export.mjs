@@ -19,6 +19,7 @@ const files = [...new Set([
   ...['browser', 'bundle', 'model', 'regional-input', 'ui-graph'].map((name) => 'scripts/materials/' + name + '.mjs'),
   'contracts/ui-graph.mjs', 'scripts/ui/scene-map.mjs', 'scripts/ui/control-tracks.mjs', 'scripts/ui/layout-rules.mjs',
   'scripts/ui/explore-recorded.mjs',
+  'scripts/ui/recording-identity.mjs',
   'scripts/ui/snapshot-session.mjs', 'scripts/ui/marked-session.mjs',
   'scripts/materials/session.mjs', 'scripts/ui/session.mjs', 'scripts/ui/scenario.mjs',
   'scripts/ui/explore.mjs', 'scripts/ui/driver-capabilities.mjs', 'scripts/ui/hit-evidence.mjs',

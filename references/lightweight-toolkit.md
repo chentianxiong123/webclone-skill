@@ -64,7 +64,8 @@ Chromium 验证运行 pnpm test:marks，默认使用临时目录。其他宿主�
 
 ~~~js
 import { createRecordedSession } from './scripts/ui/recorded-session.mjs';
-const send = await createRecordedSession(host, scope, adapter, routes, output);
+const identity = { application: 'my-editor', version: '1.0.0', adapter: adapter.id, adapterVersion: '1' };
+const send = await createRecordedSession(host, scope, adapter, routes, output, { identity });
 // 使用原有 observe / select 协议。至少一次成功点击后结束记录：
 const { graph, map, report } = await send.finish();
 ~~~
@@ -72,6 +73,10 @@ const { graph, map, report } = await send.finish();
 要求 captureMarked 返回同窗同步原图和完整 CAPTURED 观察帧，场景为 OBSERVED，不支持裁剪图。只保存通过宿主条件派发和目标场景检查的操作，最多 200 步。每步单独留存前后两帧，不合并连续重复帧。session.json 是成功步骤，graph.json、map.json、report.json 分别为 UI Graph、场景图和像素差分。失败步骤另查 send.evidence()。不保存票据和原始驱动数据；截图和控件 ID 仍可能包含隐私。若 recorded 为 false，点击已经完成但记录失败，会话关闭，不可重试。未完成目录可能有部分截图。
 
 session-check 只用本地文件重算，MATCH 不等同业务验收或因果证明。它不会连接 Codex 或监听系统点击。不能加载宿主模块时仍使用 ax-series 和 ax-events 交接。
+
+identity 为宿主声明的兼容范围，含 application、version、adapter、adapterVersion 四个非空字符串（各不超过 200 字符，无首尾空白，不接受额外字段）。adapter 必须等于实际 adapter.id。使用稳定应用标识，不使用 PID、窗口 ID、临时 URL 或凭证；应用或适配规则不兼容时更换相应版本。录制开始时复制声明，写入 session.json，并在复算的 graph.source.recordingIdentity 中保留，因此修改原始声明却不更新图会导致复验不一致。该信息为 DECLARED，不是操作系统或服务端认证的应用身份，也不能识别账号、租户或业务环境变化，宿主仍须隔离这些范围。
+
+省略 identity 的单次录制及旧包仍可使用 session-check / exploration-check（后者要求带配置的探索摘要），但禁止参与 session-history、history-plan 或 previousSession(s)。不能根据旧截图猜身份并补写；需要宿主明确身份后重新录制。
 
 ## 从录制生成待探索队列
 
@@ -140,6 +145,7 @@ node clone.mjs scene-plan ax-events /tmp/calc-linked-01
 import { exploreRecorded } from './scripts/ui/explore-recorded.mjs';
 const run = await exploreRecorded(host, scope, adapter, routes, newDirectory, {
   allowActions: true, startScene: 'home', maxSteps: 12, maxDepth: 3,
+  identity: { application: 'my-editor', version: '1.0.0', adapter: adapter.id, adapterVersion: '1' },
   frontier: previousFrontier, // 可选，使用上轮 frontier.json 的解析结果
   // previousSession: '/tmp/marked-auto/auto', // 可选，仅补查上一轮的待查目标
   choose: async ({ scene, preview, numbers }) => numbers[0], // 可选，返回一个当前编号
@@ -161,6 +167,7 @@ previousSession 与 frontier 的区别：frontier 只排序，previousSession �
 ~~~js
 const run = await exploreRecorded(host, scope, adapter, routes, newDirectory, {
   allowActions: true, startScene: 'home',
+  identity: { application: 'my-editor', version: '1.0.0', adapter: adapter.id, adapterVersion: '1' },
   previousSessions: ['/tmp/round-1', '/tmp/round-2'],
 });
 ~~~
@@ -173,7 +180,7 @@ previousSessions 和 previousSession 二选一。列表按从旧到新排序，�
 node clone.mjs session-history /tmp/round-1 /tmp/round-2
 ~~~
 
-仅用于宿主确认属于同一应用、同一适配器和同一业务版本的记录集合。当前录制格式没有保存应用身份或版本，工具无法自动确认这一点。合并键包含平台、场景、坐标单位、控件身份、角色、已知状态与完整归一化布局，位置精度为窗口的万分之一。布局变化会另计，不以近似匹配消除待查项。
+仅合并四项 identity 声明与平台完全一致的记录集合。缺身份、应用/版本/适配器/适配器版本不同、平台不同均在去重前报错，不会静默跳过；即使只有一个历史包也必须有身份。累计报告与跨轮规划保留 identity、identityBasis: DECLARED 和 platform。续跑还需显式提供同一 identity，与历史不一致时不创建输出目录、不观察或点击现场。宿主须如实维护声明，工具不会自行检测安装版本。合并键包含 identity、平台、场景、坐标单位、控件身份、角色、已知状态与完整归一化布局，位置精度为窗口的万分之一。布局变化会另计，不以近似匹配消除待查项。
 
 报告列出 PENDING、COVERED、CONFLICT 和 excludedSamples，每个样本保留 run、frame、component。run 索引 runs 中去重后的图摘要。至少两个控件且整帧均可匹配才参与累计；隐藏、未知状态、截断和单控件布局的样本单列排除。COVERED 代表控件有检查通过的历史操作，不代表所有输入状态和分支都覆盖。相同键出现不同预期去向时列 CONFLICT，定向探索排除经过该控件的去程与回程。
 

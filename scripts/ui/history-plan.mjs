@@ -48,7 +48,8 @@ export function planSessionHistory({ recordings, report }, { allowForward = () =
   });
   goals.sort((a, b) => Number(!!a.reason) - Number(!!b.reason) ||
     (a.approach?.length ?? Infinity) - (b.approach?.length ?? Infinity));
-  return { schemaVersion: 1, mode: 'REVIEW_ONLY', causality: 'UNPROVEN', runs: report.runs, counts: report.counts,
+  return { schemaVersion: 1, mode: 'REVIEW_ONLY', causality: 'UNPROVEN',
+    identity: report.identity, identityBasis: report.identityBasis, platform: report.platform, runs: report.runs, counts: report.counts,
     lastObserved: { run, frame: last.id, scene: last.scene, layout: start }, inspect, paths, goals };
 }
 

@@ -16,6 +16,7 @@ import { createRecordedSession, main as check } from '../ui/recorded-session.mjs
 import { adapter, routes, observe, select, makeGraph } from '../ui/marked-fixture.mjs';
 
 const scope = { runtime: 'fixture', processInstance: 'launch-1', windowInstance: 'page-1' };
+const identity = { application: 'marked-browser-fixture', version: '1', adapter: adapter.id, adapterVersion: '1' };
 
 // Only this fixture owns all mutations, including an event-time revision guard.
 const html = '<button id="open" aria-pressed="false" aria-checked="false" aria-selected="false" aria-expanded="false">Open</button><button id="other">Other</button>' +
@@ -61,7 +62,7 @@ test('Chromium: numbered screenshot to trusted click, verified return and reject
   const root = await mkdtemp(join(tmpdir(), 'recorded-web-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const out = join(root, 'session');
-  const send = await createRecordedSession(host, scope, adapter, routes, out);
+  const send = await createRecordedSession(host, scope, adapter, routes, out, { identity });
   const old = await send(observe);
   assert.deepEqual(old.numbers, [1], JSON.stringify(old.reason));
   assert.ok(old.preview.length > 500);
@@ -114,7 +115,7 @@ test('Chromium: numbered screenshot to trusted click, verified return and reject
   assert.equal((await send(observe)).reason, 'RECORDING_CLOSED');
   const auto = join(root, 'auto');
   const run = await exploreRecorded(host, scope, adapter, routes, auto, {
-    allowActions: true, startScene: 'home', frontier,
+    allowActions: true, startScene: 'home', frontier, identity,
     choose({ preview, numbers }) {
       assert.ok(preview.length > 500);
       assert.deepEqual(numbers, [1]);
@@ -137,7 +138,7 @@ test('Chromium: numbered screenshot to trusted click, verified return and reject
   const plan = planReview(review);
   assert.deepEqual(plan.goals.map(g => [g.scene, g.approach, g.returnPath]), [['home', [], []], ['panel', [0], [2]]]);
   assert.deepEqual(plan.paths.map(p => p.control), ['open', 'close']);
-  const focus = { allowActions: true, startScene: 'home', previousSession: auto };
+  const focus = { allowActions: true, startScene: 'home', previousSession: auto, identity };
   const skipped = await exploreRecorded(host, scope, adapter, routes, join(root, 'skip'), focus);
   assert.equal(skipped.reason, 'NO_APPROVED_GOALS');
   const expanded = [...routes, { ...routes[0], target: 'other' }];
@@ -149,8 +150,11 @@ test('Chromium: numbered screenshot to trusted click, verified return and reject
   const history = await loadSessionHistory(previousSessions);
   assert.deepEqual(history.report.counts, { pending: 1, covered: 3, conflicts: 0, excludedSamples: 0 });
   const third = await exploreRecorded(host, scope, adapter, expanded, join(root, 'third'),
-    { allowActions: true, startScene: 'home', previousSessions });
+    { allowActions: true, startScene: 'home', previousSessions, identity });
   assert.equal(third.reason, 'NO_APPROVED_GOALS');
+  assert.equal(await page.evaluate(() => window.clicks.length), 6);
+  await assert.rejects(exploreRecorded(host, scope, adapter, expanded, join(root, 'wrong-version'),
+    { ...focus, identity: { ...identity, version: '2' } }), /Live recording identity mismatch/);
   assert.equal(await page.evaluate(() => window.clicks.length), 6);
   await writeFile(join(out, 'frontier.json'), '{}');
   await assert.rejects(reviewRecording('session', out), /Replay mismatch: frontier/);
@@ -161,11 +165,11 @@ test('Chromium: numbered screenshot to trusted click, verified return and reject
   await writeFile(join(out, 'f1.png'), 'broken');
   await assert.rejects(check([out]), /Frame mismatch/);
   const depart = join(root, 'depart'), arrive = join(root, 'arrive');
-  const firstLeg = await createRecordedSession(host, scope, adapter, routes, depart);
+  const firstLeg = await createRecordedSession(host, scope, adapter, routes, depart, { identity });
   assert.equal((await firstLeg(select(await firstLeg(observe)))).status, 'PASS');
   await firstLeg.finish();
   const reverse = [{ from: 'panel', target: 'close', to: 'home', back: 'open' }];
-  const secondLeg = await createRecordedSession(host, scope, adapter, reverse, arrive);
+  const secondLeg = await createRecordedSession(host, scope, adapter, reverse, arrive, { identity });
   assert.equal((await secondLeg(select(await secondLeg(observe)))).status, 'PASS');
   await secondLeg.finish();
   const joined = planSessionHistory(await loadSessionHistory([depart, arrive]));

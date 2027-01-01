@@ -8,6 +8,7 @@ import { placeMarks } from '../recognition/marks.mjs';
 import { createMarkedSession } from './marked-session.mjs';
 import { sceneMap } from './scene-map.mjs';
 import { reviewFrontier } from './frontier.mjs';
+import { recordingIdentity } from './recording-identity.mjs';
 
 const save = (root, name, data) => writeFile(join(root, name), JSON.stringify(data, null, 2), { flag: 'wx' });
 const load = async (root, name) => JSON.parse(await readFile(join(root, name), 'utf8'));
@@ -34,11 +35,12 @@ function sample({ graph, snapshot, image, crop }) {
 }
 
 async function rebuild(root) {
-  const { schemaVersion, steps, frontier } = await load(root, 'session.json');
+  const { schemaVersion, steps, frontier, identity } = await load(root, 'session.json');
   if (schemaVersion !== 1 || (frontier !== undefined && frontier !== 1) ||
       !Array.isArray(steps) || !steps.length || steps.length > 200) throw new Error('Invalid session');
   const graph = { schemaVersion: 1, side: 'target', source: { adapter: 'marked-session', status: 'PARTIAL' },
     evidence: [], scenes: [], components: [], snapshots: [], actions: [], assertions: [], relations: [] };
+  if (identity !== undefined) graph.source.recordingIdentity = recordingIdentity(identity);
   const transitions = [];
   for (const [i, entry] of steps.entries()) {
     const { from, to, target, expected, execution, status, sequence } = entry;
@@ -86,6 +88,8 @@ async function rebuild(root) {
 }
 
 export async function createRecordedSession(host, scope, adapter, routes, root, options) {
+  const identity = options?.identity === undefined ? undefined : recordingIdentity(options.identity);
+  if (identity && identity.adapter !== adapter.id) throw new Error('Recording adapter identity mismatch');
   let observed, before, after, sent = false, busy = false, closed = false;
   const steps = [];
   const session = createMarkedSession({
@@ -145,7 +149,7 @@ export async function createRecordedSession(host, scope, adapter, routes, root, 
   send.finish = async () => {
     if (busy || closed || !steps.length) throw new Error('No open recording with completed steps');
     closed = true;
-    await save(root, 'session.json', { schemaVersion: 1, frontier: 1, steps });
+    await save(root, 'session.json', { schemaVersion: 1, frontier: 1, ...(identity && { identity }), steps });
     const result = await rebuild(root);
     for (const [name, value] of Object.entries(result)) await save(root, name + '.json', value);
     return result;

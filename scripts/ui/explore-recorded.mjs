@@ -5,9 +5,12 @@ import { loadSessionHistory } from './session-history.mjs';
 import { planSessionHistory } from './history-plan.mjs';
 import { matchesRecordedLayout } from './scene-discover.mjs';
 import { digest } from '../materials/model.mjs';
+import { recordingIdentity } from './recording-identity.mjs';
 
-async function focusFrom(dirs, startScene, routes) {
+async function focusFrom(dirs, startScene, routes, identity) {
+  const declared = recordingIdentity(identity);
   const { recordings, report } = await loadSessionHistory(dirs);
+  if (digest(declared) !== digest(report.identity)) throw new Error('Live recording identity mismatch');
   const approved = p => routes.some(r => r.from === p.scene && r.target === p.control && r.to === p.expectedScene);
   const plan = planSessionHistory({ recordings, report }, { allowForward: approved });
   if (plan.lastObserved.scene !== startScene || !plan.lastObserved.layout) throw new Error('Unconfirmed historical start');
@@ -25,7 +28,7 @@ async function focusFrom(dirs, startScene, routes) {
 
 // Host-only: previous queues and visual reviewers may rank live offers, never add routes.
 export async function exploreRecorded(host, scope, adapter, routes, root, {
-  allowActions = false, startScene, maxSteps = 12, maxDepth = 3, frontier, choose, previousSession, previousSessions,
+  allowActions = false, startScene, maxSteps = 12, maxDepth = 3, frontier, choose, previousSession, previousSessions, identity,
 } = {}) {
   if (allowActions !== true || typeof startScene !== 'string' || !startScene.trim() ||
       !Number.isInteger(maxSteps) || maxSteps < 2 || maxSteps > 200 ||
@@ -35,15 +38,17 @@ export async function exploreRecorded(host, scope, adapter, routes, root, {
     throw new Error('Expected a review frontier');
   }
   if (previousSession !== undefined && previousSessions !== undefined) throw new Error('Use previousSession or previousSessions');
+  if (identity !== undefined) identity = recordingIdentity(identity);
+  if (identity && identity.adapter !== adapter.id) throw new Error('Recording adapter identity mismatch');
   const directories = previousSessions ?? (previousSession === undefined ? undefined : [previousSession]);
-  const focus = directories === undefined ? null : await focusFrom(directories, startScene, routes);
+  const focus = directories === undefined ? null : await focusFrom(directories, startScene, routes, identity);
   const key = (scene, control) => JSON.stringify([scene, control]);
   const priority = new Map((frontier?.queue ?? []).map((item, i) => [key(item.scene, item.control), i]));
   const rank = target => priority.get(key(current, target)) ?? Infinity;
   const stack = [], visited = new Set(), steps = [];
   let current = startScene, offers, limit;
   let focusError;
-  const send = await createRecordedSession(host, scope, adapter, routes, root, { onOffers(rows, live, snapshot) {
+  const send = await createRecordedSession(host, scope, adapter, routes, root, { identity, onOffers(rows, live, snapshot) {
     offers = rows;
     if (!focus) return;
     const wanted = focus.goals.filter(path => path.length > stack.length && stack.every((s, i) => path[i].control === s.target))

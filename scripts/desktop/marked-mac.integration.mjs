@@ -82,13 +82,14 @@ test((external ? 'AXPress' : 'AppKit') + ': same-title windows, stale focus and 
       return (await request('click', { scope: binding, revision, id })).sent;
     },
   };
+  const identity = { application: 'marked-macos-fixture', version: '1', adapter: adapter.id, adapterVersion: '1' };
   const create = output ? createRecordedSession : createMarkedSession;
   const send = await create({
     ...host,
     async clickIfCurrent(...args) {
       return host.clickIfCurrent(...args, switchBeforeDispatch);
     },
-  }, scope, adapter, routes, output && join(output, 'recording'));
+  }, scope, adapter, routes, output && join(output, 'recording'), { identity });
   async function restoreFocus() {
     await request('focusA');
     // The WindowServer hit target can lag behind AppKit's key-window notification.
@@ -143,7 +144,7 @@ test((external ? 'AXPress' : 'AppKit') + ': same-title windows, stale focus and 
     assert.equal(await check([join(output, 'recording')]), 0);
     const auto = join(output, 'auto');
     const run = await exploreRecorded(host, scope, adapter, routes, auto, {
-      allowActions: true, startScene: 'home', frontier,
+      allowActions: true, startScene: 'home', frontier, identity,
     });
     assert.equal(run.status, 'EXHAUSTED', run.reason);
     assert.deepEqual(run.review, frontier.counts);

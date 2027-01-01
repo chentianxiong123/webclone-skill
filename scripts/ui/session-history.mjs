@@ -2,6 +2,7 @@ import { controlStates } from '../../contracts/ui-graph.mjs';
 import { digest } from '../materials/model.mjs';
 import { verifiedSession } from './recorded-session.mjs';
 import { reviewFrontier } from './frontier.mjs';
+import { recordingIdentity } from './recording-identity.mjs';
 
 // Session-local prefixes are removed only for this adapter. Unknown layouts never merge.
 export function historyLayoutKey(graph, frame) {
@@ -22,7 +23,7 @@ export function historyLayoutKey(graph, frame) {
   }
   if (rows.length < 2) return null;
   rows.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
-  return digest([graph.source.platform ?? null, frame.scene, frame.space.origin, frame.space.unit, rows]);
+  return digest([graph.source.recordingIdentity ?? null, graph.source.platform ?? null, frame.scene, frame.space.origin, frame.space.unit, rows]);
 }
 
 export function historyKey(graph, frame, control) {
@@ -34,8 +35,15 @@ export async function loadSessionHistory(directories) {
   if (!Array.isArray(directories) || !directories.length || directories.length > 50 ||
       directories.some(d => typeof d !== 'string' || !d.trim())) throw new Error('Expected 1 to 50 session directories');
   const identities = new Map();
+  let identity, platform;
   for (const dir of directories) {
     const recording = await verifiedSession(dir), id = digest(recording.graph);
+    const declared = recordingIdentity(recording.graph.source.recordingIdentity);
+    if (identity && (digest(identity) !== digest(declared) || platform !== recording.graph.source.platform)) {
+      throw new Error('Incompatible recording identity or platform');
+    }
+    identity ??= declared;
+    platform ??= recording.graph.source.platform;
     identities.delete(id);
     identities.set(id, recording);
   }
@@ -62,7 +70,7 @@ export async function loadSessionHistory(directories) {
     }
   }
   const items = [...groups.values()].map(g => ({ ...g, status: g.outcomes.length > 1 ? 'CONFLICT' : g.outcomes.length ? 'COVERED' : 'PENDING' }));
-  return { recordings, report: { schemaVersion: 1, mode: 'REVIEW_ONLY',
+  return { recordings, report: { schemaVersion: 1, mode: 'REVIEW_ONLY', identity, identityBasis: 'DECLARED', platform,
     runs: recordings.map(r => digest(r.graph)), counts: { pending: items.filter(i => i.status === 'PENDING').length,
       covered: items.filter(i => i.status === 'COVERED').length, conflicts: items.filter(i => i.status === 'CONFLICT').length,
       excludedSamples: excluded.length }, items, excluded } };
