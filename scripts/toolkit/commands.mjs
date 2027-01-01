@@ -1,5 +1,6 @@
 // One shallow command table; no parser framework, plugins or workflow execution.
 export const commands = {
+  'session-history': { module: './scripts/ui/session-history.mjs', description: 'Recompute cumulative coverage from same-application session recordings', usage: '<oldest-directory> ... <latest-directory>', dependency: { name: 'sharp', version: '0.35.6' } },
   'scene-plan': { module: './scripts/ui/scene-plan.mjs', description: 'Draft evidence review and historical paths to pending controls offline', usage: '<session|ax-series|ax-events> <directory>', dependency: { name: 'sharp', version: '0.35.6' } },
   'scene-review': { module: './scripts/ui/scene-review.mjs', description: 'Replay a recording and review layouts, actions and pixel evidence offline', usage: '<session|ax-series|ax-events> <directory>', dependency: { name: 'sharp', version: '0.35.6' } },
   'scene-discover': { module: './scripts/ui/scene-discover.mjs', description: 'Group recorded layouts for offline review without routes', usage: '<graph.json>' },

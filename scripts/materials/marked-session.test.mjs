@@ -6,6 +6,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { planReview } from '../ui/scene-plan.mjs';
+import { loadSessionHistory } from '../ui/session-history.mjs';
 import { reviewRecording } from '../ui/scene-review.mjs';
 import { discoverScenes } from '../ui/scene-discover.mjs';
 import { exploreRecorded } from '../ui/explore-recorded.mjs';
@@ -127,6 +128,13 @@ test('Chromium: numbered screenshot to trusted click, verified return and reject
   assert.equal(follow.reason, 'PLANNED_OFFERS_ONLY');
   assert.deepEqual(await page.evaluate(() => window.clicks), ['open','close','open','close','other','close']);
   assert.equal(await check([join(root, 'follow')]), 0);
+  const previousSessions = [auto, join(root, 'follow')];
+  const history = await loadSessionHistory(previousSessions);
+  assert.deepEqual(history.report.counts, { pending: 1, covered: 3, conflicts: 0, excludedSamples: 0 });
+  const third = await exploreRecorded(host, scope, adapter, expanded, join(root, 'third'),
+    { allowActions: true, startScene: 'home', previousSessions });
+  assert.equal(third.reason, 'NO_APPROVED_GOALS');
+  assert.equal(await page.evaluate(() => window.clicks.length), 6);
   await writeFile(join(out, 'frontier.json'), '{}');
   await assert.rejects(reviewRecording('session', out), /Replay mismatch: frontier/);
   await assert.rejects(exploreRecorded(host, scope, adapter, expanded, join(root, 'invalid'),

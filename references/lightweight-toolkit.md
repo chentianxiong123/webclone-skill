@@ -152,7 +152,28 @@ const run = await exploreRecorded(host, scope, adapter, routes, newDirectory, {
 
 previousSession 与 frontier 的区别：frontier 只排序，previousSession 限定探索范围。传入同一应用、同一适配器的完整编号会话目录，输出必须另选新目录。先复验旧包并重算 scene-plan，再按当前宿主 routes 筛选有来回证据的路径和获准目标。新分支需要宿主独立批准，旧包不能代替批准。现场重新匹配平台、场景、坐标单位、控件身份和归一化布局；返回使用当前会话实际栈，不发送旧编号。
 
-无获准目标时 NO_APPROVED_GOALS；布局不符时 LAYOUT_CHANGED；有其他现场选项但缺少计划目标时 GOAL_NOT_OFFERED。均不回退到普通遍历。PLANNED_OFFERS_ONLY 仅表示本次计划内可用分支已遍历。新包的 frontier 只统计本轮，不是多轮累计覆盖率；不要交替用两份单轮队列无限重跑。
+无获准目标时 NO_APPROVED_GOALS；布局不符时 LAYOUT_CHANGED；有其他现场选项但缺少计划目标时 GOAL_NOT_OFFERED。均不回退到普通遍历。PLANNED_OFFERS_ONLY 仅表示本次计划内可用分支已遍历。新包的 frontier 只统计本轮。跨轮补查请显式传入完整历史列表：
+
+~~~js
+const run = await exploreRecorded(host, scope, adapter, routes, newDirectory, {
+  allowActions: true, startScene: 'home',
+  previousSessions: ['/tmp/round-1', '/tmp/round-2'],
+});
+~~~
+
+previousSessions 和 previousSession 二选一。列表按从旧到新排序，最多 50 项；每包重新复验，按图摘要去重。新目录不会自动追加到历史列表。下一轮需将新包加入列表，无成功步骤的目录不能加入。
+
+可单独复验并查看累计报告：
+
+~~~sh
+node clone.mjs session-history /tmp/round-1 /tmp/round-2
+~~~
+
+仅用于宿主确认属于同一应用、同一适配器和同一业务版本的记录集合。当前录制格式没有保存应用身份或版本，工具无法自动确认这一点。合并键包含平台、场景、坐标单位、控件身份、角色、已知状态与完整归一化布局，位置精度为窗口的万分之一。布局变化会另计，不以近似匹配消除待查项。
+
+报告列出 PENDING、COVERED、CONFLICT 和 excludedSamples，每个样本保留 run、frame、component。run 索引 runs 中去重后的图摘要。至少两个控件且整帧均可匹配才参与累计；隐藏、未知状态、截断和单控件布局的样本单列排除。COVERED 代表控件有检查通过的历史操作，不代表所有输入状态和分支都覆盖。相同键出现不同预期去向时列 CONFLICT，定向探索排除经过该控件的去程与回程。
+
+定向探索合并各轮的待查目标，用累计覆盖过滤已经走过的控件，summary.history 给出运行前累计数量。每个目标仍需在它所属的一轮中有完整往返路径，暂不拼接不同轮次的路线；旧轮末场景与本轮起点不一致时仅用于覆盖统计。历史缺失或布局变化仍可能留下待查项，NO_APPROVED_GOALS 不能解释为全应用完成。
 
 exploration.json 为本轮运行摘要。有成功记录并正常落盘时另产出编号会话证据包；session-check 复算图、差分、队列，不验证运行摘要。没有成功步骤时不生成空的通过报告。真实受控窗口示例：
 

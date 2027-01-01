@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { exploreRecorded } from './explore-recorded.mjs';
+import { loadSessionHistory } from './session-history.mjs';
 import { makeGraph, adapter } from './marked-fixture.mjs';
 
 const routes = [
@@ -23,6 +24,7 @@ async function setup(t) {
   const image = await sharp({ create: { width: 300, height: 120, channels: 3, background: 'white' } }).png().toBuffer();
   const dark = await sharp(image).negate().png().toBuffer();
   let scene = 'home', revision = 1;
+  let activeRoutes = routes;
   const clicks = [];
   const host = {
     capture() {
@@ -41,14 +43,17 @@ async function setup(t) {
       if (version !== String(revision)) return false;
       clicks.push(id);
       revision++;
-      scene = routes.find(r => r.target === id)?.to ?? routes.find(r => r.back === id)?.from;
+      scene = activeRoutes.find(r => r.target === id)?.to ?? activeRoutes.find(r => r.back === id)?.from;
       return true;
     },
   };
-  const run = (options, name = 'session') => exploreRecorded(host, scope, driver, routes, join(dir, name), {
-    allowActions: true, startScene: 'home', ...options,
-  });
-  return { run, clicks, host, previousSession: join(dir, 'session'), invalidate: () => revision++ };
+  const run = (options, name = 'session', policy = routes) => {
+    activeRoutes = policy;
+    return exploreRecorded(host, scope, driver, policy, join(dir, name), {
+      allowActions: true, startScene: 'home', ...options,
+    });
+  };
+  return { run, clicks, host, dir, previousSession: join(dir, 'session'), invalidate: () => revision++ };
 }
 
 const frontier = { mode: 'REVIEW_ONLY', queue: [{ scene: 'home', control: 'other' }, { scene: 'home', control: 'settings' }] };
@@ -60,6 +65,23 @@ test('verified previous recording focuses a nested goal and skips covered siblin
   const result = await run({ previousSession }, 'follow');
   assert.equal(result.reason, 'PLANNED_OFFERS_ONLY');
   assert.deepEqual(clicks, ['settings', 'details', 'exit', 'return']);
+});
+
+test('multiple verified rounds suppress previously covered siblings on the third round', async t => {
+  const { run, clicks, previousSession, dir } = await setup(t);
+  await run({ maxDepth: 1 });
+  await run({ previousSession }, 'follow');
+  const previousSessions = [previousSession, join(dir, 'follow')];
+  const history = await loadSessionHistory(previousSessions);
+  assert.deepEqual(history.report.counts, { pending: 1, covered: 4, conflicts: 0, excludedSamples: 4 });
+  assert.deepEqual(history.report.items.filter(i => i.status === 'PENDING').map(i => i.control), ['other']);
+  const duplicate = await loadSessionHistory([...previousSessions, join(dir, 'follow')]);
+  assert.deepEqual(duplicate.report, history.report);
+  clicks.length = 0;
+  const third = await run({ previousSessions }, 'third');
+  assert.equal(third.reason, 'NO_APPROVED_GOALS');
+  assert.deepEqual(third.history, history.report.counts);
+  assert.deepEqual(clicks, []);
 });
 
 test('same scene with swapped live controls stops before a planned click', async t => {
@@ -74,6 +96,17 @@ test('same scene with swapped live controls stops before a planned click', async
   };
   assert.equal((await run({ previousSession }, 'follow')).reason, 'LAYOUT_CHANGED');
   assert.deepEqual(clicks, []);
+});
+
+test('different destinations for an unchanged control remain a cumulative conflict', async t => {
+  const { run, dir, previousSession } = await setup(t);
+  await run({ maxDepth: 1 });
+  await run({ maxDepth: 1 }, 'conflict', [{ from: 'home', target: 'open', to: 'prefs', back: 'return' }]);
+  const { report } = await loadSessionHistory([previousSession, join(dir, 'conflict')]);
+  const conflicts = report.items.filter(i => i.status === 'CONFLICT');
+  assert.equal(report.counts.conflicts, 1);
+  assert.equal(conflicts[0].control, 'open');
+  assert.deepEqual(conflicts[0].outcomes, ['panel', 'prefs']);
 });
 
 test('queue ranks only approved live offers; nested branches return before siblings', async t => {

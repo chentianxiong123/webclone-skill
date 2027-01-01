@@ -1,31 +1,40 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createRecordedSession, verifiedSession } from './recorded-session.mjs';
+import { createRecordedSession } from './recorded-session.mjs';
+import { loadSessionHistory, historyKey } from './session-history.mjs';
 import { summarizeRecording } from './scene-review.mjs';
 import { planReview } from './scene-plan.mjs';
 import { matchesRecordedLayout } from './scene-discover.mjs';
 
-async function focusFrom(dir, startScene, routes) {
-  const recording = await verifiedSession(dir);
-  const plan = planReview(summarizeRecording('session', recording));
-  if (plan.lastObserved.scene !== startScene || !plan.lastObserved.layout) throw new Error('Unconfirmed historical start');
-  const frames = new Map(recording.graph.snapshots.map(f => [f.id, f]));
-  const edges = new Map(plan.paths.map(p => [p.transition, p]));
+async function focusFrom(dirs, startScene, routes) {
+  const { recordings, report } = await loadSessionHistory(dirs);
+  const statuses = new Map(report.items.map(i => [i.key, i.status]));
   const goals = [];
-  for (const goal of plan.goals) {
-    if (goal.reason || !routes.some(r => r.from === goal.scene && r.target === goal.control)) continue;
-    const path = goal.approach.map(i => edges.get(i));
-    if (!path.every(p => routes.some(r => r.from === frames.get(p.before).scene && r.target === p.control &&
-        r.to === frames.get(p.after).scene))) continue;
-    goals.push([...path.map(p => ({ control: p.control, frame: frames.get(p.before) })),
-      { control: goal.control, frame: frames.get(goal.lastSeen.frame) }]);
+  for (const recording of recordings) {
+    const plan = planReview(summarizeRecording('session', recording));
+    if (recording === recordings.at(-1) && (plan.lastObserved.scene !== startScene || !plan.lastObserved.layout)) throw new Error('Unconfirmed historical start');
+    if (plan.lastObserved.scene !== startScene || !plan.lastObserved.layout) continue;
+    const frames = new Map(recording.graph.snapshots.map(f => [f.id, f]));
+    const edges = new Map(plan.paths.map(p => [p.transition, p]));
+    for (const goal of plan.goals) {
+      if (goal.reason || !routes.some(r => r.from === goal.scene && r.target === goal.control)) continue;
+      const status = statuses.get(historyKey(recording.graph, frames.get(goal.lastSeen.frame), goal.control));
+      if (status !== 'PENDING') continue;
+      const path = goal.approach.map(i => edges.get(i));
+      const roundTrip = [...path, ...goal.returnPath.map(i => edges.get(i))];
+      if (roundTrip.some(p => statuses.get(historyKey(recording.graph, frames.get(p.before), p.control)) !== 'COVERED')) continue;
+      if (!path.every(p => routes.some(r => r.from === frames.get(p.before).scene && r.target === p.control &&
+          r.to === frames.get(p.after).scene))) continue;
+      goals.push([...path.map(p => ({ control: p.control, frame: frames.get(p.before), graph: recording.graph })),
+        { control: goal.control, frame: frames.get(goal.lastSeen.frame), graph: recording.graph }]);
+    }
   }
-  return { goals, matches: (frame, live, snapshot) => matchesRecordedLayout(recording.graph, frame, live, snapshot) };
+  return { goals, history: report.counts, matches: (step, live, snapshot) => matchesRecordedLayout(step.graph, step.frame, live, snapshot) };
 }
 
 // Host-only: previous queues and visual reviewers may rank live offers, never add routes.
 export async function exploreRecorded(host, scope, adapter, routes, root, {
-  allowActions = false, startScene, maxSteps = 12, maxDepth = 3, frontier, choose, previousSession,
+  allowActions = false, startScene, maxSteps = 12, maxDepth = 3, frontier, choose, previousSession, previousSessions,
 } = {}) {
   if (allowActions !== true || typeof startScene !== 'string' || !startScene.trim() ||
       !Number.isInteger(maxSteps) || maxSteps < 2 || maxSteps > 200 ||
@@ -34,7 +43,9 @@ export async function exploreRecorded(host, scope, adapter, routes, root, {
   if (frontier !== undefined && (frontier?.mode !== 'REVIEW_ONLY' || !Array.isArray(frontier.queue))) {
     throw new Error('Expected a review frontier');
   }
-  const focus = previousSession === undefined ? null : await focusFrom(previousSession, startScene, routes);
+  if (previousSession !== undefined && previousSessions !== undefined) throw new Error('Use previousSession or previousSessions');
+  const directories = previousSessions ?? (previousSession === undefined ? undefined : [previousSession]);
+  const focus = directories === undefined ? null : await focusFrom(directories, startScene, routes);
   const key = (scene, control) => JSON.stringify([scene, control]);
   const priority = new Map((frontier?.queue ?? []).map((item, i) => [key(item.scene, item.control), i]));
   const rank = target => priority.get(key(current, target)) ?? Infinity;
@@ -46,7 +57,7 @@ export async function exploreRecorded(host, scope, adapter, routes, root, {
     if (!focus) return;
     const wanted = focus.goals.filter(path => path.length > stack.length && stack.every((s, i) => path[i].control === s.target))
       .map(path => path[stack.length]).filter(s => !visited.has(key(current, s.control)));
-    if (wanted.some(s => !focus.matches(s.frame, live, snapshot))) focusError = 'LAYOUT_CHANGED';
+    if (wanted.some(s => !focus.matches(s, live, snapshot))) focusError = 'LAYOUT_CHANGED';
     else if (wanted.some(s => !rows.some(o => o.op === 'act' && o.target === s.control))) focusError = 'GOAL_NOT_OFFERED';
     const controls = new Set(wanted.map(s => s.control));
     offers = rows.filter(o => o.op === 'back' || controls.has(o.target));
@@ -55,6 +66,7 @@ export async function exploreRecorded(host, scope, adapter, routes, root, {
   async function finish(status, reason) {
     const result = steps.length && !steps.at(-1).recordingError ? await send.finish() : undefined;
     const summary = { status, reason, steps, review: result?.frontier.counts, unresolved: send.evidence().unresolved };
+    if (focus) summary.history = focus.history;
     await writeFile(join(root, 'exploration.json'), JSON.stringify(summary, null, 2), { flag: 'wx' });
     return summary;
   }
